@@ -1,0 +1,969 @@
+﻿// manifest for supporting themes
+#pragma comment(linker, "/manifestdependency:\"type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")  
+
+#include <windowsx.h>
+#include <dwmapi.h>
+#include <av.h>
+#include <assert.h>
+#include <vsstyle.h>
+#include <Shlwapi.h>
+#include <HtmlHelp.h>
+#include <time.h> // avDebug: for measuring time 
+
+// static members...
+std::vector <AvTitleBtn*> AvTitleBtn::titleBtns;
+std::vector <HICON> AvTitleBtn::defaultIcons;
+TRACKMOUSEEVENT AvTitleBtn::trackMouseEvent;
+HHOOK AvTitleBtn::hook = 0;
+HHOOK AvTrayIcon::hook = 0;
+std::vector<AvTrayIcon *> AvTrayIcon::trayIcons;
+const int AvTrayIcon::AM_TASKBARCREATED = RegisterWindowMessage(L"TaskbarCreated");
+uint AvTrayIcon::objectsCreated = 0;
+
+// =====================================
+
+bool av::isClassicThemeOn()
+{
+    BOOL aeroIsOn;
+    DwmIsCompositionEnabled(&aeroIsOn);
+    
+    return !aeroIsOn && av::isCurrentThemeNameEmpty();
+}
+
+bool av::isCurrentThemeNameEmpty()
+{
+    std::wstring themeName = av::getCurrentThemeName();
+    return themeName.size() == 0;
+}
+
+bool av::isTopMost(HWND hwnd)
+{
+    return GetWindowExStyle(hwnd) & WS_EX_TOPMOST;
+}
+
+bool av::isWndHovered(HWND hwnd)
+{
+    RECT wndRect;
+    GetWindowRect(hwnd, &wndRect);
+
+    return PtInRect(&wndRect, av::getMousePos());
+}
+
+std::wstring av::getExePath()
+{
+    wchar_t buffer[MAX_PATH];
+    GetModuleFileNameW(0, buffer, MAX_PATH);
+    return buffer;
+}
+
+std::wstring av::getExeDir()
+{
+    wchar_t exeDir[MAX_PATH] = {0}; // avTodo: support directories longer than 260 chars
+    lstrcpyW(exeDir, getExePath().c_str());
+    PathRemoveFileSpecW(exeDir);
+
+    return exeDir;
+}
+
+std::wstring av::getEditText(HWND edit)
+{
+    static wchar_t text[2048];
+    text[0] = 0;
+    Edit_GetText(edit, text, 2048);
+    return text;
+}
+
+std::wstring av::getCurrentThemeName()
+{
+    wchar_t themeName[1024] = {L'0'};
+    GetCurrentThemeName(themeName, 1024, 0, 0, 0, 0);
+    
+    return themeName;
+}
+
+POINT av::getMousePos()
+{
+    POINT pos;
+    GetCursorPos(&pos);
+    return pos;
+}
+
+int av::getWndWidth(HWND hwnd)
+{
+    RECT wndRect;
+    GetWindowRect(hwnd, &wndRect);
+    return wndRect.right -wndRect.left;
+}
+
+int av::getWndHeight(HWND hwnd)
+{
+    RECT wndRect;
+    GetWindowRect(hwnd, &wndRect);
+    return wndRect.bottom -wndRect.top;
+}
+
+RECT av::getWndRect(HWND hwndcoordMode)
+{
+    RECT rect;
+    GetWindowRect(hwndcoordMode, &rect);         
+    return rect;
+}
+
+RECT av::getCloseBtnRect(HWND hwnd)
+{
+    TITLEBARINFOEX titleBarInfo = { sizeof(titleBarInfo), 0, 0, 0 };
+    SendMessage(hwnd, WM_GETTITLEBARINFOEX, 0, (LPARAM) &titleBarInfo);
+
+    // * for classic "XP" themes we need to adjust rectangle a bit
+    if(av::isClassicThemeOn())
+        InflateRect(&titleBarInfo.rgrect[5], -2, -3);   // 5 stands for Close button
+    
+    return titleBarInfo.rgrect[5]; 
+}
+
+SIZE av::getCloseBtnSize(HWND hwnd)
+{
+    RECT closeBtn = getCloseBtnRect(hwnd);
+    return { closeBtn.right -closeBtn.left, closeBtn.bottom -closeBtn.top };
+}
+
+HICON av::getExeIcon(HWND hwnd)
+{
+    const std::wstring exePath = av::getExePath().c_str();
+    return ExtractIconW(GetModuleHandle(0), exePath.c_str(), 0);
+}
+
+RECT av::getMinimizeBtnRect(HWND hwnd)
+{
+    TITLEBARINFOEX titleBarInfo = { sizeof(titleBarInfo), 0, 0, 0 };
+    SendMessage(hwnd, WM_GETTITLEBARINFOEX, 0, (LPARAM) &titleBarInfo);
+
+    // * for classic "XP" themes we need to adjust rectangle a bit
+    if(av::isClassicThemeOn())
+        InflateRect(&titleBarInfo.rgrect[2], -2, -3);   // 2 stands for Minimize button
+    
+    return titleBarInfo.rgrect[2]; 
+}
+
+SIZE av::getMinimizeBtnSize(HWND hwnd)
+{
+    RECT minimizeBtn = getMinimizeBtnRect(hwnd);
+    return { minimizeBtn.right -minimizeBtn.left, minimizeBtn.bottom -minimizeBtn.top };
+}
+
+
+AvPrint &AvPrint::operator<<(char *str)
+{
+    OutputDebugStringA(str);
+    return *this;
+}
+AvPrint &AvPrint::operator<<(wchar_t *str)
+{
+    OutputDebugStringW(str);
+    return *this;
+}
+
+AvPrint &AvPrint::operator<<(const char *str)
+{
+    OutputDebugStringA(str);
+    return *this;
+}
+AvPrint &AvPrint::operator<<(const wchar_t *str)
+{
+    OutputDebugStringW(str);
+    return *this;
+}
+
+AvPrint &AvPrint::operator<<(const std::string &str)
+{
+    OutputDebugStringA(str.c_str());
+    return *this;
+}
+
+AvPrint &AvPrint::operator<<(const std::wstring &str)
+{
+    OutputDebugStringW(str.c_str());
+    return *this;
+}
+
+AvPrint &AvPrint::operator<<(bool boolean)
+{
+    OutputDebugStringW(boolean ? L"True" : L"False");
+    return *this;
+}
+
+AvPrint &AvPrint::operator<<(const POINT &point)
+{
+    std::wstring str = av::numToStr(point.x);
+
+    OutputDebugStringW(L"x: ");
+    OutputDebugStringW(str.c_str());
+    OutputDebugStringW(L", y: ");
+    str = av::numToStr(point.y);
+    OutputDebugStringW(str.c_str());
+
+    return *this;
+}
+
+AvPrint &AvPrint::operator<<(const RECT &rect)
+{
+    for(int i=0; i < 4; i++) {
+        std::wstring str = av::numToStr(*(&rect.left +i));
+        OutputDebugStringW(str.c_str());
+        
+        OutputDebugStringW(i != 3 ? L", " : 0);
+    }
+
+    return *this;
+}
+
+AvPrint &AvPrint::operator<<(const HWND &wnd)
+{
+    std::wstring str = av::numToStr((uint)wnd, 16);
+    OutputDebugStringW(str.c_str());
+    return *this;
+}
+
+void av::toggleTopMostStyle(HWND wnd)
+{
+    SetWindowPos(wnd, isTopMost(wnd) ? HWND_NOTOPMOST : HWND_TOPMOST,
+                 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+}
+
+bool av::isKeyDown(int vkCode)
+{
+    return GetAsyncKeyState(vkCode) & 0xF000;
+}
+
+bool av::strContains(const TCHAR *str, TCHAR wantedChar)
+{
+    uint maxStrLen = 10000;
+    for(uint i=0; i < maxStrLen; i++)
+        if(str[i] == 0)
+            return false;
+        else if(str[i] == wantedChar)
+            return true;
+
+    assert("String had not a null-end character");
+    return false;
+}
+
+av::Modifier av::getModifiers()
+{
+    int pressedMods = 0;
+    // avTodo: distinct between LShift and RShift
+    
+    if(isKeyDown(VK_MENU))
+        pressedMods |= Modifier::alt;
+    if(isKeyDown(VK_SHIFT))
+        pressedMods |= Modifier::shift;
+    if(isKeyDown(VK_CONTROL))
+        pressedMods |= Modifier::ctrl;
+    if(isKeyDown(VK_LWIN) || isKeyDown(VK_RWIN))
+        pressedMods |= Modifier::win;
+
+    return (Modifier)pressedMods;
+}
+
+AvTitleBtn::AvTitleBtn()
+{ 
+    hwnd = 0;
+    trayIcon = nullptr;
+
+    if(titleBtns.empty()) { // on "dll load"
+        loadDefaultIcons();
+        installHook();
+
+        trackMouseEvent.cbSize = sizeof(trackMouseEvent);
+        trackMouseEvent.dwFlags = TME_LEAVE;
+        trackMouseEvent.dwHoverTime = 0;
+    }
+    
+    titleBtns.push_back(this);
+}
+
+void AvTitleBtn::createToggleTopmost(HWND owner, int btnPosFromRight)
+{
+    create(owner, GetModuleHandle(0), btnPosFromRight, 
+           (void(*)())DefFunctions::ToggleTopmostFunc, 0);
+}
+
+// use icons with size 10x10
+void AvTitleBtn::setIcon(HICON icon)
+{
+    if(this->icon == icon)  // nothing changes
+        return;
+
+    if(icon && (uint)icon <= DefIcons::Last) { // load default
+        int index = int(icon) - DefIcons::First;
+        assert (index >=0 && index <= defaultIcons.size());
+        this->icon = defaultIcons.at(index);
+    }
+    else 
+        this->icon = icon;
+}
+
+void AvTitleBtn::draw(av::BtnState btnState)
+{
+    if(IsWindowVisible(hwndOwner) != IsWindowVisible(hwnd))
+        ShowWindow(hwnd, IsWindowVisible(hwndOwner) ? SW_SHOW : SW_HIDE);
+
+    using namespace av;
+    ValidateRect(hwnd, nullptr);
+
+    HDC hdc = GetWindowDC(hwnd);
+
+    if(av::isClassicThemeOn())
+        drawClassicBtn(hdc, btnState);
+    else
+        drawAeroBtn(hdc, btnState);
+
+    drawIcon(hdc, icon);
+
+    ReleaseDC(hwnd, hdc);
+}
+
+bool AvTitleBtn::isDefaultToggleTopMost()
+{
+    return (int)onClickFunc == DefFunctions::ToggleTopmostFunc;
+}
+
+void AvTitleBtn::drawClassicBtn(HDC hdc, av::BtnState btnState)
+{
+    using namespace av;
+    RECT rect = {0, 0, getWndWidth(hwnd), getWndHeight(hwnd)};
+
+    DrawFrameControl(hdc, &rect, DFC_CAPTION, btnState == Pushed ? DFCS_PUSHED : 0);
+    
+    // "erase" the X from button face
+    InflateRect(&rect, -2, -2);
+    if(GetSysColorBrush(COLOR_BTNFACE))
+        FillRect(hdc, &rect, GetSysColorBrush(COLOR_BTNFACE));
+}
+
+void AvTitleBtn::drawAeroBtn(HDC hdc, av::BtnState btnState)
+{
+    using namespace av;
+
+    HTHEME theme = OpenThemeData(hwnd, L"Window");
+    RECT rect = {0, 0, getWndWidth(hwnd), getWndHeight(hwnd)};
+    DrawThemeParentBackground(hwnd, hdc, 0);
+    
+    int state = btnState;
+    switch(state)
+    {
+        case Normal:  state = MINBS_NORMAL;  break;
+        case Hovered: state = MINBS_HOT;     break;
+        case Pushed:  state = MINBS_PUSHED;  break; 
+        
+        default: state = MINBS_NORMAL; 
+    }
+
+    DrawThemeBackground(theme, hdc, WP_MINBUTTON, state, &rect, 0);
+    StretchBlt(hdc, 2, 0, static_cast<int>( (float)getWndWidth(hwnd) *0.8f), getWndHeight(hwnd),
+               hdc, 2, 0, 2, getWndHeight(hwnd), SRCCOPY);
+    
+    CloseThemeData(theme);
+}
+
+void AvTitleBtn::drawIcon(HDC hdc, HICON icon)
+{
+    if(icon == 0)
+        return;
+
+    POINT iconOffset = getIconOffset();
+
+    DrawIconEx(hdc, iconOffset.x, iconOffset.y, icon, 0, 0, 0, NULL, DI_NORMAL);
+}
+
+POINT AvTitleBtn::getIconOffset()
+{
+    using namespace av;
+
+    POINT iconOffset = { 0, 0 };
+
+    SIZE btnSize = { getWndWidth(hwnd), getWndHeight(hwnd) };
+    SIZE iconSize = { 16, 16 };
+    iconOffset = { (btnSize.cx -iconSize.cx) /2, (btnSize.cy -iconSize.cy) /2};
+
+    if(getState() == av::Pushed) {
+        iconOffset.x ++; 
+        iconOffset.y ++;
+    }
+
+    return iconOffset;
+}
+
+void AvTitleBtn::redrawIfNeeded()
+{
+    av::BtnState currentState = getState();
+
+    if(prevState != currentState) {
+        prevState = currentState;
+        draw(prevState);
+    }
+}
+
+void AvTitleBtn::moveButton()
+{
+    RECT btnRect = av::getMinimizeBtnRect(hwndOwner);
+    SIZE btnSize;
+    if(btnRect.right - btnRect.left == 0) // there is no Minimize button!
+    {
+        btnRect = av::getCloseBtnRect(hwndOwner);
+        btnSize = av::getCloseBtnSize(hwndOwner);
+    }
+    else
+        btnSize = av::getMinimizeBtnSize(hwndOwner);
+
+    int horSpacing = 2;
+    OffsetRect(&btnRect, -(btnSize.cx +horSpacing)*btnNrAccordingToCloseBtn , 0);
+
+    SetWindowPos(hwnd, 0, btnRect.left, btnRect.top, btnSize.cx, btnSize.cy, 
+                 SWP_NOZORDER | SWP_NOACTIVATE);
+   
+    UpdateWindow(hwndOwner); // avBug: this SetWindowPos messes up drawing of its owner!
+}
+
+void AvTitleBtn::toggleTopmostStyle()
+{
+    av::toggleTopMostStyle(hwndOwner);
+}
+
+void AvTitleBtn::hideToTray()
+{
+    ShowWindow(hwndOwner, SW_HIDE);
+    trayIcon->show();
+}
+
+av::BtnState AvTitleBtn::getState()
+{
+    using namespace av;
+
+    if(isWndHovered(hwnd)) {
+        if(GetCapture() == hwnd)
+            return Pushed;
+        
+        return Hovered;
+    }
+
+    if(IsWindowEnabled(hwnd))
+        return Disabled;
+
+    return Normal;
+}
+
+void AvTitleBtn::loadDefaultIcons()
+{
+    for(int i=0; i < Last - First +1; i++)
+    {
+        defaultIcons.push_back((HICON) LoadImageW(GetModuleHandle(AV_DLL_NAME),
+                            MAKEINTRESOURCE(First +i), IMAGE_ICON, 0, 0, LR_LOADTRANSPARENT));
+    }
+}
+
+void AvTitleBtn::unloadDefaultIcons()
+{
+    for(int i=0; i < Last - First +1; i++)
+        DestroyIcon(defaultIcons.at(i));
+
+    defaultIcons.clear();
+}
+
+bool AvTitleBtn::installHook()
+{
+    hook = SetWindowsHookExW(WH_CALLWNDPROCRET, hookProc, 0, GetCurrentThreadId());
+    assert(hook);
+    return hook;
+}
+
+void AvTitleBtn::uninstallHook()
+{
+    if(hook) 
+        UnhookWindowsHookEx(hook);
+        
+    hook = 0;
+}
+
+AvTitleBtn *AvTitleBtn::find(HWND buttonHWND)
+{
+    for(uint i=0; i < titleBtns.size(); i++)
+        if(titleBtns.at(i)->hwnd == buttonHWND)
+            return titleBtns[i];
+    
+    return nullptr;
+}
+
+
+void AvTitleBtn::create(HWND hwndOwner, HINSTANCE hInstance, int btnPosFromRight, 
+                        void (*onClickFunc)(), HICON icon)
+{
+    this->hwndOwner = hwndOwner;
+    this->btnNrAccordingToCloseBtn = btnPosFromRight;
+    this->onClickFunc = onClickFunc; // user will receive this message in their wndProc
+    this->hInstance = hInstance;
+    this->prevState = av::Normal;
+
+    // create title button as an OWNED window
+    hwnd = CreateWindowA("Button", "", WS_VISIBLE | WS_POPUP | BS_ICON, 0, 0, 0, 0, 
+                         hwndOwner, 0, hInstance, 0);
+    setIcon(icon);
+    customizeClassAttributes();
+}
+
+void AvTitleBtn::createToTray(HWND owner, int btnPosFromRight)
+{
+    AvTrayIcon *newTrayIcon = new AvTrayIcon();
+    newTrayIcon->createDefault(owner);
+    trayIcon = newTrayIcon;
+
+    create(owner, GetModuleHandle(0), btnPosFromRight, 
+           (void(*)())DefFunctions::ToTrayFunc, (HICON) AvTitleBtn::DefIcons::ToTray);
+}
+
+
+AvTitleBtn::~AvTitleBtn()
+{
+    if(trayIcon)
+        delete trayIcon;
+
+    for(uint i=0; i < titleBtns.size(); i++)
+        if(titleBtns.at(i) == this) {
+            titleBtns.erase(titleBtns.begin() +i); 
+            
+            if (titleBtns.empty()) {   // on "dll unload"
+                unloadDefaultIcons();
+                uninstallHook();
+            }
+
+            return;
+        }
+}
+
+LRESULT AvTitleBtn::titleBtnProc(HWND btn, UINT message, WPARAM wparam, LPARAM lparam)
+{
+    AvTitleBtn *thisBtn = find(btn);
+
+    switch (message)
+    {
+        // avTodo: fix flickering
+        case WM_PAINT:          
+            thisBtn->draw(thisBtn->getState());            
+            return 0;
+        case WM_MOUSEACTIVATE: {
+            if (HIWORD(lparam) == WM_LBUTTONDOWN) {
+                SetCapture(btn);
+                thisBtn->redrawIfNeeded();
+            } 
+        } return MA_NOACTIVATEANDEAT;
+        
+        // messages below will be received only because mouse will be captured
+        case WM_LBUTTONUP:
+            ReleaseCapture();
+            if(av::isWndHovered(btn)) {
+                switch((int) thisBtn->onClickFunc)
+                {
+                    case DefFunctions::ToggleTopmostFunc:  
+                        thisBtn->toggleTopmostStyle();
+                        break;
+                    case DefFunctions::ToTrayFunc:
+                        thisBtn->hideToTray();
+                        break;
+                    default:
+                        if(thisBtn->onClickFunc)
+                            thisBtn->onClickFunc();  // execute custom user function
+                }
+                
+                thisBtn->draw();
+            }
+            break;
+        case WM_MOUSEMOVE:  
+            trackMouseEvent.hwndTrack = thisBtn->hwnd;
+            TrackMouseEvent(&trackMouseEvent);
+            // fall through
+        case WM_MOUSELEAVE:
+        case WM_CAPTURECHANGED:          
+            thisBtn->redrawIfNeeded();
+            break;
+    }
+
+    return CallWindowProc(thisBtn->oldProc, btn, message, wparam, lparam);
+}
+
+LRESULT CALLBACK AvTitleBtn::hookProc(int code, WPARAM wparam, LPARAM lparam)
+{
+    if(code >= 0 && titleBtns.size())
+    {
+        CWPRETSTRUCT msgInfo = *(CWPRETSTRUCT *) lparam;
+        for(int i=0; i < titleBtns.size(); i++)
+        {
+            AvTitleBtn *thisBtn = titleBtns.at(i);
+            if(thisBtn->hwndOwner != msgInfo.hwnd)
+                continue;
+
+            switch (msgInfo.message)
+            {
+                case WM_WINDOWPOSCHANGED:
+                    if(thisBtn->isDefaultToggleTopMost()) {
+                        thisBtn->setIcon(av::isTopMost(thisBtn->hwndOwner) 
+                                         ? (HICON) PinRed : (HICON) PinGray);
+                    }
+                    thisBtn->draw();
+                case WM_NOTIFY: // WM_NOTIFY + WM_GETICON are used when the theme was changed
+                case WM_GETICON:            
+                case WM_MOVE:               thisBtn->moveButton();     break;  
+            }
+        }
+    }
+
+    return CallNextHookEx(AvTitleBtn::hook, code, wparam, lparam);
+}
+
+void AvTitleBtn::customizeClassAttributes()
+{
+    SetClassLong(hwnd, GCL_STYLE, GetClassLong(hwnd, GCL_STYLE) & (~CS_DBLCLKS));
+    oldProc = (WNDPROC) SetWindowLongPtrW(hwnd, GWLP_WNDPROC, (LONG)titleBtnProc);
+    // store pointer to old procedure in extra WINDOW bytes
+    SetWindowLongPtrW(hwnd, GWLP_USERDATA, (LONG)oldProc); 
+}
+
+void av::setWndPos(HWND hwnd, int left, int top)
+{
+    SetWindowPos(hwnd, 0, left, top, 0, 0, SWP_NOZORDER | SWP_NOSIZE);
+}
+
+void av::setWndWidth(HWND hwnd, int width)
+{
+    SetWindowPos(hwnd, 0, 0, 0, width, getWndHeight(hwnd), SWP_NOZORDER | SWP_NOMOVE);
+}
+
+void av::setWndHeight(HWND hwnd, int height)
+{
+    SetWindowPos(hwnd, 0, 0, 0, getWndWidth(hwnd), height, SWP_NOZORDER | SWP_NOMOVE);
+}
+
+void av::tryToOpenCHM(const wchar_t *path, HWND hwnd)
+{
+    if(!PathFileExists(path))
+        MessageBox(hwnd, 
+                   (L"Oh no! Help file was not found!"
+                   "\nPlease ensure that file exists:\n"
+                   + std::wstring(path)).c_str(),
+                   L"File was not found", MB_OK | MB_ICONERROR);
+    else if(av::strContains(path, L'#') || av::strContains(path, L'%'))
+        MessageBox(hwnd, 
+                   L"Oh no! The path to this program has \'#\' "
+                   "or \'%\' character in it.\nPlease remove the characters "
+                   "or move this program with its files to another folder "
+                   "in order to view the help file.",
+                   L"File can not be opened!", MB_OK | MB_ICONINFORMATION);
+    else
+        HtmlHelpW(hwnd, path, HH_DISPLAY_TOPIC, 0);
+}
+
+void av::toggleFullScreen(HWND hwnd)
+{
+    static WINDOWPLACEMENT wp = {sizeof(wp)};
+    
+    DWORD style = GetWindowLong(hwnd, GWL_STYLE);
+    
+    if(style & WS_OVERLAPPEDWINDOW)    // engage FullScreen!!
+    {
+        MONITORINFO monInfo = {sizeof(monInfo)};    
+        if(GetWindowPlacement(hwnd, &wp)         // update mon + window pos infos
+        && GetMonitorInfo(MonitorFromWindow(hwnd, MONITOR_DEFAULTTOPRIMARY), &monInfo))
+        {
+            SetWindowLong(hwnd, GWL_STYLE, style & ~WS_OVERLAPPEDWINDOW);
+            auto rec = &monInfo.rcMonitor;
+            SetWindowPos(hwnd, HWND_TOP, rec->left, rec->top, 
+                         rec->right - rec->left, rec->bottom - rec->top,
+                         SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
+            InvalidateRect(hwnd, 0, true);
+        }
+    }
+    else // restore...
+    {
+        SetWindowLong(hwnd, GWL_STYLE, style | WS_OVERLAPPEDWINDOW);
+        SetWindowPlacement(hwnd, &wp);
+        SetWindowPos(hwnd, 0, 0, 0, 0, 0, 
+            SWP_NOSIZE | SWP_NOMOVE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
+    }
+}
+
+std::wstring av::getClassName(HWND hwnd)
+{
+    const int bufferSize = 512;
+    wchar_t className[bufferSize];
+    GetClassNameW(hwnd, className, bufferSize);
+    
+    return className;
+}
+
+void AvVersionInfo::getInfo(const wchar_t *localeID)
+{
+    byte *bytes = getVS_VersionInfo_f();
+    fillAttributesFromBytes(bytes, localeID);
+    delete [] bytes;
+}
+
+AvVersionInfo::AvVersionInfo()
+{
+    companyName = std::wstring();
+    productName = std::wstring();
+    fileVersion = std::wstring();
+    productVersion = std::wstring();
+    origExeName = std::wstring();
+    fileDescription = std::wstring();
+}
+
+byte *AvVersionInfo::getVS_VersionInfo_f()
+{
+    const std::wstring exePath = av::getExePath();
+
+    DWORD versionInfoSize = GetFileVersionInfoSizeW(exePath.c_str(), 0);
+    assert(versionInfoSize);
+    
+    byte *bytes = new byte[versionInfoSize];
+    GetFileVersionInfoW(exePath.c_str(), 0, versionInfoSize, bytes);
+
+    return bytes;
+}
+
+void AvVersionInfo::fillAttributesFromBytes(const byte *bytes, const wchar_t *langID)
+{
+    std::wstring prefix = L"\\StringFileInfo\\" + std::wstring(langID);
+
+    const wchar_t *fieldKeys[] = {
+        L"\\CompanyName",         
+        L"\\ProductName",         
+        L"\\FileVersion",         
+        L"\\ProductVersion",      
+        L"\\OriginalFilename",    
+        L"\\FileDescription"      
+    };
+
+    for(int i=0; i < sizeof(fieldKeys) /sizeof(wchar_t *); i++) 
+    {
+        wchar_t *fieldValue = nullptr;
+        uint someSize = 0;
+        VerQueryValueW(bytes, (prefix +fieldKeys[i]).c_str(), (void **)&fieldValue, &someSize);
+        
+        switch(i)
+        {
+            case 0:  this->companyName     = std::wstring(fieldValue);    break;
+            case 1:  this->productName     = std::wstring(fieldValue);    break;
+            case 2:  this->fileVersion     = std::wstring(fieldValue);    break;
+            case 3:  this->productVersion  = std::wstring(fieldValue);    break;
+            case 4:  this->origExeName     = std::wstring(fieldValue);    break;
+            case 5:  this->fileDescription = std::wstring(fieldValue);    break;
+        }
+    }
+}
+
+bool AvTrayIcon::installHook()
+{
+    hook = SetWindowsHookExW(WH_CALLWNDPROC, hookProc, 0, GetCurrentThreadId());
+    assert(hook);
+    return hook;
+}
+
+void AvTrayIcon::uninstallHook()
+{
+    if(hook) 
+        UnhookWindowsHookEx(hook);
+        
+    hook = 0;
+}
+
+LRESULT CALLBACK AvTrayIcon::hookProc(int code, WPARAM wparam, LPARAM lparam)
+{
+    if(code < 0)
+        return CallNextHookEx(0, code, wparam, lparam);
+
+    CWPSTRUCT *msgInfo = (CWPSTRUCT *) lparam;
+    
+    for(uint i=0; i < trayIcons.size(); i++) 
+    {
+        AvTrayIcon *thisObj = trayIcons.at(i);
+        if(msgInfo->hwnd != thisObj->iconData.hWnd)
+            break;
+
+        if (msgInfo->message == AM_TASKBARCREATED && thisObj->visible)
+            thisObj->show(); // restore tray icon after EXPLORER.exe crash
+        else if (msgInfo->message == AM_TRAYICONNOTIFY)
+            thisObj->onTrayIconNotify(msgInfo->wParam, msgInfo->lParam);
+    }
+
+    return CallNextHookEx(0, code, wparam, lparam);
+}
+
+void AvTrayIcon::restoreFromTray()
+{
+    hide(); // hide this tray icon only
+    ShowWindow(iconData.hWnd, SW_SHOW);
+    SetForegroundWindow(iconData.hWnd);
+}
+
+void AvTrayIcon::processDefaultContextMenu(int menuID)
+{
+    if(instance != GetModuleHandleW(AV_DLL_NAME)) 
+        return; // caller specified their menu. Do not touch it.
+     
+    switch(menuID)
+    {
+        // is here a bug??? WM_CLOSE does not work with dialog boxes, right?
+        case ID_EXIT:  {
+            long startClock = clock();
+            SendMessage(iconData.hWnd, WM_CLOSE, 0, 0);  
+            avPrint << "SendMessage was executing for: " <<
+                double(clock() - startClock) / CLOCKS_PER_SEC << av::endl;
+        } break;
+        case ID_SHOWFROMTRAY:   restoreFromTray();                            break;
+    }
+}
+
+void AvTrayIcon::onTrayIconNotify(WPARAM wparam, LPARAM lparam)
+{
+    switch(lparam)
+    {
+        case WM_CONTEXTMENU:
+        case WM_RBUTTONDOWN:    processDefaultContextMenu(showPopup()); break;
+        case WM_LBUTTONDOWN:    restoreFromTray();    break;
+    }
+}
+
+
+int AvTrayIcon::showPopup()
+{
+    HMENU popup = LoadMenu(instance, MAKEINTRESOURCE(contextMenuID));
+    popup = GetSubMenu(popup, 0);
+    if(instance == GetModuleHandle(AV_DLL_NAME)) {
+        // change menu string for restoring from tray
+        AvVersionInfo info;
+        info.getInfo();
+        std::wstring str = L"Show ";
+        str += info.productName;
+        ModifyMenuW(popup, ID_SHOWFROMTRAY, MF_BYCOMMAND | MF_STRING, 
+                    ID_SHOWFROMTRAY, str.c_str());
+    }
+    SetForegroundWindow(iconData.hWnd);  // this is mandatory for the TrackPopupMenu call
+
+    int selectedItem = TrackPopupMenu(popup, TPM_RETURNCMD, 
+                         av::getMousePos().x, av::getMousePos().y, 0, iconData.hWnd, 0);
+    DestroyMenu(popup);
+    Shell_NotifyIcon(NIM_SETFOCUS, &iconData);
+
+    return selectedItem;
+}
+
+AvTrayIcon::AvTrayIcon()
+{
+    AvTrayIcon::objectsCreated ++;
+    trayIcons.push_back(this);
+
+    iconData.cbSize = sizeof(iconData);
+    iconData.uCallbackMessage = AM_TRAYICONNOTIFY;
+    iconData.uID = objectsCreated;
+}
+
+AvTrayIcon::~AvTrayIcon()
+{
+    Shell_NotifyIconW(NIM_DELETE, &iconData);
+    // keep "visibility" as is so we can save it as a setting to the registry
+
+    for (uint i = 0; i < trayIcons.size(); i++)
+        if (trayIcons.at(i) == this) {
+            trayIcons.erase(trayIcons.begin() +i);
+
+            if (trayIcons.empty()) {   // on "dll unload"
+                uninstallHook();
+            }
+
+            return;
+        }
+}
+
+void AvTrayIcon::create(HWND owner, const wchar_t *tooltipText, HICON icon, 
+                        uint contextMenuID, HINSTANCE moduleWithThisMenu)
+{
+    this->contextMenuID = contextMenuID;
+    this->instance = moduleWithThisMenu ? moduleWithThisMenu : GetModuleHandleW(AV_DLL_NAME);
+    iconData.hWnd = owner;
+    iconData.hIcon = icon;
+    lstrcpyW(iconData.szTip, tooltipText);
+    iconData.uFlags = NIF_ICON | NIF_TIP | NIF_MESSAGE;
+
+    // avBug: booo! hoook freezes the entire OS!
+    if(hook == 0)    
+        installHook();
+}
+
+void AvTrayIcon::createDefault(HWND owner)
+{
+    AvVersionInfo versionInfo;
+    versionInfo.getInfo();
+    
+    create(owner, versionInfo.productName.c_str(), av::getExeIcon(owner), 
+           DefaultMenu, NULL);
+}
+
+void AvTrayIcon::hide()
+{
+    Shell_NotifyIconW(NIM_DELETE, &iconData);
+    visible = false;
+}
+
+void AvTrayIcon::show()
+{
+    Shell_NotifyIconW(NIM_ADD, &iconData);
+    visible = true;
+}
+
+AvIni::AvIni(const wchar_t *fileName)
+{
+    this->fileName = fileName;
+
+    iniAbsPath = av::getExeDir() + L"\\" + fileName;
+}
+
+std::wstring AvIni::loadString(cwstr keyName, cwstr defaultValue, cwstr section)
+{
+    static wchar_t buffer[1024];
+    buffer[0] = 0;
+
+    GetPrivateProfileStringW(section, keyName, defaultValue, buffer, 1024,
+                             iniAbsPath.c_str());
+    return buffer;
+}
+
+bool AvIni::loadBoolean(cwstr keyName, bool defaultValue, cwstr section)
+{
+    std::wstring str = loadString(keyName, L"", section);
+
+    if(str == L"true")
+        return true;
+    if(str == L"false")
+        return false;
+
+    return defaultValue;
+}
+
+bool AvIni::loadBinary(cwstr keyName, void *data, int dataSize, cwstr section)
+{
+    return GetPrivateProfileStructW(section, keyName, data, dataSize, iniAbsPath.c_str());
+}
+
+void AvIni::saveBinary(cwstr keyName, void * data, int dataSize, cwstr section)
+{
+    WritePrivateProfileStructW(section, keyName, data, dataSize, iniAbsPath.c_str());
+}
+
+void AvIni::saveString(cwstr keyName, cwstr value, cwstr section)
+{
+    WritePrivateProfileStringW(section, keyName, value, iniAbsPath.c_str());
+}
+
+void AvIni::saveBoolean(cwstr keyName, bool value, cwstr section)
+{
+    saveString(keyName, value ? L"true" : L"false", section);
+}

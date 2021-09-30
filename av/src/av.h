@@ -1,0 +1,284 @@
+/* This is my crazy idea to create a library that has everything in one place
+ * 
+ * Created: 3/29/2021 4:38:45 PM */
+
+#pragma once
+
+    // ##### macro definitions
+#define EXPORT __declspec (dllexport)
+#define avInst ::GetModuleHandle(0)
+#ifdef _DEBUG 
+#define AV_DLL_NAME L"avD.dll"
+#else
+#define AV_DLL_NAME L"av.dll"
+#endif
+
+    // ##### includes
+#include <Windows.h>
+#include <string>
+#include <vector> // for storing all created avTitle btns
+#include <../res/resource.h>
+
+
+
+    // ### typedefs
+typedef unsigned int uint;
+typedef wchar_t * wstr;
+typedef const wchar_t * cwstr;
+typedef const char * cstr;
+
+namespace av
+{
+    static HINSTANCE getMod() { return GetModuleHandle(0); }
+
+    // all enums
+    enum Color {
+        white      = RGB(255 , 255, 255),
+        black      = RGB(0   , 0  , 0  ),
+        red        = RGB(255 , 0  , 0  ),
+        green      = RGB(0   , 255, 0  ),
+        darkGreen  = RGB(27  , 140, 60),
+        blue       = RGB(0   , 0  , 255),
+        yellow     = RGB(255 , 255, 0  ),
+        pink       = RGB(255 , 175, 200),
+        purple     = RGB(165 , 75 , 165)
+    };
+
+    enum BtnState {
+        Normal,
+        Pushed,
+        Hovered,
+        Disabled
+    };
+
+    enum Modifier {
+        none  = 0,
+        alt   = 1 << 1,
+        shift = 1 << 1,
+        ctrl  = 1 << 2,
+        win   = 1 << 3,
+        lCtrl,
+        rCtrl,
+        lShift,
+        rShift,
+        lAlt,
+        rAlt
+    };
+
+    enum CoordMode {
+        Screen = 0,
+        Parent,
+        Window,
+        Client
+    };
+
+        // #### booleans
+    EXPORT bool isClassicThemeOn();
+    EXPORT bool isCurrentThemeNameEmpty();
+    EXPORT bool isTopMost(HWND hwnd);
+    EXPORT bool isWndHovered(HWND hwnd);
+    EXPORT bool isKeyDown(int vkCode);
+    EXPORT bool strContains(const TCHAR *str, TCHAR wantedChar);  // must be null-terminated
+    
+        // #### getters
+    EXPORT std::wstring getCurrentThemeName();
+    EXPORT POINT getMousePos();
+    EXPORT int getWndWidth(HWND hwnd);
+    EXPORT int getWndHeight(HWND hwnd);
+    EXPORT RECT getWndRect(HWND hwnd);  // returns a rectangle in SCREEN coordinates
+    EXPORT HICON getExeIcon(HWND hwnd);
+    EXPORT RECT getCloseBtnRect(HWND hwnd);
+    EXPORT SIZE getCloseBtnSize(HWND hwnd);
+    EXPORT RECT getMinimizeBtnRect(HWND hwnd);
+    EXPORT SIZE getMinimizeBtnSize(HWND hwnd);
+    EXPORT std::wstring getClassName(HWND hwnd);
+    EXPORT std::wstring getExePath();
+    EXPORT std::wstring getExeDir();
+    EXPORT std::wstring getEditText(HWND edit);     // limited to 2048 Tchars
+    EXPORT void toggleFullScreen(HWND hwnd);
+    
+        // #### setters
+    EXPORT void setWndPos(HWND hwnd, int left, int top);
+    EXPORT void setWndWidth(HWND hwnd, int width);
+    EXPORT void setWndHeight(HWND hwnd, int height);
+    EXPORT void tryToOpenCHM(const wchar_t *path, HWND hwnd);
+
+    template <typename Type>
+    std::wstring numToStr(Type number, int radix = 10) 
+    {    
+        WCHAR hexStr[20] = {0};
+        wsprintf(hexStr, L"%#x", number);
+        switch(radix) {
+            case 10: return std::to_wstring(number);
+            case 16: return hexStr;
+        }
+        return L""; // unimplemented radix
+    }
+
+    EXPORT void toggleTopMostStyle(HWND wnd);
+
+    EXPORT Modifier getModifiers();
+
+    static const wchar_t *endl = L"\n";
+}
+
+class EXPORT AvPrint
+{
+public:
+    AvPrint &operator<<(char *str);
+    AvPrint &operator<<(wchar_t *str);
+    AvPrint &operator<<(const char *str);
+    AvPrint &operator<<(const wchar_t *str);
+    AvPrint &operator<<(const std::string &str);
+    AvPrint &operator<<(const std::wstring &str);
+    AvPrint &operator<<(bool boolean);
+    AvPrint &operator<<(const POINT &point);
+    AvPrint &operator<<(const RECT &rect);
+    AvPrint &operator<<(const HWND &wnd);
+    template <typename Type>
+    AvPrint &operator<<(Type number)  
+    {   
+        OutputDebugStringW(av::numToStr(number).c_str());
+        return *this;
+    }
+};
+static AvPrint avPrint; // for global access
+
+
+class AvTrayIcon; // forward declaration for class AvTitleBtn
+
+class EXPORT AvTitleBtn     // avTodo: fix drawing glitches (double buffering?)
+{                           // avTodo: make buttons transparent
+    static std::vector <AvTitleBtn*> titleBtns;
+    static std::vector <HICON> defaultIcons;
+    static TRACKMOUSEEVENT trackMouseEvent;
+    static HHOOK hook;
+
+    static void loadDefaultIcons();
+    static void unloadDefaultIcons();
+    static bool installHook();
+    static void uninstallHook();
+    static LRESULT CALLBACK titleBtnProc(HWND btn, UINT message, WPARAM wparam, LPARAM lparam);
+    static LRESULT CALLBACK hookProc(int code, WPARAM wparam, LPARAM lparam);
+    static AvTitleBtn *find(HWND buttonHWND);
+
+    HWND hwnd;  
+    HWND hwndOwner;
+    void (*onClickFunc)();  // ptr to function that caller will specify
+    HINSTANCE hInstance;
+    HICON icon;
+    WNDPROC oldProc;
+    av::BtnState prevState;
+    int btnNrAccordingToCloseBtn;
+    AvTrayIcon *trayIcon;    // for default ToTray button
+
+    void customizeClassAttributes();
+    void drawIcon(HDC hdc, HICON icon);
+    void drawClassicBtn(HDC hdc, av::BtnState btnState);
+    void drawAeroBtn(HDC hdc, av::BtnState btnState);
+    void redrawIfNeeded();
+    void moveButton();
+    void toggleTopmostStyle();  // for default ToggleTopmost button
+    void hideToTray();          // for default ToTray button
+    POINT getIconOffset();      
+    av::BtnState getState();
+
+public:
+    // default icons provided by "av" library
+    enum DefIcons 
+    {
+        First   = IDI_PIN_GRAY,      // shows where enum starts (do not remove it!)
+         PinGray = IDI_PIN_GRAY,
+         PinRed  = IDI_PIN_RED,
+         ToTray  = IDI_TOTRAY,
+        Last    = IDI_TOTRAY         // shows where enum ends (do not remove it!)
+    };
+    enum DefFunctions 
+    {
+        ToggleTopmostFunc = 1,
+        ToTrayFunc
+    };
+
+    AvTitleBtn();
+    ~AvTitleBtn();
+
+    void create(HWND hwndOwner, HINSTANCE hInstance, int btnPosFromRight, 
+                void (*onClickFunc)(), HICON icon);
+    void createToTray(HWND owner, int btnPosFromRight);
+    void createToggleTopmost(HWND owner, int btnPosFromRight);
+    void setIcon(HICON icon); // you can pass default icon ENUM
+    void draw(av::BtnState btnState = av::Normal);
+    bool isDefaultToggleTopMost();
+};
+
+class EXPORT AvVersionInfo 
+{
+    byte *getVS_VersionInfo_f();
+    void fillAttributesFromBytes(const byte *bytes, const wchar_t *langID);
+
+public:
+    std::wstring companyName;   // DO NOT CHANGE THE ORDER OF ATTRIBUTES!
+    std::wstring productName;
+    std::wstring fileVersion;
+    std::wstring productVersion;
+    std::wstring origExeName;
+    std::wstring fileDescription;
+    
+    AvVersionInfo();
+    void getInfo(const wchar_t *localeID = L"000904B0"); // MUST BE CALLED. 0x000904B0 is English
+};
+
+class EXPORT AvTrayIcon
+{
+    static const int AM_TASKBARCREATED;
+    static const uint AM_TRAYICONNOTIFY = WM_USER +22;
+    static uint objectsCreated;
+    static std::vector<AvTrayIcon *>trayIcons;
+    static HHOOK hook;
+    
+    static bool installHook();
+    static void uninstallHook();
+    static LRESULT CALLBACK hookProc(int code, WPARAM wparam, LPARAM lparam);
+    
+    NOTIFYICONDATAW iconData;
+    uint contextMenuID; 
+    HINSTANCE instance;
+    bool visible;
+
+    void onTrayIconNotify(WPARAM wparam, LPARAM lparam);// i.e. when user clicks tray icon
+    void processDefaultContextMenu(int menuID); // i.e. tray popup
+    void restoreFromTray();
+    int showPopup();  // returns menu ID that user selected, NULL otherwise
+
+public:
+    static const int DefaultMenu = ID_DEFAULT_TRAY_MENU;
+
+    AvTrayIcon();
+    ~AvTrayIcon();
+
+    void create(HWND owner, const wchar_t *tooltipText, HICON icon, 
+               uint contextMenuID, HINSTANCE moduleWithThisMenu);
+    void createDefault(HWND owner);
+    void hide(); //tray icon
+    void show(); //tray icon
+    bool isVisible() const { return visible; } 
+};
+
+// class for reading/writing INI files
+class EXPORT AvIni
+{
+public:
+    AvIni(const wchar_t *iniFileName);
+
+    bool loadBinary(cwstr keyName, void * data, int dataSize, cwstr section = L"Settings");    // 1024 bytes max
+    std::wstring loadString(cwstr keyName, cwstr defaultValue, cwstr section = L"Settings");   // 1024 bytes max
+    bool loadBoolean(cwstr keyName, bool defaultValue, cwstr section = L"Settings");       
+    
+    void saveBinary(cwstr keyName, void * data, int dataSize, cwstr section = L"Settings");    // 1024 bytes max
+    void saveString(cwstr keyName, cwstr value, cwstr section = L"Settings");                        // 1024 bytes max
+    void saveBoolean(cwstr keyName, bool value, cwstr section = L"Settings");       
+
+private:
+    std::wstring fileName;
+    std::wstring iniAbsPath;
+};
