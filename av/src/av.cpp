@@ -67,7 +67,7 @@ std::wstring av::getExeDir()
 
 std::wstring av::getEditText(HWND edit)
 {
-    static wchar_t text[2048];
+    static wchar_t text[2048] = {0};
     text[0] = 0;
     Edit_GetText(edit, text, 2048);
     return text;
@@ -296,7 +296,7 @@ void AvTitleBtn::setIcon(HICON icon)
 
     if(icon && (uint)icon <= DefIcons::Last) { // load default
         int index = int(icon) - DefIcons::First;
-        assert (index >=0 && index <= defaultIcons.size());
+        assert (index >= 0 && uint(index) <= defaultIcons.size());
         this->icon = defaultIcons.at(index);
     }
     else 
@@ -595,7 +595,7 @@ LRESULT CALLBACK AvTitleBtn::hookProc(int code, WPARAM wparam, LPARAM lparam)
     if(code >= 0 && titleBtns.size())
     {
         CWPRETSTRUCT msgInfo = *(CWPRETSTRUCT *) lparam;
-        for(int i=0; i < titleBtns.size(); i++)
+        for(uint i=0; i < titleBtns.size(); i++)
         {
             AvTitleBtn *thisBtn = titleBtns.at(i);
             if(thisBtn->hwndOwner != msgInfo.hwnd)
@@ -928,7 +928,7 @@ AvIni::AvIni(const wchar_t *fileName)
 
 std::wstring AvIni::loadString(cwstr keyName, cwstr defaultValue, cwstr section)
 {
-    static wchar_t buffer[1024];
+    static wchar_t buffer[1024] = {0};
     buffer[0] = 0;
 
     GetPrivateProfileStringW(section, keyName, defaultValue, buffer, 1024,
