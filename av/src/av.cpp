@@ -14,13 +14,13 @@
 #include <VersionHelpers.h>
 
 // static members...
-EXPORT std::vector <AvTitleBtn*> AvTitleBtn::titleBtns;
+std::vector <AvTitleBtn*> AvTitleBtn::titleBtns;
 std::vector <HICON> AvTitleBtn::defaultIcons;
 TRACKMOUSEEVENT AvTitleBtn::trackMouseEvent;
 HHOOK AvTitleBtn::hook = 0;
 HHOOK AvTrayIcon::hook = 0;
 std::vector<AvTrayIcon *> AvTrayIcon::trayIcons;
-const int AvTrayIcon::AM_TASKBARCREATED = RegisterWindowMessage(L"TaskbarCreated");
+const uint AvTrayIcon::AM_TASKBARCREATED = RegisterWindowMessageW(L"TaskbarCreated");
 uint AvTrayIcon::objectsCreated = 0;
 
 // =====================================
@@ -130,7 +130,7 @@ SIZE av::getCloseBtnSize(HWND hwnd)
     return { closeBtn.right -closeBtn.left, closeBtn.bottom -closeBtn.top };
 }
 
-HICON av::getExeIcon(HWND hwnd)
+HICON av::getExeIcon()  // avTodo: get icon from any HWND!
 {
     const std::wstring exePath = av::getExePath().c_str();
     return ExtractIconW(GetModuleHandle(0), exePath.c_str(), 0);
@@ -292,18 +292,18 @@ void AvTitleBtn::createToggleTopmost(HWND owner, int btnPosFromRight)
 }
 
 // use icons with size 10x10
-void AvTitleBtn::setIcon(HICON icon)
+void AvTitleBtn::setIcon(HICON Icon)
 {
-    if(this->icon == icon)  // nothing changes
+    if(icon == Icon)  // nothing changes
         return;
 
-    if(icon && (uint)icon <= DefIcons::Last) { // load default
-        int index = int(icon) - DefIcons::First;
+    if(Icon && (uint)Icon <= DefIcons::Last) { // load default
+        int index = int(Icon) - DefIcons::First;
         assert (index >= 0 && uint(index) <= defaultIcons.size());
-        this->icon = defaultIcons.at(index);
+        icon = defaultIcons.at(index);
     }
     else 
-        this->icon = icon;
+        icon = Icon;
 }
 
 void AvTitleBtn::draw(av::BtnState btnState)
@@ -375,14 +375,14 @@ void AvTitleBtn::drawAeroBtn(HDC hdc, av::BtnState btnState)
     CloseThemeData(theme);
 }
 
-void AvTitleBtn::drawIcon(HDC hdc, HICON icon)
+void AvTitleBtn::drawIcon(HDC hdc, HICON Icon)
 {
-    if(icon == 0)
+    if(Icon == 0)
         return;
 
     POINT iconOffset = getIconOffset();
 
-    DrawIconEx(hdc, iconOffset.x, iconOffset.y, icon, 0, 0, 0, NULL, DI_NORMAL);
+    DrawIconEx(hdc, iconOffset.x, iconOffset.y, Icon, 0, 0, 0, NULL, DI_NORMAL);
 }
 
 POINT AvTitleBtn::getIconOffset()
@@ -912,8 +912,7 @@ void AvTrayIcon::createDefault(HWND owner)
     AvVersionInfo versionInfo;
     versionInfo.getInfo();
     
-    create(owner, versionInfo.productName.c_str(), av::getExeIcon(owner), 
-           DefaultMenu, NULL);
+    create(owner, versionInfo.productName.c_str(), av::getExeIcon(), DefaultMenu, NULL);
 }
 
 void AvTrayIcon::hide()
