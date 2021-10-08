@@ -1,6 +1,8 @@
 ﻿// manifest for supporting themes
 #pragma comment(linker, "/manifestdependency:\"type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")  
 
+#define AV_EXPORT
+
 #include <windowsx.h>
 #include <dwmapi.h>
 #include <av.h>
@@ -8,10 +10,11 @@
 #include <vsstyle.h>
 #include <Shlwapi.h>
 #include <HtmlHelp.h>
-#include <time.h> // avDebug: for measuring time 
+#include <time.h> // avDebug: for measuring time
+#include <VersionHelpers.h>
 
 // static members...
-std::vector <AvTitleBtn*> AvTitleBtn::titleBtns;
+EXPORT std::vector <AvTitleBtn*> AvTitleBtn::titleBtns;
 std::vector <HICON> AvTitleBtn::defaultIcons;
 TRACKMOUSEEVENT AvTitleBtn::trackMouseEvent;
 HHOOK AvTitleBtn::hook = 0;
@@ -345,7 +348,13 @@ void AvTitleBtn::drawAeroBtn(HDC hdc, av::BtnState btnState)
 {
     using namespace av;
 
-    HTHEME theme = OpenThemeData(hwnd, L"Window");
+    std::wstring themePart = L"";
+    if(IsWindows10OrGreater())
+        themePart = L"DWMWindow";
+    else if(IsWindows7OrGreater())
+        themePart = L"Window";
+
+    HTHEME theme = OpenThemeData(hwnd, themePart.c_str());
     RECT rect = {0, 0, getWndWidth(hwnd), getWndHeight(hwnd)};
     DrawThemeParentBackground(hwnd, hdc, 0);
     

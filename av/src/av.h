@@ -5,7 +5,13 @@
 #pragma once
 
     // ##### macro definitions
+#if defined(AV_EXPORT)
 #define EXPORT __declspec (dllexport)
+#else
+#define EXPORT __declspec (dllimport)
+#endif
+
+
 #define avInst ::GetModuleHandle(0)
 #ifdef _DEBUG 
 #define AV_DLL_NAME L"avD.dll"
