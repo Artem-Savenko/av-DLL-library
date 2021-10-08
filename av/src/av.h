@@ -92,7 +92,7 @@ namespace av
     EXPORT int getWndWidth(HWND hwnd);
     EXPORT int getWndHeight(HWND hwnd);
     EXPORT RECT getWndRect(HWND hwnd);  // returns a rectangle in SCREEN coordinates
-    EXPORT HICON getExeIcon(HWND hwnd);
+    EXPORT HICON getExeIcon();
     EXPORT RECT getCloseBtnRect(HWND hwnd);
     EXPORT SIZE getCloseBtnSize(HWND hwnd);
     EXPORT RECT getMinimizeBtnRect(HWND hwnd);
@@ -155,7 +155,7 @@ class AvTrayIcon; // forward declaration for class AvTitleBtn
 
 class EXPORT AvTitleBtn     // avTodo: fix drawing glitches (double buffering?)
 {                           // avTodo: make buttons transparent
-    static std::vector <AvTitleBtn*> titleBtns;
+    static std::vector <AvTitleBtn *> *titleBtns;
     static std::vector <HICON> defaultIcons;
     static TRACKMOUSEEVENT trackMouseEvent;
     static HHOOK hook;
@@ -179,7 +179,7 @@ class EXPORT AvTitleBtn     // avTodo: fix drawing glitches (double buffering?)
     AvTrayIcon *trayIcon;    // for default ToTray button
 
     void customizeClassAttributes();
-    void drawIcon(HDC hdc, HICON icon);
+    void drawIcon(HDC hdc, HICON Icon);
     void drawClassicBtn(HDC hdc, av::BtnState btnState);
     void drawAeroBtn(HDC hdc, av::BtnState btnState);
     void redrawIfNeeded();
@@ -215,6 +215,9 @@ public:
     void setIcon(HICON icon); // you can pass default icon ENUM
     void draw(av::BtnState btnState = av::Normal);
     bool isDefaultToggleTopMost();
+
+    static void onDllAttach();
+    static void onDllDetach();
 };
 
 class EXPORT AvVersionInfo 
@@ -236,7 +239,7 @@ public:
 
 class EXPORT AvTrayIcon
 {
-    static const int AM_TASKBARCREATED;
+    static const uint AM_TASKBARCREATED;
     static const uint AM_TRAYICONNOTIFY = WM_USER +22;
     static uint objectsCreated;
     static std::vector<AvTrayIcon *>trayIcons;
