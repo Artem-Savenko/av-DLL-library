@@ -119,7 +119,10 @@ RECT av::getCloseBtnRect(HWND hwnd)
 
     // * for classic "XP" themes we need to adjust rectangle a bit
     if(av::isClassicThemeOn())
+    {
         InflateRect(&titleBarInfo.rgrect[5], -2, -3);   // 5 stands for Close button
+        OffsetRect(&titleBarInfo.rgrect[5], -1, 0); // move a bit!
+    }
     
     return titleBarInfo.rgrect[5]; 
 }
@@ -415,15 +418,11 @@ void AvTitleBtn::redrawIfNeeded()
 
 void AvTitleBtn::moveButton()
 {
-    RECT btnRect = av::getMinimizeBtnRect(hwndOwner);
-    SIZE btnSize;
-    if(btnRect.right - btnRect.left == 0) // there is no Minimize button!
-    {
-        btnRect = av::getCloseBtnRect(hwndOwner);
-        btnSize = av::getCloseBtnSize(hwndOwner);
-    }
-    else
-        btnSize = av::getMinimizeBtnSize(hwndOwner);
+    bool minBtnExsts = GetWindowLong(hwndOwner, GWL_STYLE) & WS_MINIMIZEBOX;
+    RECT btnRect = minBtnExsts ? av::getMinimizeBtnRect(hwndOwner)
+                               : av::getCloseBtnRect(hwndOwner);
+    SIZE btnSize = minBtnExsts ? av::getMinimizeBtnSize(hwndOwner)
+                               : av::getCloseBtnSize(hwndOwner);
 
     int horSpacing = 2;
     OffsetRect(&btnRect, -(btnSize.cx +horSpacing)*btnNrAccordingToCloseBtn , 0);
@@ -522,9 +521,8 @@ void AvTitleBtn::create(HWND hwndOwner, HINSTANCE hInstance, int btnPosFromRight
 
 void AvTitleBtn::createToTray(HWND owner, int btnPosFromRight)
 {
-    AvTrayIcon *newTrayIcon = new AvTrayIcon();
-    newTrayIcon->createDefault(owner);
-    trayIcon = newTrayIcon;
+    trayIcon = new AvTrayIcon();
+    trayIcon->createDefault(owner);
 
     create(owner, GetModuleHandle(0), btnPosFromRight, 
            (void(*)())DefFunctions::ToTrayFunc, (HICON) AvTitleBtn::DefIcons::ToTray);
