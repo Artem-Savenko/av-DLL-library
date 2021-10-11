@@ -14,12 +14,12 @@
 #include <VersionHelpers.h>
 
 // static members...
-std::vector <AvTitleBtn*> *AvTitleBtn::titleBtns;
-std::vector <HICON> AvTitleBtn::defaultIcons;
+std::vector <AvTitleBtn*>* AvTitleBtn::titleBtns = nullptr;
+std::vector <HICON>* AvTitleBtn::defaultIcons = nullptr;
 TRACKMOUSEEVENT AvTitleBtn::trackMouseEvent;
 HHOOK AvTitleBtn::hook = 0;
 HHOOK AvTrayIcon::hook = 0;
-std::vector<AvTrayIcon *> AvTrayIcon::trayIcons;
+std::vector<AvTrayIcon*>* AvTrayIcon::trayIcons = nullptr;
 const uint AvTrayIcon::AM_TASKBARCREATED = RegisterWindowMessageW(L"TaskbarCreated");
 uint AvTrayIcon::objectsCreated = 0;
 
@@ -304,8 +304,8 @@ void AvTitleBtn::setIcon(HICON Icon)
 
     if(Icon && (uint)Icon <= DefIcons::Last) { // load default
         int index = int(Icon) - DefIcons::First;
-        assert (index >= 0 && uint(index) <= defaultIcons.size());
-        icon = defaultIcons.at(index);
+        assert (index >= 0 && uint(index) <= defaultIcons->size());
+        icon = defaultIcons->at(index);
     }
     else 
         icon = Icon;
@@ -465,9 +465,11 @@ av::BtnState AvTitleBtn::getState()
 
 void AvTitleBtn::loadDefaultIcons()
 {
+    defaultIcons = new std::vector <HICON>;
+
     for(int i=0; i < Last - First +1; i++)
     {
-        defaultIcons.push_back((HICON) LoadImageW(GetModuleHandle(AV_DLL_NAME),
+        defaultIcons->push_back((HICON) LoadImageW(GetModuleHandle(AV_DLL_NAME),
                             MAKEINTRESOURCE(First +i), IMAGE_ICON, 0, 0, LR_LOADTRANSPARENT));
     }
 }
@@ -475,9 +477,10 @@ void AvTitleBtn::loadDefaultIcons()
 void AvTitleBtn::unloadDefaultIcons()
 {
     for(int i=0; i < Last - First +1; i++)
-        DestroyIcon(defaultIcons.at(i));
+        DestroyIcon(defaultIcons->at(i));
 
-    defaultIcons.clear();
+    defaultIcons->clear();
+    delete defaultIcons;
 }
 
 bool AvTitleBtn::installHook()
@@ -712,21 +715,58 @@ std::wstring av::getClassName(HWND hwnd)
     return className;
 }
 
-void AvVersionInfo::getInfo(const wchar_t *localeID)
+AvVersionInfo::AvVersionInfo(const wchar_t *localeID)
 {
+    mCompanyName     = new std::wstring();
+    mProductName     = new std::wstring();
+    mFileVersion     = new std::wstring();
+    mProductVersion  = new std::wstring();
+    mOrigExeName     = new std::wstring();
+    mFileDescription = new std::wstring();
+
     byte *bytes = getVS_VersionInfo_f();
     fillAttributesFromBytes(bytes, localeID);
     delete [] bytes;
 }
 
-AvVersionInfo::AvVersionInfo()
+AvVersionInfo::~AvVersionInfo()
 {
-    companyName = std::wstring();
-    productName = std::wstring();
-    fileVersion = std::wstring();
-    productVersion = std::wstring();
-    origExeName = std::wstring();
-    fileDescription = std::wstring();
+    delete mCompanyName;
+    delete mProductName;
+    delete mFileVersion;
+    delete mProductVersion;
+    delete mOrigExeName;
+    delete mFileDescription;
+}
+
+cwstr AvVersionInfo::companyName() const
+{
+    return mCompanyName->c_str();
+}
+
+cwstr AvVersionInfo::productName() const
+{
+    return mProductName->c_str();
+}
+
+cwstr AvVersionInfo::fileVersion() const
+{
+    return mFileVersion->c_str();
+}
+
+cwstr AvVersionInfo::fileDescription() const
+{
+    return mFileDescription->c_str();
+}
+
+cwstr AvVersionInfo::productVersion() const
+{
+    return mProductVersion->c_str();
+}
+
+cwstr AvVersionInfo::origExeName() const
+{
+    return mOrigExeName->c_str();
 }
 
 byte *AvVersionInfo::getVS_VersionInfo_f()
@@ -763,12 +803,12 @@ void AvVersionInfo::fillAttributesFromBytes(const byte *bytes, const wchar_t *la
         
         switch(i)
         {
-            case 0:  this->companyName     = std::wstring(fieldValue);    break;
-            case 1:  this->productName     = std::wstring(fieldValue);    break;
-            case 2:  this->fileVersion     = std::wstring(fieldValue);    break;
-            case 3:  this->productVersion  = std::wstring(fieldValue);    break;
-            case 4:  this->origExeName     = std::wstring(fieldValue);    break;
-            case 5:  this->fileDescription = std::wstring(fieldValue);    break;
+            case 0:  *this->mCompanyName     = std::wstring(fieldValue);    break;
+            case 1:  *this->mProductName     = std::wstring(fieldValue);    break;
+            case 2:  *this->mFileVersion     = std::wstring(fieldValue);    break;
+            case 3:  *this->mProductVersion  = std::wstring(fieldValue);    break;
+            case 4:  *this->mOrigExeName     = std::wstring(fieldValue);    break;
+            case 5:  *this->mFileDescription = std::wstring(fieldValue);    break;
         }
     }
 }
@@ -795,9 +835,9 @@ LRESULT CALLBACK AvTrayIcon::hookProc(int code, WPARAM wparam, LPARAM lparam)
 
     CWPSTRUCT *msgInfo = (CWPSTRUCT *) lparam;
     
-    for(uint i=0; i < trayIcons.size(); i++) 
+    for(uint i=0; i < trayIcons->size(); i++) 
     {
-        AvTrayIcon *thisObj = trayIcons.at(i);
+        AvTrayIcon *thisObj = trayIcons->at(i);
         if(msgInfo->hwnd != thisObj->iconData.hWnd)
             break;
 
@@ -853,9 +893,7 @@ int AvTrayIcon::showPopup()
     if(instance == GetModuleHandle(AV_DLL_NAME)) {
         // change menu string for restoring from tray
         AvVersionInfo info;
-        info.getInfo();
-        std::wstring str = L"Show ";
-        str += info.productName;
+        std::wstring str = L"Show " + std::wstring(info.productName());
         ModifyMenuW(popup, ID_SHOWFROMTRAY, MF_BYCOMMAND | MF_STRING, 
                     ID_SHOWFROMTRAY, str.c_str());
     }
@@ -871,8 +909,10 @@ int AvTrayIcon::showPopup()
 
 AvTrayIcon::AvTrayIcon()
 {
+    trayIcons = new std::vector<AvTrayIcon *>;
+
     AvTrayIcon::objectsCreated ++;
-    trayIcons.push_back(this);
+    trayIcons->push_back(this);
 
     iconData.cbSize = sizeof(iconData);
     iconData.uCallbackMessage = AM_TRAYICONNOTIFY;
@@ -884,16 +924,17 @@ AvTrayIcon::~AvTrayIcon()
     Shell_NotifyIconW(NIM_DELETE, &iconData);
     // keep "visibility" as is so we can save it as a setting to the registry
 
-    for (uint i = 0; i < trayIcons.size(); i++)
-        if (trayIcons.at(i) == this) {
-            trayIcons.erase(trayIcons.begin() +i);
+    for (uint i = 0; i < trayIcons->size(); i++)
+        if (trayIcons->at(i) == this) {
+            trayIcons->erase(trayIcons->begin() +i);
 
-            if (trayIcons.empty()) {   // on "dll unload"
+            if (trayIcons->empty())   // on "dll unload"
                 uninstallHook();
-            }
 
             return;
         }
+
+    delete trayIcons;
 }
 
 void AvTrayIcon::create(HWND owner, const wchar_t *tooltipText, HICON icon, 
@@ -914,9 +955,8 @@ void AvTrayIcon::create(HWND owner, const wchar_t *tooltipText, HICON icon,
 void AvTrayIcon::createDefault(HWND owner)
 {
     AvVersionInfo versionInfo;
-    versionInfo.getInfo();
     
-    create(owner, versionInfo.productName.c_str(), av::getExeIcon(), DefaultMenu, NULL);
+    create(owner, versionInfo.productName(), av::getExeIcon(), DefaultMenu, NULL);
 }
 
 void AvTrayIcon::hide()
@@ -933,9 +973,18 @@ void AvTrayIcon::show()
 
 AvIni::AvIni(const wchar_t *fileName)
 {
-    this->fileName = fileName;
+    mFileName = new std::wstring();
+    mIniAbsPath = new std::wstring();
 
-    iniAbsPath = av::getExeDir() + L"\\" + fileName;
+    *mFileName = fileName;
+
+    *mIniAbsPath = av::getExeDir() + L"\\" + fileName;
+}
+
+AvIni::~AvIni()
+{
+    delete mFileName;
+    delete mIniAbsPath;
 }
 
 std::wstring AvIni::loadString(cwstr keyName, cwstr defaultValue, cwstr section)
@@ -944,7 +993,7 @@ std::wstring AvIni::loadString(cwstr keyName, cwstr defaultValue, cwstr section)
     buffer[0] = 0;
 
     GetPrivateProfileStringW(section, keyName, defaultValue, buffer, 1024,
-                             iniAbsPath.c_str());
+                             mIniAbsPath->c_str());
     return buffer;
 }
 
@@ -962,17 +1011,17 @@ bool AvIni::loadBoolean(cwstr keyName, bool defaultValue, cwstr section)
 
 bool AvIni::loadBinary(cwstr keyName, void *data, int dataSize, cwstr section)
 {
-    return GetPrivateProfileStructW(section, keyName, data, dataSize, iniAbsPath.c_str());
+    return GetPrivateProfileStructW(section, keyName, data, dataSize, mIniAbsPath->c_str());
 }
 
 void AvIni::saveBinary(cwstr keyName, void * data, int dataSize, cwstr section)
 {
-    WritePrivateProfileStructW(section, keyName, data, dataSize, iniAbsPath.c_str());
+    WritePrivateProfileStructW(section, keyName, data, dataSize, mIniAbsPath->c_str());
 }
 
 void AvIni::saveString(cwstr keyName, cwstr value, cwstr section)
 {
-    WritePrivateProfileStringW(section, keyName, value, iniAbsPath.c_str());
+    WritePrivateProfileStringW(section, keyName, value, mIniAbsPath->c_str());
 }
 
 void AvIni::saveBoolean(cwstr keyName, bool value, cwstr section)

@@ -156,7 +156,7 @@ class AvTrayIcon; // forward declaration for class AvTitleBtn
 class EXPORT AvTitleBtn     // avTodo: fix drawing glitches (double buffering?)
 {                           // avTodo: make buttons transparent
     static std::vector <AvTitleBtn *> *titleBtns;
-    static std::vector <HICON> defaultIcons;
+    static std::vector <HICON> *defaultIcons;
     static TRACKMOUSEEVENT trackMouseEvent;
     static HHOOK hook;
 
@@ -222,19 +222,28 @@ public:
 
 class EXPORT AvVersionInfo 
 {
+public:
+    AvVersionInfo(const wchar_t *localeID = L"000904B0");   // 0x000904B0 is English
+    ~AvVersionInfo();
+    //void getInfo(); // MUST BE CALLED. 
+    
+    cwstr companyName() const;   // DO NOT CHANGE THE ORDER OF ATTRIBUTES!
+    cwstr productName() const;
+    cwstr fileVersion() const;
+    cwstr fileDescription() const;
+    cwstr productVersion() const;
+    cwstr origExeName() const;
+
+private:
+    std::wstring *mCompanyName;   // DO NOT CHANGE THE ORDER OF ATTRIBUTES!
+    std::wstring *mProductName;
+    std::wstring *mFileVersion;
+    std::wstring *mProductVersion;
+    std::wstring *mOrigExeName;
+    std::wstring *mFileDescription;
+
     byte *getVS_VersionInfo_f();
     void fillAttributesFromBytes(const byte *bytes, const wchar_t *langID);
-
-public:
-    std::wstring companyName;   // DO NOT CHANGE THE ORDER OF ATTRIBUTES!
-    std::wstring productName;
-    std::wstring fileVersion;
-    std::wstring productVersion;
-    std::wstring origExeName;
-    std::wstring fileDescription;
-    
-    AvVersionInfo();
-    void getInfo(const wchar_t *localeID = L"000904B0"); // MUST BE CALLED. 0x000904B0 is English
 };
 
 class EXPORT AvTrayIcon
@@ -242,7 +251,7 @@ class EXPORT AvTrayIcon
     static const uint AM_TASKBARCREATED;
     static const uint AM_TRAYICONNOTIFY = WM_USER +22;
     static uint objectsCreated;
-    static std::vector<AvTrayIcon *>trayIcons;
+    static std::vector<AvTrayIcon *> *trayIcons;
     static HHOOK hook;
     
     static bool installHook();
@@ -278,6 +287,7 @@ class EXPORT AvIni
 {
 public:
     AvIni(const wchar_t *iniFileName);
+    ~AvIni();
 
     bool loadBinary(cwstr keyName, void * data, int dataSize, cwstr section = L"Settings");    // 1024 bytes max
     std::wstring loadString(cwstr keyName, cwstr defaultValue, cwstr section = L"Settings");   // 1024 bytes max
@@ -288,6 +298,6 @@ public:
     void saveBoolean(cwstr keyName, bool value, cwstr section = L"Settings");       
 
 private:
-    std::wstring fileName;
-    std::wstring iniAbsPath;
+    std::wstring *mFileName;
+    std::wstring *mIniAbsPath;
 };
