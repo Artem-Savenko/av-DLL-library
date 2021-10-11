@@ -508,19 +508,19 @@ AvTitleBtn *AvTitleBtn::find(HWND buttonHWND)
 }
 
 
-void AvTitleBtn::create(HWND hwndOwner, HINSTANCE hInstance, int btnPosFromRight, 
-                        void (*onClickFunc)(), HICON icon)
+void AvTitleBtn::create(HWND HwndOwner, HINSTANCE HInstance, int btnPosFromRight, 
+                        void (*OnClickFunc)(), HICON Icon)
 {
-    this->hwndOwner = hwndOwner;
-    this->btnNrAccordingToCloseBtn = btnPosFromRight;
-    this->onClickFunc = onClickFunc; // user will receive this message in their wndProc
-    this->hInstance = hInstance;
-    this->prevState = av::Normal;
+    hwndOwner = HwndOwner;
+    btnNrAccordingToCloseBtn = btnPosFromRight;
+    onClickFunc = OnClickFunc; // user will receive this message in their wndProc
+    hInstance = HInstance;
+    prevState = av::Normal;
 
     // create title button as an OWNED window
     hwnd = CreateWindowA("Button", "", WS_VISIBLE | WS_POPUP | BS_ICON, 0, 0, 0, 0, 
                          hwndOwner, 0, hInstance, 0);
-    setIcon(icon);
+    setIcon(Icon);
     customizeClassAttributes();
 }
 
@@ -838,13 +838,13 @@ LRESULT CALLBACK AvTrayIcon::hookProc(int code, WPARAM wparam, LPARAM lparam)
     for(uint i=0; i < trayIcons->size(); i++) 
     {
         AvTrayIcon *thisObj = trayIcons->at(i);
-        if(msgInfo->hwnd != thisObj->iconData.hWnd)
+        if(msgInfo->hwnd != thisObj->mIconData.hWnd)
             break;
 
-        if (msgInfo->message == AM_TASKBARCREATED && thisObj->visible)
+        if (msgInfo->message == AM_TASKBARCREATED && thisObj->mVisible)
             thisObj->show(); // restore tray icon after EXPLORER.exe crash
         else if (msgInfo->message == AM_TRAYICONNOTIFY)
-            thisObj->onTrayIconNotify(msgInfo->wParam, msgInfo->lParam);
+            thisObj->onTrayIconNotify(msgInfo->lParam);
     }
 
     return CallNextHookEx(0, code, wparam, lparam);
@@ -853,13 +853,13 @@ LRESULT CALLBACK AvTrayIcon::hookProc(int code, WPARAM wparam, LPARAM lparam)
 void AvTrayIcon::restoreFromTray()
 {
     hide(); // hide this tray icon only
-    ShowWindow(iconData.hWnd, SW_SHOW);
-    SetForegroundWindow(iconData.hWnd);
+    ShowWindow(mIconData.hWnd, SW_SHOW);
+    SetForegroundWindow(mIconData.hWnd);
 }
 
 void AvTrayIcon::processDefaultContextMenu(int menuID)
 {
-    if(instance != GetModuleHandleW(AV_DLL_NAME)) 
+    if(mInstance != GetModuleHandleW(AV_DLL_NAME)) 
         return; // caller specified their menu. Do not touch it.
      
     switch(menuID)
@@ -867,7 +867,7 @@ void AvTrayIcon::processDefaultContextMenu(int menuID)
         // is here a bug??? WM_CLOSE does not work with dialog boxes, right?
         case ID_EXIT:  {
             long startClock = clock();
-            SendMessage(iconData.hWnd, WM_CLOSE, 0, 0);  
+            SendMessage(mIconData.hWnd, WM_CLOSE, 0, 0);  
             avPrint << "SendMessage was executing for: " <<
                 double(clock() - startClock) / CLOCKS_PER_SEC << av::endl;
         } break;
@@ -875,7 +875,7 @@ void AvTrayIcon::processDefaultContextMenu(int menuID)
     }
 }
 
-void AvTrayIcon::onTrayIconNotify(WPARAM wparam, LPARAM lparam)
+void AvTrayIcon::onTrayIconNotify(LPARAM lparam)
 {
     switch(lparam)
     {
@@ -888,21 +888,21 @@ void AvTrayIcon::onTrayIconNotify(WPARAM wparam, LPARAM lparam)
 
 int AvTrayIcon::showPopup()
 {
-    HMENU popup = LoadMenu(instance, MAKEINTRESOURCE(contextMenuID));
+    HMENU popup = LoadMenu(mInstance, MAKEINTRESOURCE(mContextMenuID));
     popup = GetSubMenu(popup, 0);
-    if(instance == GetModuleHandle(AV_DLL_NAME)) {
+    if(mInstance == GetModuleHandle(AV_DLL_NAME)) {
         // change menu string for restoring from tray
         AvVersionInfo info;
         std::wstring str = L"Show " + std::wstring(info.productName());
         ModifyMenuW(popup, ID_SHOWFROMTRAY, MF_BYCOMMAND | MF_STRING, 
                     ID_SHOWFROMTRAY, str.c_str());
     }
-    SetForegroundWindow(iconData.hWnd);  // this is mandatory for the TrackPopupMenu call
+    SetForegroundWindow(mIconData.hWnd);  // this is mandatory for the TrackPopupMenu call
 
     int selectedItem = TrackPopupMenu(popup, TPM_RETURNCMD, 
-                         av::getMousePos().x, av::getMousePos().y, 0, iconData.hWnd, 0);
+                         av::getMousePos().x, av::getMousePos().y, 0, mIconData.hWnd, 0);
     DestroyMenu(popup);
-    Shell_NotifyIcon(NIM_SETFOCUS, &iconData);
+    Shell_NotifyIcon(NIM_SETFOCUS, &mIconData);
 
     return selectedItem;
 }
@@ -914,14 +914,14 @@ AvTrayIcon::AvTrayIcon()
     AvTrayIcon::objectsCreated ++;
     trayIcons->push_back(this);
 
-    iconData.cbSize = sizeof(iconData);
-    iconData.uCallbackMessage = AM_TRAYICONNOTIFY;
-    iconData.uID = objectsCreated;
+    mIconData.cbSize = sizeof(mIconData);
+    mIconData.uCallbackMessage = AM_TRAYICONNOTIFY;
+    mIconData.uID = objectsCreated;
 }
 
 AvTrayIcon::~AvTrayIcon()
 {
-    Shell_NotifyIconW(NIM_DELETE, &iconData);
+    Shell_NotifyIconW(NIM_DELETE, &mIconData);
     // keep "visibility" as is so we can save it as a setting to the registry
 
     for (uint i = 0; i < trayIcons->size(); i++)
@@ -940,12 +940,12 @@ AvTrayIcon::~AvTrayIcon()
 void AvTrayIcon::create(HWND owner, const wchar_t *tooltipText, HICON icon, 
                         uint contextMenuID, HINSTANCE moduleWithThisMenu)
 {
-    this->contextMenuID = contextMenuID;
-    this->instance = moduleWithThisMenu ? moduleWithThisMenu : GetModuleHandleW(AV_DLL_NAME);
-    iconData.hWnd = owner;
-    iconData.hIcon = icon;
-    lstrcpyW(iconData.szTip, tooltipText);
-    iconData.uFlags = NIF_ICON | NIF_TIP | NIF_MESSAGE;
+    this->mContextMenuID = contextMenuID;
+    this->mInstance = moduleWithThisMenu ? moduleWithThisMenu : GetModuleHandleW(AV_DLL_NAME);
+    mIconData.hWnd = owner;
+    mIconData.hIcon = icon;
+    lstrcpyW(mIconData.szTip, tooltipText);
+    mIconData.uFlags = NIF_ICON | NIF_TIP | NIF_MESSAGE;
 
     // avBug: booo! hoook freezes the entire OS!
     if(hook == 0)    
@@ -961,14 +961,14 @@ void AvTrayIcon::createDefault(HWND owner)
 
 void AvTrayIcon::hide()
 {
-    Shell_NotifyIconW(NIM_DELETE, &iconData);
-    visible = false;
+    Shell_NotifyIconW(NIM_DELETE, &mIconData);
+    mVisible = false;
 }
 
 void AvTrayIcon::show()
 {
-    Shell_NotifyIconW(NIM_ADD, &iconData);
-    visible = true;
+    Shell_NotifyIconW(NIM_ADD, &mIconData);
+    mVisible = true;
 }
 
 AvIni::AvIni(const wchar_t *fileName)

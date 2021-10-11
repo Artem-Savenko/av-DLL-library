@@ -35,8 +35,6 @@ typedef const char * cstr;
 
 namespace av
 {
-    static HINSTANCE getMod() { return GetModuleHandle(0); }
-
     // all enums
     enum Color {
         white      = RGB(255 , 255, 255),
@@ -160,14 +158,6 @@ class EXPORT AvTitleBtn     // avTodo: fix drawing glitches (double buffering?)
     static TRACKMOUSEEVENT trackMouseEvent;
     static HHOOK hook;
 
-    static void loadDefaultIcons();
-    static void unloadDefaultIcons();
-    static bool installHook();
-    static void uninstallHook();
-    static LRESULT CALLBACK titleBtnProc(HWND btn, UINT message, WPARAM wparam, LPARAM lparam);
-    static LRESULT CALLBACK hookProc(int code, WPARAM wparam, LPARAM lparam);
-    static AvTitleBtn *find(HWND buttonHWND);
-
     HWND hwnd;  
     HWND hwndOwner;
     void (*onClickFunc)();  // ptr to function that caller will specify
@@ -177,6 +167,15 @@ class EXPORT AvTitleBtn     // avTodo: fix drawing glitches (double buffering?)
     av::BtnState prevState;
     int btnNrAccordingToCloseBtn;
     AvTrayIcon *trayIcon;    // for default ToTray button
+
+    // member + static functions
+    static void loadDefaultIcons();
+    static void unloadDefaultIcons();
+    static bool installHook();
+    static void uninstallHook();
+    static LRESULT CALLBACK titleBtnProc(HWND btn, UINT message, WPARAM wparam, LPARAM lparam);
+    static LRESULT CALLBACK hookProc(int code, WPARAM wparam, LPARAM lparam);
+    static AvTitleBtn *find(HWND buttonHWND);
 
     void customizeClassAttributes();
     void drawIcon(HDC hdc, HICON Icon);
@@ -208,8 +207,8 @@ public:
     AvTitleBtn();
     ~AvTitleBtn();
 
-    void create(HWND hwndOwner, HINSTANCE hInstance, int btnPosFromRight, 
-                void (*onClickFunc)(), HICON icon);
+    void create(HWND HwndOwner, HINSTANCE HInstance, int btnPosFromRight, 
+                void (*OnClickFunc)(), HICON Icon);
     void createToTray(HWND owner, int btnPosFromRight);
     void createToggleTopmost(HWND owner, int btnPosFromRight);
     void setIcon(HICON icon); // you can pass default icon ENUM
@@ -248,26 +247,6 @@ private:
 
 class EXPORT AvTrayIcon
 {
-    static const uint AM_TASKBARCREATED;
-    static const uint AM_TRAYICONNOTIFY = WM_USER +22;
-    static uint objectsCreated;
-    static std::vector<AvTrayIcon *> *trayIcons;
-    static HHOOK hook;
-    
-    static bool installHook();
-    static void uninstallHook();
-    static LRESULT CALLBACK hookProc(int code, WPARAM wparam, LPARAM lparam);
-    
-    NOTIFYICONDATAW iconData;
-    uint contextMenuID; 
-    HINSTANCE instance;
-    bool visible;
-
-    void onTrayIconNotify(WPARAM wparam, LPARAM lparam);// i.e. when user clicks tray icon
-    void processDefaultContextMenu(int menuID); // i.e. tray popup
-    void restoreFromTray();
-    int showPopup();  // returns menu ID that user selected, NULL otherwise
-
 public:
     static const int DefaultMenu = ID_DEFAULT_TRAY_MENU;
 
@@ -279,7 +258,29 @@ public:
     void createDefault(HWND owner);
     void hide(); //tray icon
     void show(); //tray icon
-    bool isVisible() const { return visible; } 
+    bool isVisible() const { return mVisible; } 
+
+private:
+    static const uint AM_TASKBARCREATED;
+    static const uint AM_TRAYICONNOTIFY = WM_USER +22;
+    static uint objectsCreated;
+    static std::vector<AvTrayIcon *> *trayIcons;
+    static HHOOK hook;
+
+    NOTIFYICONDATAW mIconData;
+    uint mContextMenuID; 
+    HINSTANCE mInstance;
+    bool mVisible;
+
+    // member functions
+    static bool installHook();
+    static void uninstallHook();
+    static LRESULT CALLBACK hookProc(int code, WPARAM wparam, LPARAM lparam);
+
+    void onTrayIconNotify(LPARAM lparam);// i.e. when user clicks tray icon
+    void processDefaultContextMenu(int menuID); // i.e. tray popup
+    void restoreFromTray();
+    int showPopup();  // returns menu ID that user selected, NULL otherwise
 };
 
 // class for reading/writing INI files
