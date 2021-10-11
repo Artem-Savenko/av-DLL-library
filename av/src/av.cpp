@@ -13,7 +13,7 @@
 #include <time.h> // avDebug: for measuring time
 #include <VersionHelpers.h>
 
-// static members...
+// static members....
 std::vector <AvTitleBtn*> *AvTitleBtn::titleBtns;
 std::vector <HICON> AvTitleBtn::defaultIcons;
 TRACKMOUSEEVENT AvTitleBtn::trackMouseEvent;
