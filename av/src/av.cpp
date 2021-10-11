@@ -13,8 +13,8 @@
 #include <time.h> // avDebug: for measuring time
 #include <VersionHelpers.h>
 
-// static members...
-std::vector <AvTitleBtn*> AvTitleBtn::titleBtns;
+// static members....
+std::vector <AvTitleBtn*> *AvTitleBtn::titleBtns;
 std::vector <HICON> AvTitleBtn::defaultIcons;
 TRACKMOUSEEVENT AvTitleBtn::trackMouseEvent;
 HHOOK AvTitleBtn::hook = 0;
@@ -271,21 +271,23 @@ av::Modifier av::getModifiers()
     return (Modifier)pressedMods;
 }
 
+void AvTitleBtn::onDllAttach()
+{
+    titleBtns = new std::vector <AvTitleBtn*> ();
+    loadDefaultIcons();
+    installHook();
+
+    trackMouseEvent.cbSize = sizeof(trackMouseEvent);
+    trackMouseEvent.dwFlags = TME_LEAVE;
+    trackMouseEvent.dwHoverTime = 0;
+}
+
 AvTitleBtn::AvTitleBtn()
 { 
     hwnd = 0;
     trayIcon = nullptr;
-
-    if(titleBtns.empty()) { // on "dll load"
-        loadDefaultIcons();
-        installHook();
-
-        trackMouseEvent.cbSize = sizeof(trackMouseEvent);
-        trackMouseEvent.dwFlags = TME_LEAVE;
-        trackMouseEvent.dwHoverTime = 0;
-    }
     
-    titleBtns.push_back(this);
+    titleBtns->push_back(this);
 }
 
 void AvTitleBtn::createToggleTopmost(HWND owner, int btnPosFromRight)
@@ -495,9 +497,9 @@ void AvTitleBtn::uninstallHook()
 
 AvTitleBtn *AvTitleBtn::find(HWND buttonHWND)
 {
-    for(uint i=0; i < titleBtns.size(); i++)
-        if(titleBtns.at(i)->hwnd == buttonHWND)
-            return titleBtns[i];
+    for(uint i=0; i < titleBtns->size(); ++i)
+        if(titleBtns->at(i)->hwnd == buttonHWND)
+            return (*titleBtns)[i];
     
     return nullptr;
 }
@@ -528,21 +530,25 @@ void AvTitleBtn::createToTray(HWND owner, int btnPosFromRight)
            (void(*)())DefFunctions::ToTrayFunc, (HICON) AvTitleBtn::DefIcons::ToTray);
 }
 
+void AvTitleBtn::onDllDetach()
+{
+    titleBtns->clear();
+    delete titleBtns;
+    titleBtns = nullptr;
+
+    unloadDefaultIcons();
+    uninstallHook();
+}
 
 AvTitleBtn::~AvTitleBtn()
 {
     if(trayIcon)
         delete trayIcon;
 
-    for(uint i=0; i < titleBtns.size(); i++)
-        if(titleBtns.at(i) == this) {
-            titleBtns.erase(titleBtns.begin() +i); 
-            
-            if (titleBtns.empty()) {   // on "dll unload"
-                unloadDefaultIcons();
-                uninstallHook();
-            }
-
+    for(uint i=0; i < titleBtns->size(); ++i)
+        if(titleBtns->at(i) == this)
+        {
+            titleBtns->erase(titleBtns->begin() +i); 
             return;
         }
 }
@@ -599,12 +605,12 @@ LRESULT AvTitleBtn::titleBtnProc(HWND btn, UINT message, WPARAM wparam, LPARAM l
 
 LRESULT CALLBACK AvTitleBtn::hookProc(int code, WPARAM wparam, LPARAM lparam)
 {
-    if(code >= 0 && titleBtns.size())
+    if(code >= 0 && titleBtns->size())
     {
         CWPRETSTRUCT msgInfo = *(CWPRETSTRUCT *) lparam;
-        for(uint i=0; i < titleBtns.size(); i++)
+        for(uint i=0; i < titleBtns->size(); i++)
         {
-            AvTitleBtn *thisBtn = titleBtns.at(i);
+            AvTitleBtn *thisBtn = titleBtns->at(i);
             if(thisBtn->hwndOwner != msgInfo.hwnd)
                 continue;
 

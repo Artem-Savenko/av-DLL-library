@@ -155,7 +155,7 @@ class AvTrayIcon; // forward declaration for class AvTitleBtn
 
 class EXPORT AvTitleBtn     // avTodo: fix drawing glitches (double buffering?)
 {                           // avTodo: make buttons transparent
-    static std::vector <AvTitleBtn*> titleBtns;
+    static std::vector <AvTitleBtn *> *titleBtns;
     static std::vector <HICON> defaultIcons;
     static TRACKMOUSEEVENT trackMouseEvent;
     static HHOOK hook;
@@ -215,6 +215,9 @@ public:
     void setIcon(HICON icon); // you can pass default icon ENUM
     void draw(av::BtnState btnState = av::Normal);
     bool isDefaultToggleTopMost();
+
+    static void onDllAttach();
+    static void onDllDetach();
 };
 
 class EXPORT AvVersionInfo 
