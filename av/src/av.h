@@ -123,7 +123,7 @@ namespace av
 
     EXPORT Modifier getModifiers();
 
-    static const wchar_t *endl = L"\n";
+    static cwstr endl = L"\n";
 }
 
 class EXPORT AvPrint
@@ -301,4 +301,21 @@ public:
 private:
     std::wstring *mFileName;
     std::wstring *mIniAbsPath;
+};
+
+class EXPORT AvDoubleBuffer
+{
+public:
+    // you must call bitBlt after you finish drawing
+    static HDC getMemDC(const HDC& hdcDest, const uint& width, const uint& height);
+    // don't forget to release/delete your DC
+    static void bitBlt(const HDC& hdcDest);
+
+private:
+    static uint mWidth;
+    static uint mHeight;
+    static HDC mHdcDest;
+    static HDC mHdcMem;
+    static HBRUSH mBrush;
+    static HBITMAP mHBmp;
 };

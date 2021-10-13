@@ -22,6 +22,12 @@ HHOOK AvTrayIcon::hook = 0;
 std::vector<AvTrayIcon*>* AvTrayIcon::trayIcons = nullptr;
 const uint AvTrayIcon::AM_TASKBARCREATED = RegisterWindowMessageW(L"TaskbarCreated");
 uint AvTrayIcon::objectsCreated = 0;
+uint AvDoubleBuffer::mWidth{0};
+uint AvDoubleBuffer::mHeight{0};
+HDC  AvDoubleBuffer::mHdcDest{0};
+HDC  AvDoubleBuffer::mHdcMem{0};
+HBITMAP AvDoubleBuffer::mHBmp{0};
+HBRUSH AvDoubleBuffer::mBrush = CreateSolidBrush(av::pink);
 
 // =====================================
 
@@ -236,6 +242,37 @@ void av::toggleTopMostStyle(HWND wnd)
                  0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
 }
 
+// you must call bitBlt after you finish drawing
+HDC AvDoubleBuffer::getMemDC(const HDC& hdcDest, const uint& width, const uint& height)
+{
+    mHdcDest = hdcDest;
+
+    // find out the dc dimensions
+    mWidth = width;
+    mHeight = height;
+
+    mHdcMem = CreateCompatibleDC(hdcDest);
+    mHBmp = CreateCompatibleBitmap(hdcDest, mWidth, mHeight);
+    SelectObject(mHdcMem, mHBmp);
+
+    SelectObject(mHdcMem, mBrush); // "erase" bg
+    Rectangle(mHdcMem, 0, 0, mWidth, mHeight);
+
+    return mHdcMem;
+}
+
+ // don't forget to release/delete your DC
+void AvDoubleBuffer::bitBlt(const HDC& hdcDest)
+{
+    // hdcDest param is just for reminding user where they draw
+    (void)hdcDest;
+
+    BitBlt(mHdcDest, 0, 0, mWidth, mHeight, 
+           mHdcMem, 0, 0, SRCCOPY);
+    DeleteDC(mHdcMem);
+    DeleteObject(mHBmp);
+}
+
 bool av::isKeyDown(int vkCode)
 {
     return GetAsyncKeyState(vkCode) & 0xF000;
@@ -319,16 +356,21 @@ void AvTitleBtn::draw(av::BtnState btnState)
     using namespace av;
     ValidateRect(hwnd, nullptr);
 
-    HDC hdc = GetWindowDC(hwnd);
+    // begin drawing
+    HDC hdcDest = GetWindowDC(hwnd);
+    HDC hdcMem = AvDoubleBuffer::getMemDC(hdcDest, 
+                                          av::getWndWidth(hwnd), av::getWndHeight(hwnd));
 
     if(av::isClassicThemeOn())
-        drawClassicBtn(hdc, btnState);
+        drawClassicBtn(hdcMem, btnState);
     else
-        drawAeroBtn(hdc, btnState);
+        drawAeroBtn(hdcMem, btnState);
 
-    drawIcon(hdc, icon);
+    drawIcon(hdcMem, icon);
 
-    ReleaseDC(hwnd, hdc);
+    // finish drawing
+    AvDoubleBuffer::bitBlt(hdcDest);
+    ReleaseDC(hwnd, hdcDest);
 }
 
 bool AvTitleBtn::isDefaultToggleTopMost()
@@ -414,7 +456,7 @@ void AvTitleBtn::redrawIfNeeded()
 
     if(prevState != currentState) {
         prevState = currentState;
-        draw(prevState);
+        draw(currentState);
     }
 }
 
@@ -563,6 +605,8 @@ LRESULT AvTitleBtn::titleBtnProc(HWND btn, UINT message, WPARAM wparam, LPARAM l
     switch (message)
     {
         // avTodo: fix flickering
+        case WM_ERASEBKGND:
+            return 1;   // prevent erasing BG
         case WM_PAINT:          
             thisBtn->draw(thisBtn->getState());            
             return 0;
@@ -865,9 +909,10 @@ void AvTrayIcon::processDefaultContextMenu(int menuID)
     switch(menuID)
     {
         // is here a bug??? WM_CLOSE does not work with dialog boxes, right?
-        case ID_EXIT:  {
+        case ID_EXIT: 
+        {
             long startClock = clock();
-            SendMessage(mIconData.hWnd, WM_CLOSE, 0, 0);  
+            SendMessage(mIconData.hWnd, WM_CLOSE, 0, 0);
             avPrint << "SendMessage was executing for: " <<
                 double(clock() - startClock) / CLOCKS_PER_SEC << av::endl;
         } break;
