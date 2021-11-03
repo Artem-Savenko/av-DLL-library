@@ -35,6 +35,9 @@ void onCommand(WPARAM wparam, LPARAM lparam);
 // ### application main entry point
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, char* args, int nCmdShow)
 {
+    UNREFERENCED_PARAMETER(nCmdShow);
+    UNREFERENCED_PARAMETER(args);
+
     DialogBoxW(hInstance, MAKEINTRESOURCE(IDD_DIALOG_MAIN), 0, mainDialogProc);
     return 0;
 }
@@ -74,6 +77,8 @@ void onTestClicked()
 
 void onCommand(WPARAM wparam, LPARAM lparam)
 {
+    UNREFERENCED_PARAMETER(lparam); // hwnd to spare
+
     uint controlID = LOWORD(wparam);
     switch(controlID)
     {
@@ -94,7 +99,7 @@ void onCommand(WPARAM wparam, LPARAM lparam)
             bool res;
             res =
                 ini.loadBoolean(L"xyz", true);
-            int a=0;
+            //int a=0;
         } break;
     }
 }
