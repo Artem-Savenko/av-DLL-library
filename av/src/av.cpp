@@ -1,5 +1,5 @@
 ﻿// manifest for supporting themes
-#pragma comment(linker, "/manifestdependency:\"type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")  
+#pragma comment(linker,"\"/manifestdependency:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 
 #define AV_EXPORT
 
@@ -1072,4 +1072,54 @@ void AvIni::saveString(cwstr keyName, cwstr value, cwstr section)
 void AvIni::saveBoolean(cwstr keyName, bool value, cwstr section)
 {
     saveString(keyName, value ? L"true" : L"false", section);
+}
+
+AvTooltip::AvTooltip(HINSTANCE Instance, HWND Window, cwstr TooltipText)
+{
+    text = new std::wstring(TooltipText);
+
+    tooltip = CreateWindowEx(WS_EX_TOPMOST, TOOLTIPS_CLASS, L"AVTIP",
+                             WS_CHILD | WS_POPUP | TTS_ALWAYSTIP,
+                 50, 50, 200, 200,
+                 GetParent(Window), 0, Instance, 0);
+    assert(tooltip);
+    HWND tip = GetParent(tooltip);
+
+    addWindow(Window, TooltipText);
+    SendMessage(tooltip, TTM_ACTIVATE, TRUE, 0);
+    ShowWindow(tooltip, SW_SHOW);
+}
+
+AvTooltip::~AvTooltip()
+{
+    delete text;
+    text = nullptr;
+}
+
+
+void AvTooltip::addWindow(HWND Window, cwstr TooltipText)
+{
+    tool = Window; 
+    
+    memset(&tInfo, 0, sizeof(tInfo));
+    tInfo.cbSize = sizeof(tInfo);
+    tInfo.uFlags = TTF_IDISHWND | TTF_SUBCLASS;
+    tInfo.hwnd = GetParent(Window);
+    tInfo.uId = UINT_PTR(Window);
+    tInfo.lpszText = LPWSTR(TooltipText);
+
+    SendMessage(tooltip, TTM_ADDTOOL, 0, LPARAM(&tInfo));
+}
+
+void AvTooltip::setText(cwstr Text)
+{
+    *this->text = Text;
+
+    tInfo.lpszText = LPWSTR(Text);
+    SendMessage(tooltip, TTM_UPDATETIPTEXTW, 0, LPARAM(&tInfo));
+}
+
+std::wstring AvTooltip::getText() const
+{
+    return *text;
 }

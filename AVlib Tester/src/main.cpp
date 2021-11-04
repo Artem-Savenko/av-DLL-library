@@ -7,15 +7,18 @@
     Depends on "av.dll" library version x.x.xx
     No! This is Testing app for this lib
 */
+#include <av.h>
 
-#define getCtl(id) GetDlgItem(mainWnd, id)
+// manifest for supporting themes
+#pragma comment(linker,"\"/manifestdependency:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 
 #include <windows msg names.h>
 #include "../res/rc files/resource.h"
-#include <av.h>
 #include <assert.h>
 #include <windows.h>
 #include <windowsx.h>
+
+#define ctl(id) GetDlgItem(mainWnd, id)
 
 // ### global variables
 HWND mainWnd;
@@ -24,12 +27,13 @@ AvTitleBtn toTrayBtn;
 const wchar_t appName[] = L"AVlib Tester";
 HICON appIcon = LoadIcon(GetModuleHandle(0), MAKEINTRESOURCE(IDI_ICBLUE));
 AvIni ini(L"settings.ini");
+AvTooltip* tooltipWrite = nullptr;
 
 // ### function declarations / definitions
 BOOL CALLBACK mainDialogProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lparam);
 void onInitDialog(HWND hwnd);
 void onDestroy();
-void onTestClicked();
+void OnTestClicked();
 void onCommand(WPARAM wparam, LPARAM lparam);
 
 // ### application main entry point
@@ -62,17 +66,20 @@ void onInitDialog(HWND hwnd)
 
     toggleTopmostBtn.createToggleTopmost(hwnd, 1);
     toTrayBtn.createToTray(hwnd, 2);
+
+    tooltipWrite = new AvTooltip(avInst, ctl(IDC_WRITE), L"I am a write button!");
 }
 
 void onDestroy()
 {
+    delete tooltipWrite;
     DestroyIcon(appIcon);
     EndDialog(mainWnd, 0);
 }
 
-void onTestClicked()
+void OnTestClicked()
 {
-
+    tooltipWrite->setText(L"asdfm");
 }
 
 void onCommand(WPARAM wparam, LPARAM lparam)
@@ -83,7 +90,7 @@ void onCommand(WPARAM wparam, LPARAM lparam)
     switch(controlID)
     {
         case IDC_TEST:
-            onTestClicked();
+            OnTestClicked();
             break;
         case IDCANCEL:
         case IDOK:
@@ -97,8 +104,7 @@ void onCommand(WPARAM wparam, LPARAM lparam)
         case IDC_READ:
         {
             bool res;
-            res =
-                ini.loadBoolean(L"xyz", true);
+            res = ini.loadBoolean(L"xyz", true);
             //int a=0;
         } break;
     }

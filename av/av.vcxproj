@@ -24,7 +24,7 @@
     <ProjectGuid>{9299d0f1-b6a6-42cf-8534-e3bf27c6dd18}</ProjectGuid>
     <RootNamespace>av</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
-    <ProjectName>av 1.3.5</ProjectName>
+    <ProjectName>av DLL</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
@@ -101,7 +101,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
-      <WarningLevel>Level4</WarningLevel>
+      <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;_DEBUG;AV_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
@@ -115,12 +115,12 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
-      <AdditionalDependencies>HTMLHELP.LIB;ShlwAPI.lib;Version.LIB; DwmApi.lib; UxTheme.LIB; %(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>HTMLHELP.LIB;comctl32.lib;ShlwAPI.lib;Version.LIB;DwmApi.lib;UxTheme.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
-      <WarningLevel>Level4</WarningLevel>
+      <WarningLevel>Level3</WarningLevel>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
@@ -139,12 +139,12 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
-      <AdditionalDependencies>HTMLHELP.LIB;ShlwAPI.lib;Version.LIB; DwmApi.lib; UxTheme.LIB; %(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>HTMLHELP.LIB;comctl32.lib;ShlwAPI.lib;Version.LIB;DwmApi.lib;UxTheme.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
-      <WarningLevel>Level4</WarningLevel>
+      <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;AV_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
@@ -158,12 +158,12 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
-      <AdditionalDependencies>HTMLHELP.LIB;ShlwAPI.lib;Version.LIB; DwmApi.lib; UxTheme.LIB; %(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>HTMLHELP.LIB;comctl32.lib;ShlwAPI.lib;Version.LIB;DwmApi.lib;UxTheme.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
-      <WarningLevel>Level4</WarningLevel>
+      <WarningLevel>Level3</WarningLevel>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
@@ -182,7 +182,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
-      <AdditionalDependencies>HTMLHELP.LIB;ShlwAPI.lib;Version.LIB; DwmApi.lib; UxTheme.LIB; %(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>HTMLHELP.LIB;comctl32.lib;ShlwAPI.lib;Version.LIB;DwmApi.lib;UxTheme.LIB;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>

@@ -11,7 +11,6 @@
 #define EXPORT __declspec (dllimport)
 #endif
 
-
 #define avInst ::GetModuleHandle(0)
 #ifdef _DEBUG 
 #define AV_DLL_NAME L"avD.dll"
@@ -24,6 +23,7 @@
 #include <string>
 #include <vector> // for storing all created avTitle btns
 #include <../res/resource.h>
+#include <CommCtrl.h>
 
     // ##### Avtem includes
 
@@ -318,4 +318,28 @@ private:
     static HDC mHdcMem;
     static HBRUSH mBrush;
     static HBITMAP mHBmp;
+};
+
+class EXPORT AvTooltip // You MUST specify ComCtl ver.6 in YOUR manifest
+{
+public:
+    AvTooltip() = delete;
+    AvTooltip(const AvTooltip& src) = delete;
+    AvTooltip(HINSTANCE Instance, HWND Window, cwstr TooltipText);
+    ~AvTooltip();
+    
+    AvTooltip& operator=(const AvTooltip& src) = delete;
+
+    void setText(cwstr Text);
+    std::wstring getText() const;
+
+private:
+    HINSTANCE hInst;
+    HWND tool;
+    HWND tooltip;
+    TOOLINFOW tInfo;
+    std::wstring *text = nullptr;
+    
+    // METHODS
+    void addWindow(HWND Window, cwstr TooltipText);
 };
