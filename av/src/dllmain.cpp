@@ -1,6 +1,7 @@
 // dllmain.cpp : Defines the entry point for the DLL application.
 
 #include <Windows.h>
+#define AV_EXPORT
 #include <av.h>
 
 BOOL APIENTRY DllMain( HMODULE hModule,

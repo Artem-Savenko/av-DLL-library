@@ -7,13 +7,13 @@
     Depends on "av.dll" library version x.x.xx
     No! This is Testing app for this lib
 */
-#include <av.h>
 
 // manifest for supporting themes
 #pragma comment(linker,"\"/manifestdependency:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 
 #include <windows msg names.h>
 #include "../res/rc files/resource.h"
+#include "av.h"
 #include <assert.h>
 #include <windows.h>
 #include <windowsx.h>
