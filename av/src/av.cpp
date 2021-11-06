@@ -477,6 +477,12 @@ void AvTitleBtn::moveButton()
     UpdateWindow(hwndOwner); // avBug: this SetWindowPos messes up drawing of its owner!
 }
 
+void AvTitleBtn::setTopmostStyle(HWND wnd, bool enable)
+{
+    SetWindowPos(wnd, enable ? HWND_NOTOPMOST : HWND_TOPMOST,
+                     0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+}
+
 void AvTitleBtn::toggleTopmostStyle()
 {
     av::toggleTopMostStyle(hwndOwner);
@@ -1083,11 +1089,8 @@ AvTooltip::AvTooltip(HINSTANCE Instance, HWND Window, cwstr TooltipText)
                  50, 50, 200, 200,
                  GetParent(Window), 0, Instance, 0);
     assert(tooltip);
-    HWND tip = GetParent(tooltip);
 
     addWindow(Window, TooltipText);
-    SendMessage(tooltip, TTM_ACTIVATE, TRUE, 0);
-    ShowWindow(tooltip, SW_SHOW);
 }
 
 AvTooltip::~AvTooltip()

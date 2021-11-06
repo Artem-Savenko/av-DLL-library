@@ -183,7 +183,8 @@ class EXPORT AvTitleBtn     // avTodo: fix drawing glitches (double buffering?)
     void drawAeroBtn(HDC hdc, av::BtnState btnState);
     void redrawIfNeeded();
     void moveButton();
-    void toggleTopmostStyle();  // for default ToggleTopmost button
+    void setTopmostStyle(HWND wnd, bool enable);
+    void toggleTopmostStyle();
     void hideToTray();          // for default ToTray button
     POINT getIconOffset();      
     av::BtnState getState();
