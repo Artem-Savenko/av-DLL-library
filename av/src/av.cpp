@@ -472,14 +472,17 @@ void AvTitleBtn::moveButton()
     OffsetRect(&btnRect, -(btnSize.cx +horSpacing)*btnNrAccordingToCloseBtn , 0);
 
     SetWindowPos(hwnd, 0, btnRect.left, btnRect.top, btnSize.cx, btnSize.cy, 
-                 SWP_NOZORDER | SWP_NOACTIVATE);
+                 SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
    
     UpdateWindow(hwndOwner); // avBug: this SetWindowPos messes up drawing of its owner!
+    
+    if(GetFocus() == hwnd)   // never let AvTitleBtn take focus!
+        SetFocus(hwndOwner);
 }
 
-void AvTitleBtn::setTopmostStyle(HWND wnd, bool enable)
+void av::setTopmostStyle(HWND wnd, bool enable)
 {
-    SetWindowPos(wnd, enable ? HWND_NOTOPMOST : HWND_TOPMOST,
+    SetWindowPos(wnd, enable ? HWND_TOPMOST : HWND_NOTOPMOST,
                      0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
 }
 
@@ -566,10 +569,11 @@ void AvTitleBtn::create(HWND HwndOwner, HINSTANCE HInstance, int btnPosFromRight
     prevState = av::Normal;
 
     // create title button as an OWNED window
-    hwnd = CreateWindowA("Button", "", WS_VISIBLE | WS_POPUP | BS_ICON, 0, 0, 0, 0, 
+    hwnd = CreateWindowA("Button", "AvTitleBtn", WS_VISIBLE | WS_POPUP | BS_ICON, 0, 0, 0, 0, 
                          hwndOwner, 0, hInstance, 0);
     setIcon(Icon);
     customizeClassAttributes();
+    SetFocus(hwndOwner);
 }
 
 void AvTitleBtn::createToTray(HWND owner, int btnPosFromRight)
@@ -677,12 +681,12 @@ LRESULT CALLBACK AvTitleBtn::hookProc(int code, WPARAM wparam, LPARAM lparam)
                     thisBtn->draw();
                 case WM_NOTIFY: // WM_NOTIFY + WM_GETICON are used when the theme was changed
                 case WM_GETICON:            
-                case WM_MOVE:               thisBtn->moveButton();     break;  
+                case WM_MOVE:               thisBtn->moveButton();        break;
             }
         }
     }
 
-    return CallNextHookEx(AvTitleBtn::hook, code, wparam, lparam);
+    return CallNextHookEx(0, code, wparam, lparam);
 }
 
 void AvTitleBtn::customizeClassAttributes()
