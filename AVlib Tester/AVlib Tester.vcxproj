@@ -34,6 +34,11 @@
   <ItemGroup>
     <None Include="..\..\..\..\..\..\3.images\icons\# packs\fugue icons\icons 16x16\ribbon1.mfcribbon-ms" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\av\av.vcxproj">
+      <Project>{9299d0f1-b6a6-42cf-8534-e3bf27c6dd18}</Project>
+    </ProjectReference>
+  </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>

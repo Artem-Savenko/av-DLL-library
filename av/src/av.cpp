@@ -471,13 +471,11 @@ void AvTitleBtn::moveButton()
     int horSpacing = 2;
     OffsetRect(&btnRect, -(btnSize.cx +horSpacing)*btnNrAccordingToCloseBtn , 0);
 
+    // avBug #0: this SetWindowPos call messes up drawing of its owner!
     SetWindowPos(hwnd, 0, btnRect.left, btnRect.top, btnSize.cx, btnSize.cy, 
-                 SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+                 SWP_NOZORDER | SWP_NOACTIVATE);
    
-    UpdateWindow(hwndOwner); // avBug: this SetWindowPos messes up drawing of its owner!
-    
-    if(GetFocus() == hwnd)   // never let AvTitleBtn take focus!
-        SetFocus(hwndOwner);
+    //UpdateWindow(hwndOwner); // avFix #0: redraw the parent
 }
 
 void av::setTopmostStyle(HWND wnd, bool enable)
@@ -569,8 +567,9 @@ void AvTitleBtn::create(HWND HwndOwner, HINSTANCE HInstance, int btnPosFromRight
     prevState = av::Normal;
 
     // create title button as an OWNED window
-    hwnd = CreateWindowA("Button", "AvTitleBtn", WS_VISIBLE | WS_POPUP | BS_ICON, 0, 0, 0, 0, 
-                         hwndOwner, 0, hInstance, 0);
+    hwnd = CreateWindowExW(WS_EX_NOACTIVATE, L"Button", L"AvTitleBtn", 
+                           WS_VISIBLE | WS_POPUP | BS_ICON, 0, 0, 0, 0, 
+                           hwndOwner, 0, hInstance, 0);
     setIcon(Icon);
     customizeClassAttributes();
     SetFocus(hwndOwner);
@@ -626,6 +625,10 @@ LRESULT AvTitleBtn::titleBtnProc(HWND btn, UINT message, WPARAM wparam, LPARAM l
                 thisBtn->redrawIfNeeded();
             } 
         } return MA_NOACTIVATEANDEAT;
+        case WM_WINDOWPOSCHANGING:
+            if(GetFocus() == thisBtn->hwnd) // trying to activate? you shall not pass
+                SetForegroundWindow(thisBtn->hwndOwner);
+            break;
         
         // messages below will be received only because mouse will be captured
         case WM_LBUTTONUP:
@@ -681,7 +684,7 @@ LRESULT CALLBACK AvTitleBtn::hookProc(int code, WPARAM wparam, LPARAM lparam)
                     thisBtn->draw();
                 case WM_NOTIFY: // WM_NOTIFY + WM_GETICON are used when the theme was changed
                 case WM_GETICON:            
-                case WM_MOVE:               thisBtn->moveButton();        break;
+                case WM_MOVE:          thisBtn->moveButton();          break;
             }
         }
     }
