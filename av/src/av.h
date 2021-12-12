@@ -132,6 +132,8 @@ class EXPORT AvPrint
 public:
     AvPrint &operator<<(char *str);
     AvPrint &operator<<(wchar_t *str);
+    AvPrint &operator<<(const char& c);
+    AvPrint &operator<<(const wchar_t& wc);
     AvPrint &operator<<(const char *str);
     AvPrint &operator<<(const wchar_t *str);
     AvPrint &operator<<(const std::string &str);

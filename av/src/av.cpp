@@ -175,6 +175,26 @@ AvPrint &AvPrint::operator<<(wchar_t *str)
     return *this;
 }
 
+AvPrint& AvPrint::operator<<(const char& c)
+{
+    static CHAR buff[2]{ 0 };
+    buff[0] = c;
+    buff[1] = 0;
+
+    OutputDebugStringA(buff);
+    return *this;
+}
+
+AvPrint& AvPrint::operator<<(const wchar_t& wc)
+{
+    static WCHAR buff[2]{0};
+    buff[0] = wc;
+    buff[1] = 0;
+
+    OutputDebugStringW(buff);
+    return *this;
+}
+
 AvPrint &AvPrint::operator<<(const char *str)
 {
     OutputDebugStringA(str);
