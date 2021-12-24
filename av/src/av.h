@@ -148,6 +148,10 @@ public:
         OutputDebugStringW(av::numToStr(number).c_str());
         return *this;
     }
+    AvPrint& printCount();
+
+private:
+    uint count = 0;
 };
 static AvPrint avPrint; // for global access
 

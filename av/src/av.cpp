@@ -256,6 +256,13 @@ AvPrint &AvPrint::operator<<(const HWND &wnd)
     return *this;
 }
 
+AvPrint& AvPrint::printCount()
+{
+    ++count;
+    *this << count << av::endl;
+    return *this;
+}
+
 void av::toggleTopMostStyle(HWND wnd)
 {
     SetWindowPos(wnd, isTopMost(wnd) ? HWND_NOTOPMOST : HWND_TOPMOST,
