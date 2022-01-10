@@ -295,7 +295,7 @@ private:
 class EXPORT AvIni
 {
 public:
-    AvIni(const wchar_t *iniFileName);
+    AvIni(cwstr iniFileName, bool CreateFileIfDoesNotExist = true);
     ~AvIni();
 
     void clearSection(cwstr section);
@@ -311,6 +311,8 @@ public:
 private:
     std::wstring *mFileName;
     std::wstring *mIniAbsPath;
+
+    void createFileIfNotExists();
 };
 
 class EXPORT AvDoubleBuffer

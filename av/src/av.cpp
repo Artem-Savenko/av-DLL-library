@@ -1061,7 +1061,7 @@ void AvTrayIcon::show()
     mVisible = true;
 }
 
-AvIni::AvIni(const wchar_t *fileName)
+AvIni::AvIni(cwstr fileName, bool CreateFileIfDoesNotExist)
 {
     mFileName = new std::wstring();
     mIniAbsPath = new std::wstring();
@@ -1069,6 +1069,9 @@ AvIni::AvIni(const wchar_t *fileName)
     *mFileName = fileName;
 
     *mIniAbsPath = av::getExeDir() + L"\\" + fileName;
+
+    if(CreateFileIfDoesNotExist)
+        createFileIfNotExists();
 }
 
 AvIni::~AvIni()
@@ -1122,6 +1125,21 @@ void AvIni::saveString(cwstr keyName, cwstr value, cwstr section)
 void AvIni::saveBoolean(cwstr keyName, bool value, cwstr section)
 {
     saveString(keyName, value ? L"true" : L"false", section);
+}
+
+void AvIni::createFileIfNotExists()
+{
+    if(PathFileExistsW(mIniAbsPath->c_str()))
+       return;
+
+    typedef unsigned char uchar;
+    const uchar BOM[2] = { uchar(0xFF), uchar(0xFE) }; // UTF16-LE BOM
+    DWORD bytesWritten;
+
+    HANDLE file = CreateFileW(mIniAbsPath->c_str(), GENERIC_WRITE, 0, 0, CREATE_NEW,
+                              FILE_ATTRIBUTE_NORMAL, 0);
+    WriteFile(file, &BOM, sizeof(BOM), &bytesWritten, 0);
+    CloseHandle(file);
 }
 
 AvTooltip::AvTooltip(HINSTANCE Instance, HWND Window, cwstr TooltipText)
