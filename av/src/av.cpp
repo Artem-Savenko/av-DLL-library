@@ -539,6 +539,11 @@ av::BtnState AvTitleBtn::getState()
     return Normal;
 }
 
+AvTrayIcon* AvTitleBtn::getTrayIcon()
+{
+    return trayIcon;
+}
+
 void AvTitleBtn::loadDefaultIcons()
 {
     defaultIcons = new std::vector <HICON>;
@@ -1092,6 +1097,11 @@ bool AvIni::loadBoolean(cwstr keyName, bool defaultValue, cwstr section)
         return false;
 
     return defaultValue;
+}
+
+void AvIni::clearSection(cwstr section)
+{
+    saveString(NULL, NULL, section);
 }
 
 bool AvIni::loadBinary(cwstr keyName, void *data, int dataSize, cwstr section)

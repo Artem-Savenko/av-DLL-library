@@ -221,6 +221,7 @@ public:
     void setIcon(HICON icon); // you can pass default icon ENUM
     void draw(av::BtnState btnState = av::Normal);
     bool isDefaultToggleTopMost();
+    AvTrayIcon* getTrayIcon();
 
     static void onDllAttach();
     static void onDllDetach();
@@ -263,8 +264,8 @@ public:
     void create(HWND owner, const wchar_t *tooltipText, HICON icon, 
                uint contextMenuID, HINSTANCE moduleWithThisMenu);
     void createDefault(HWND owner);
-    void hide(); //tray icon
-    void show(); //tray icon
+    void hide(); // hide tray icon
+    void show(); // show tray icon
     bool isVisible() const { return mVisible; } 
 
 private:
@@ -297,10 +298,12 @@ public:
     AvIni(const wchar_t *iniFileName);
     ~AvIni();
 
+    void clearSection(cwstr section);
+
     bool loadBinary(cwstr keyName, void * data, int dataSize, cwstr section = L"Settings");    // 1024 bytes max
     std::wstring loadString(cwstr keyName, cwstr defaultValue, cwstr section = L"Settings");   // 1024 bytes max
     bool loadBoolean(cwstr keyName, bool defaultValue, cwstr section = L"Settings");       
-    
+
     void saveBinary(cwstr keyName, void * data, int dataSize, cwstr section = L"Settings");    // 1024 bytes max
     void saveString(cwstr keyName, cwstr value, cwstr section = L"Settings");                        // 1024 bytes max
     void saveBoolean(cwstr keyName, bool value, cwstr section = L"Settings");       
