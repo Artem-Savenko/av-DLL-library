@@ -1107,6 +1107,20 @@ void AvIni::clearSection(cwstr section)
     saveString(NULL, NULL, section);
 }
 
+int AvIni::loadInt(cwstr keyName, int defaultValue, cwstr section)
+{
+    try
+    {
+        return stoi(loadString(keyName, std::to_wstring(defaultValue).c_str(), section));    
+    }
+    catch (...)
+    {
+        MessageBox(0, L"Converting string to int failure!", L"AvIni load error!", 0);
+    }
+
+    return 0;
+}
+
 bool AvIni::loadBinary(cwstr keyName, void *data, int dataSize, cwstr section)
 {
     return GetPrivateProfileStructW(section, keyName, data, dataSize, mIniAbsPath->c_str());
@@ -1120,6 +1134,11 @@ void AvIni::saveBinary(cwstr keyName, void * data, int dataSize, cwstr section)
 void AvIni::saveString(cwstr keyName, cwstr value, cwstr section)
 {
     WritePrivateProfileStringW(section, keyName, value, mIniAbsPath->c_str());
+}
+
+void AvIni::saveInt(cwstr keyName, int value, cwstr section)
+{
+    saveString(keyName, std::to_wstring(value).c_str(), section);
 }
 
 void AvIni::saveBoolean(cwstr keyName, bool value, cwstr section)

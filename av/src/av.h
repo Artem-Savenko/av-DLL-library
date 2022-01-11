@@ -300,12 +300,14 @@ public:
 
     void clearSection(cwstr section);
 
+    int  loadInt(cwstr keyName, int defaultValue, cwstr section = L"Settings");
     bool loadBinary(cwstr keyName, void * data, int dataSize, cwstr section = L"Settings");    // 1024 bytes max
-    std::wstring loadString(cwstr keyName, cwstr defaultValue, cwstr section = L"Settings");   // 1024 bytes max
     bool loadBoolean(cwstr keyName, bool defaultValue, cwstr section = L"Settings");       
+    std::wstring loadString(cwstr keyName, cwstr defaultValue, cwstr section = L"Settings");   // 1024 bytes max
 
     void saveBinary(cwstr keyName, void * data, int dataSize, cwstr section = L"Settings");    // 1024 bytes max
     void saveString(cwstr keyName, cwstr value, cwstr section = L"Settings");                        // 1024 bytes max
+    void saveInt(cwstr keyName, int value, cwstr section = L"Settings");                        // 1024 bytes max
     void saveBoolean(cwstr keyName, bool value, cwstr section = L"Settings");       
 
 private:
