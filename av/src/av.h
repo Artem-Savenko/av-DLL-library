@@ -18,6 +18,10 @@
 #define AV_DLL_NAME L"av.dll"
 #endif
 
+#define AvPoint  AvPointT<int>
+#define AvPointF AvPointT<float>
+
+
     // ##### 3rd party includes
 #include <Windows.h>
 #include <string>
@@ -365,4 +369,22 @@ class EXPORT AvVersChecker
     
 };
 
+// inheritance hell!
+template <typename T = int>
+class EXPORT AvPointT
+{
+public:
+    T x;
+    T y;
 
+    AvPoint& operator++() { ++x; ++y; return *this; }
+    AvPoint& operator--() { --x; --y; return *this; }
+    AvPoint& operator+=(T num) { x += num; y += num; return *this; }
+    AvPoint& operator-=(T num) { x -= num; y -= num; return *this; }
+    AvPoint& operator*=(T num) { x *= num; y *= num; return *this; }
+    AvPoint& operator/=(T num) { x /= num; y /= num; return *this; }
+    bool operator==(const AvPoint& other) const
+    {   return x == other.x && y == other.y;    }
+    bool operator!=(const AvPoint& other) const
+    {   return !(*this == other);   }
+};
