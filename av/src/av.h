@@ -18,14 +18,14 @@
 #define AV_DLL_NAME L"av.dll"
 #endif
 
-    // ##### includes
+    // ##### 3rd party includes
 #include <Windows.h>
 #include <string>
-#include <vector> // for storing all created avTitle btns
-#include <../res/resource.h>
+#include <vector>
 #include <CommCtrl.h>
 
     // ##### Avtem includes
+#include <../res/resource.h>
 
     // ### typedefs
 typedef unsigned int uint;
@@ -161,7 +161,6 @@ static AvPrint avPrint; // for global access
 
 
 class AvTrayIcon; // forward declaration for class AvTitleBtn
-
 class EXPORT AvTitleBtn     // avTodo: fix drawing glitches (double buffering?)
 {                           // avTodo: make buttons transparent
     static std::vector <AvTitleBtn *> *titleBtns;
@@ -295,7 +294,6 @@ private:
     int showPopup();  // returns menu ID that user selected, NULL otherwise
 };
 
-// class for reading/writing INI files
 class EXPORT AvIni
 {
 public:
@@ -361,3 +359,10 @@ private:
     // METHODS
     void addWindow(HWND Window, cwstr TooltipText);
 };
+
+class EXPORT AvVersChecker
+{
+    
+};
+
+
