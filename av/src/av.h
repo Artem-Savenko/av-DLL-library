@@ -36,7 +36,8 @@ typedef const char * cstr;
 namespace av
 {
     // all enums
-    enum Color {
+    enum Color 
+    {
         white      = RGB(255 , 255, 255),
         black      = RGB(0   , 0  , 0  ),
         red        = RGB(255 , 0  , 0  ),
@@ -48,14 +49,16 @@ namespace av
         purple     = RGB(165 , 75 , 165)
     };
 
-    enum BtnState {
+    enum BtnState 
+    {
         Normal,
         Pushed,
         Hovered,
         Disabled
     };
 
-    enum Modifier {
+    enum Modifier 
+    {
         none  = 0,
         alt   = 1 << 1,
         shift = 1 << 1,
@@ -69,7 +72,8 @@ namespace av
         rAlt
     };
 
-    enum CoordMode {
+    enum CoordMode 
+    {
         Screen = 0,
         Parent,
         Window,
