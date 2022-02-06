@@ -10,7 +10,7 @@ BOOL APIENTRY DllMain( HMODULE hModule,
                      )
 {
     AvRectT<> r{3,3, 10,10};
-    av::liesBetween(3, 10,10);
+    r.containsPt({4,4});
 
     (void)hModule;
     (void)lpReserved;

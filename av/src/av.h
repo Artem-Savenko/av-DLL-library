@@ -462,8 +462,9 @@ public:
         height = abs(height);
         return *this;
     }
-    //bool containsPt(const AvPointT<T>& pt) const
-    //{
-    //    ;
-    //}
+    bool containsPt(const AvPointT<T>& pt) const
+    {
+        return av::liesBetween(pt.x, x, x+width)
+            && av::liesBetween(pt.y, y, y+height);
+    }
 };
