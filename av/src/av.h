@@ -93,6 +93,14 @@ namespace av
     EXPORT bool isKeyDown(int vkCode);
     EXPORT bool strContains(const TCHAR *str, TCHAR wantedChar);  // must be null-terminated
     
+    template <typename T = int>
+    bool liesBetween(T value, T start, T end, bool inclusive = true) 
+    {
+        return inclusive ? value >= start && value <= end
+                         : value > start && value < end;
+    }
+
+
         // #### getters
     EXPORT std::wstring getCurrentThemeName();
     EXPORT POINT getMousePos();
