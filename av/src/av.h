@@ -20,7 +20,8 @@
 
 #define AvPoint  AvPointT<int>
 #define AvPointF AvPointT<float>
-
+#define AvRect  AvRectT<int>
+#define AvRectF AvRectT<float>
 
     // ##### 3rd party includes
 #include <Windows.h>
@@ -387,4 +388,74 @@ public:
     {   return x == other.x && y == other.y;    }
     bool operator!=(const AvPoint& other) const
     {   return !(*this == other);   }
+};
+
+template <typename T = int>
+class EXPORT AvRectT
+{
+public:
+    T x;
+    T y;
+    T width;
+    T height;
+
+// ============= member functions
+    T getR() const
+    {
+        return x + width;
+    }
+    T getB() const
+    {
+        return y + height;
+    }
+    // get right bottom point
+    AvPointT<T> getRB() const
+    {
+        return { getR(), getB() };
+    }
+    bool operator==(const AvRectT& other) const
+    {   
+        return x == other.x
+            && y == other.y
+            && width  == other.width
+            && height == other.height;
+    }
+    bool operator!=(const AvRectT& other) const
+    {
+        return !(*this == other);
+    }
+    AvRectT<T> set(T X, T Y, T W, T H)
+    {
+        x = X;
+        y = Y;
+        width = W;
+        height = H;
+        return *this;
+    }
+    AvRectT<T> moveBy(T X, T Y)
+    {
+        x += X;
+        y += Y;
+        width  += X;
+        height += Y;
+        return *this;
+    }
+    AvRectT<T> inflate(T X, T Y)  // pass negative values to shrink
+    {
+        x -= X;
+        y -= Y;
+        width  += X;
+        height += Y;
+        return *this;
+    }
+    AvRectT<T> normalize()    // makes LT point always at top left
+    {
+        width  = abs(width);
+        height = abs(height);
+        return *this;
+    }
+    //bool containsPt(const AvPointT<T>& pt) const
+    //{
+    //    ;
+    //}
 };

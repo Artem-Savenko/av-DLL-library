@@ -9,6 +9,9 @@ BOOL APIENTRY DllMain( HMODULE hModule,
                        LPVOID lpReserved
                      )
 {
+    AvRectT<> r{3,3, 10,10};
+    
+
     (void)hModule;
     (void)lpReserved;
 
