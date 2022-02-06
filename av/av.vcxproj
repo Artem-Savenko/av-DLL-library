@@ -24,7 +24,7 @@
     <ProjectGuid>{9299d0f1-b6a6-42cf-8534-e3bf27c6dd18}</ProjectGuid>
     <RootNamespace>av</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
-    <ProjectName>av 2.0.0</ProjectName>
+    <ProjectName>av</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
@@ -79,7 +79,7 @@
     <LinkIncremental>true</LinkIncremental>
     <OutDir>$(av)\</OutDir>
     <IntDir>$(av)\intermediates\$(ProjectName)\</IntDir>
-    <TargetName>$(ProjectName) D</TargetName>
+    <TargetName>$(ProjectName)D</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <LinkIncremental>false</LinkIncremental>
@@ -91,7 +91,7 @@
     <LinkIncremental>true</LinkIncremental>
     <OutDir>$(av)\</OutDir>
     <IntDir>$(av)\intermediates\$(ProjectName)\</IntDir>
-    <TargetName>$(ProjectName) D</TargetName>
+    <TargetName>$(ProjectName)D</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>false</LinkIncremental>
