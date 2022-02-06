@@ -1207,3 +1207,37 @@ std::wstring AvTooltip::getText() const
 {
     return *text;
 }
+
+AvWnd::AvWnd(HWND hWnd)
+    :hwnd(hWnd)
+{
+}
+
+bool AvWnd::isVisible() const
+{
+    return IsWindowVisible(hwnd);
+}
+
+int AvWnd::getWidth() const
+{
+    RECT r;
+    GetWindowRect(hwnd, &r);
+
+    return r.right - r.left;
+}
+
+int AvWnd::getHeight() const
+{
+    RECT r;
+    GetWindowRect(hwnd, &r);
+
+    return r.bottom - r.top;
+}
+
+AvPoint AvWnd::getSize() const
+{
+    RECT r;
+    GetWindowRect(hwnd, &r);
+
+    return AvPoint{r.right -r.left, r.bottom -r.top};
+}

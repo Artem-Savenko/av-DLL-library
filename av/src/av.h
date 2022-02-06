@@ -468,3 +468,18 @@ public:
             && av::liesBetween(pt.y, y, y+height);
     }
 };
+
+// just a wrapper for HWND. 
+class AvWnd
+{
+public:
+    AvWnd(HWND hWnd);
+
+    bool isVisible() const;
+    int getWidth() const;
+    int getHeight() const;
+    AvPoint getSize() const;
+
+private:
+    HWND hwnd;
+};
