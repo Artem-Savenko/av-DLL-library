@@ -432,7 +432,7 @@ public:
     {
         return !(*this == other);
     }
-    AvRectT<T> set(T X, T Y, T W, T H)
+    AvRectT<T>& set(T X, T Y, T W, T H)
     {
         x = X;
         y = Y;
@@ -440,7 +440,7 @@ public:
         height = H;
         return *this;
     }
-    AvRectT<T> moveBy(T X, T Y)
+    AvRectT<T>& moveBy(T X, T Y)
     {
         x += X;
         y += Y;
@@ -448,7 +448,7 @@ public:
         height += Y;
         return *this;
     }
-    AvRectT<T> inflate(T X, T Y)  // pass negative values to shrink
+    AvRectT<T>& inflate(T X, T Y)  // pass negative values to shrink
     {
         x -= X;
         y -= Y;
@@ -456,7 +456,7 @@ public:
         height += Y;
         return *this;
     }
-    AvRectT<T> normalize()    // makes LT point always at top left
+    AvRectT<T>& normalize()    // makes LT point always at top left
     {
         width  = abs(width);
         height = abs(height);
