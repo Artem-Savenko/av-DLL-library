@@ -470,16 +470,54 @@ public:
 };
 
 // just a wrapper for HWND. 
-class AvWnd
+class EXPORT AvWndWrap
 {
 public:
-    AvWnd(HWND hWnd);
+    AvWndWrap(HWND hWnd);
 
+    void setParent(HWND parent);
+    HWND getParent() const;
     bool isVisible() const;
     int getWidth() const;
     int getHeight() const;
     AvPoint getSize() const;
+    HWND getHwnd() const;
 
-private:
+protected:
     HWND hwnd;
 };
+
+// fully stand-alone ListView window
+class EXPORT AvListView : public AvWndWrap
+{
+public:
+    AvListView(HWND parent = 0, HWND listView = 0);   // create HWND
+
+    // rule of 5
+    ~AvListView();  // destroy HWND
+    AvListView(const AvListView& other) = delete;
+    AvListView(AvListView&& other) = delete;
+    void operator=(const AvListView& other) = delete;
+    void operator=(AvListView&& other) = delete;
+private:
+    const bool wndFromTemplate; // user passed an EXISTING window from template (usually)
+};
+
+// DINT?
+//// fully stand-alone WinAPI window
+//class AvWnd : public AvWndWrap
+//{
+//public:
+//    AvWnd();   // create stuff
+//    
+//    ~AvWnd()  // rule of 5
+//    { 
+//        DestroyWindow(hwnd); 
+//    } 
+//    AvWnd(const AvWnd&) = delete;
+//    AvWnd(AvWnd&&) = delete;
+//    void operator=(const AvWnd&) = delete;
+//    void operator=(AvWnd&&) = delete;
+//};
+
+

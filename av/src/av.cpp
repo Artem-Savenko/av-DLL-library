@@ -1208,17 +1208,27 @@ std::wstring AvTooltip::getText() const
     return *text;
 }
 
-AvWnd::AvWnd(HWND hWnd)
+AvWndWrap::AvWndWrap(HWND hWnd)
     :hwnd(hWnd)
 {
 }
 
-bool AvWnd::isVisible() const
+void AvWndWrap::setParent(HWND parent)
+{
+    SetParent(hwnd, parent);
+}
+
+HWND AvWndWrap::getParent() const
+{
+    return GetParent(hwnd);
+}
+
+bool AvWndWrap::isVisible() const
 {
     return IsWindowVisible(hwnd);
 }
 
-int AvWnd::getWidth() const
+int AvWndWrap::getWidth() const
 {
     RECT r;
     GetWindowRect(hwnd, &r);
@@ -1226,7 +1236,7 @@ int AvWnd::getWidth() const
     return r.right - r.left;
 }
 
-int AvWnd::getHeight() const
+int AvWndWrap::getHeight() const
 {
     RECT r;
     GetWindowRect(hwnd, &r);
@@ -1234,10 +1244,31 @@ int AvWnd::getHeight() const
     return r.bottom - r.top;
 }
 
-AvPoint AvWnd::getSize() const
+AvPoint AvWndWrap::getSize() const
 {
     RECT r;
     GetWindowRect(hwnd, &r);
 
     return AvPoint{r.right -r.left, r.bottom -r.top};
+}
+
+HWND AvWndWrap::getHwnd() const
+{
+    return hwnd;
+}
+
+
+AvListView::AvListView(HWND parent, HWND listView)
+    :wndFromTemplate(listView ? true : false),
+     AvWndWrap(listView ? listView 
+        : CreateWindowExW(0, WC_LISTVIEWW, 0, 
+                 WS_VISIBLE | (parent ? WS_CHILD : 0) | LVS_REPORT,
+                 0, 0, 200, 50, parent, 0, avInst, 0) )
+{
+}
+
+AvListView::~AvListView()
+{
+    if(!wndFromTemplate)
+        DestroyWindow(hwnd);
 }
