@@ -1258,23 +1258,15 @@ HWND AvWndWrap::getHwnd() const
 }
 
 
-AvListView::AvListView(HWND parent)
+AvListView::AvListView()
     :AvWndWrap(CreateWindowExW(0, WC_LISTVIEWW, 0,
-                WS_VISIBLE | (parent ? WS_CHILD : 0) | LVS_REPORT,
-                0, 0, 200, 50, parent, 0, avInst, 0)),
-     wndFromTemplate(false)
+                WS_VISIBLE | WS_CHILD | LVS_REPORT,
+                0, 0, 200, 50, 0, 0, avInst, 0))
 {
 }
 
-AvListView::AvListView(HWND listView, HWND parent)
-    :wndFromTemplate(true),
-     AvWndWrap(listView)
+AvListView::AvListView(HWND listView)
+    :AvWndWrap(listView)
 {
-    setParent(parent);
-}
-
-AvListView::~AvListView()
-{
-    if(!wndFromTemplate)
-        DestroyWindow(hwnd);
+    setParent(GetParent(listView));
 }

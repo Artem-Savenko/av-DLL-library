@@ -475,33 +475,31 @@ class EXPORT AvWndWrap
 public:
     AvWndWrap(HWND hWnd);
 
-    void setParent(HWND parent); // avPotentialBug - if the parent wnd is destroyed, we won't destroy!
-    HWND getParent() const;
+    void setParent(HWND parent);
     bool isVisible() const;
     int getWidth() const;
     int getHeight() const;
     AvPoint getSize() const;
+    HWND getParent() const;
     HWND getHwnd() const;
 
 protected:
-    HWND hwnd;
+    const HWND hwnd;
 };
 
 // fully stand-alone ListView window
 class EXPORT AvListView : public AvWndWrap
 {
 public:
-    AvListView(HWND parent = 0);
-    AvListView(HWND listView, HWND parent = 0);   // create HWND
+    AvListView();               // create HWND from scratch
+    AvListView(HWND listView);  // assign existing HWNDs
 
-    // rule of 5
-    ~AvListView();  // destroy HWND
+    // delete stuff that make no sense
     AvListView(const AvListView& other) = delete;
     AvListView(AvListView&& other) = delete;
     void operator=(const AvListView& other) = delete;
     void operator=(AvListView&& other) = delete;
 private:
-    const bool wndFromTemplate; // user passed an EXISTING window from template (usually)
 };
 
 // DINT?

@@ -63,7 +63,6 @@ BOOL CALLBACK mainDialogProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lpar
 void onInitDialog(HWND hwnd)
 {
     mainWnd = hwnd;
-    lv = new AvListView(mainWnd, GetDlgItem(hwnd, IDC_LIST));
     SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM) appIcon);
 
     toggleTopmostBtn.createToggleTopmost(hwnd, 1);
