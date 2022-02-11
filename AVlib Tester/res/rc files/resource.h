@@ -13,6 +13,8 @@
 #define IDC_EDIT_KEY                    1005
 #define IDC_STATIC_TEXT                 1006
 #define IDC_EDIT_VALUE                  1007
+#define IDC_LIST1                       1008
+#define IDC_LIST                        1008
 #define ID_EXIT_SHOWMESSAGE             40002
 #define ID_0_EXIT                       40004
 #define ID_0_WHY                        40005
@@ -25,7 +27,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        109
 #define _APS_NEXT_COMMAND_VALUE         40008
-#define _APS_NEXT_CONTROL_VALUE         1007
+#define _APS_NEXT_CONTROL_VALUE         1009
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

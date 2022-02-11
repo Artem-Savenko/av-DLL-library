@@ -28,6 +28,7 @@ const wchar_t appName[] = L"AVlib Tester";
 HICON appIcon = LoadIcon(GetModuleHandle(0), MAKEINTRESOURCE(IDI_ICBLUE));
 AvIni ini(L"settings.ini");
 AvTooltip* tooltipWrite = nullptr;
+AvListView* lv = nullptr;
 
 // ### function declarations / definitions
 BOOL CALLBACK mainDialogProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lparam);
@@ -62,6 +63,7 @@ BOOL CALLBACK mainDialogProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lpar
 void onInitDialog(HWND hwnd)
 {
     mainWnd = hwnd;
+    lv = new AvListView(mainWnd, GetDlgItem(hwnd, IDC_LIST));
     SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM) appIcon);
 
     toggleTopmostBtn.createToggleTopmost(hwnd, 1);
@@ -72,6 +74,7 @@ void onInitDialog(HWND hwnd)
 
 void onDestroy()
 {
+    delete lv;
     delete tooltipWrite;
     DestroyIcon(appIcon);
     EndDialog(mainWnd, 0);
@@ -79,7 +82,9 @@ void onDestroy()
 
 void OnTestClicked()
 {
-    tooltipWrite->setText(L"asdfm");
+    static bool f = false;
+    lv->setParent(f ? 0 : mainWnd);
+    f = !f;
 }
 
 void onCommand(WPARAM wparam, LPARAM lparam)

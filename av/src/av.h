@@ -475,7 +475,7 @@ class EXPORT AvWndWrap
 public:
     AvWndWrap(HWND hWnd);
 
-    void setParent(HWND parent);
+    void setParent(HWND parent); // avPotentialBug - if the parent wnd is destroyed, we won't destroy!
     HWND getParent() const;
     bool isVisible() const;
     int getWidth() const;
@@ -491,7 +491,8 @@ protected:
 class EXPORT AvListView : public AvWndWrap
 {
 public:
-    AvListView(HWND parent = 0, HWND listView = 0);   // create HWND
+    AvListView(HWND parent = 0);
+    AvListView(HWND listView, HWND parent = 0);   // create HWND
 
     // rule of 5
     ~AvListView();  // destroy HWND
