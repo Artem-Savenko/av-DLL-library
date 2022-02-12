@@ -1351,6 +1351,16 @@ void AvListView::moveSelItem(av::Direction dir)
         setSelIndex(selIndex + (dir == av::Down ? +1 : -1));
 }
 
+bool AvListView::isItemChecked(int index) const
+{
+    return ListView_GetCheckState(hwnd, index);
+}
+
+void AvListView::setItemChecked(int index, bool check)
+{
+    ListView_SetCheckState(hwnd, index, check);
+}
+
 void AvListView::setExStyle(uint exStyle)
 {
     SendMessage(hwnd, LVM_SETEXTENDEDLISTVIEWSTYLE, exStyle, exStyle);
@@ -1425,6 +1435,13 @@ bool AvListView::swapItems(int index1, int index2)
         setItem(items1[i].c_str(), index2, i);
         setItem(items2[i].c_str(), index1, i);
     }
+
+    // okay, buf what if we have checkboxes?
+    bool item1Checked = isItemChecked(index1);
+    bool item2Checked = isItemChecked(index2);
+
+    setItemChecked(index2, item1Checked);
+    setItemChecked(index1, item2Checked);
 
     return true;
 }

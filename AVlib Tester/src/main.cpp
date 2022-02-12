@@ -55,8 +55,8 @@ BOOL CALLBACK mainDialogProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lpar
 {
     switch (message)
     {
-        case WM_INITDIALOG:         onInitDialog(hwnd);         return true;
-        case WM_COMMAND:            onCommand(wparam, lparam);  return 0;
+        case WM_INITDIALOG:     onInitDialog(hwnd);         return true;
+        case WM_COMMAND:        onCommand(wparam, lparam);  return 0;
     }
 
     return false; // we return TRUE (nonzero) if we processe a message 
@@ -65,13 +65,13 @@ BOOL CALLBACK mainDialogProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lpar
 
 void onInitDialog(HWND hwnd)
 {
-    mainWnd = hwnd;
-    lv = new AvListView(ctl(IDC_LIST));
-    lv->setExStyle(LVS_EX_FULLROWSELECT);
-    SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM) appIcon);
-
     toggleTopmostBtn.createToggleTopmost(hwnd, 1);
     toTrayBtn.createToTray(hwnd, 2);
+
+    mainWnd = hwnd;
+    lv = new AvListView(ctl(IDC_LIST));
+    lv->setExStyle(LVS_EX_FULLROWSELECT );
+    SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM) appIcon);
 
     tooltipWrite = new AvTooltip(avInst, ctl(IDC_WRITE), L"I am a write button!");
 }

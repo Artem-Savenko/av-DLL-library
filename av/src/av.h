@@ -537,6 +537,9 @@ public:
     void moveItem(int index, av::Direction dir);
     void moveSelItem(av::Direction dir);
 
+    bool isItemChecked(int index) const;
+    void setItemChecked(int index, bool check);
+
     // Extended List-View Styles (you can type words to left to find them all)
     void setExStyle(uint LVS_exStyle);
     void deleteExStyle(uint LVS_exStyle);
