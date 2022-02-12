@@ -477,11 +477,12 @@ public:
     }
 };
 
-// just a wrapper for HWND. 
+// just a wrapper for HWND. WARNING!!! Deleting this object deletes owned Wnd
 class EXPORT AvWndWrap
 {
 public:
     AvWndWrap(HWND hWnd);
+    ~AvWndWrap();
 
     void setParent(HWND parent);
     bool isVisible() const;
@@ -491,8 +492,21 @@ public:
     HWND getParent() const;
     HWND getHwnd() const;
 
+    void setOnMouseUpEvent(void (*func)() );
+
 protected:
     const HWND hwnd;
+    bool subclassed = false;
+    WNDPROC oldProc = 0;
+    
+    // user data
+    void (*onMouseUpEvent)() = nullptr;
+    
+
+    // =============== mem.funcs
+    static LRESULT CALLBACK newWndProc(HWND wnd, UINT msg,
+                                       WPARAM wParam, LPARAM lParam);
+    void subclass();
 };
 
 // fully stand-alone ListView window
@@ -547,22 +561,3 @@ public:
 private:
     static constexpr UINT itemStrBuffSize = 1024;
 };
-
-// DINT?
-//// fully stand-alone WinAPI window
-//class AvWnd : public AvWndWrap
-//{
-//public:
-//    AvWnd();   // create stuff
-//    
-//    ~AvWnd()  // rule of 5
-//    { 
-//        DestroyWindow(hwnd); 
-//    } 
-//    AvWnd(const AvWnd&) = delete;
-//    AvWnd(AvWnd&&) = delete;
-//    void operator=(const AvWnd&) = delete;
-//    void operator=(AvWnd&&) = delete;
-//};
-
-

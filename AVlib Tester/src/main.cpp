@@ -32,12 +32,15 @@ HICON appIcon = LoadIcon(GetModuleHandle(0), MAKEINTRESOURCE(IDI_ICBLUE));
 AvIni ini(L"settings.ini");
 AvTooltip* tooltipWrite = nullptr;
 AvListView* lv = nullptr;
+AvWndWrap* boo = nullptr; // delete it AFTER destroying wnd it holds
+
 
 // ### function declarations / definitions
 BOOL CALLBACK mainDialogProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lparam);
 void onInitDialog(HWND hwnd);
 void onDestroy();
 void OnTestClicked();
+void onClick();
 void onCommand(WPARAM wparam, LPARAM lparam);
 
 // ### application main entry point
@@ -71,6 +74,10 @@ void onInitDialog(HWND hwnd)
     mainWnd = hwnd;
     lv = new AvListView(ctl(IDC_LIST));
     lv->setExStyle(LVS_EX_FULLROWSELECT );
+
+    boo = new AvWndWrap(mainWnd);
+    boo->setOnMouseUpEvent(onClick);
+
     SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM) appIcon);
 
     tooltipWrite = new AvTooltip(avInst, ctl(IDC_WRITE), L"I am a write button!");
@@ -78,11 +85,13 @@ void onInitDialog(HWND hwnd)
 
 void onDestroy()
 {
-    delete lv;
     delete tooltipWrite;
     DestroyIcon(appIcon);
     EndDialog(mainWnd, 0);
+    delete lv;
+    delete boo;
 }
+
 
 void OnTestClicked()
 {
@@ -102,6 +111,11 @@ void OnTestClicked()
     lv->setItem(L"5sss", 4, 1);
 
     lv->setSelIndex(3);
+}
+
+void onClick()
+{
+    MessageBox(0, L"Hello, world!", 0,0);
 }
 
 void onCommand(WPARAM wparam, LPARAM lparam)

@@ -1213,6 +1213,12 @@ AvWndWrap::AvWndWrap(HWND hWnd)
 {
 }
 
+AvWndWrap::~AvWndWrap()
+{
+    RemovePropW(hwnd, L"AvData");
+    DestroyWindow(hwnd);
+}
+
 void AvWndWrap::setParent(HWND parent)
 {
     SetParent(hwnd, parent);
@@ -1255,6 +1261,41 @@ AvPoint AvWndWrap::getSize() const
 HWND AvWndWrap::getHwnd() const
 {
     return hwnd;
+}
+
+void AvWndWrap::setOnMouseUpEvent(void(* func)())
+{
+    if(!subclassed)
+        subclass();
+        
+    onMouseUpEvent = func;
+}
+
+LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg, 
+                                       WPARAM wParam, LPARAM lParam)
+{
+    AvWndWrap* This = (AvWndWrap*)GetPropW(wnd, L"AvData");
+    if(!This || !This->onMouseUpEvent)
+        return 0;
+
+    switch(msg)
+    {
+        case WM_LBUTTONUP:  This->onMouseUpEvent();     return 0;
+    }
+
+    return CallWindowProc(This->oldProc, wnd, msg, wParam, lParam);
+}
+
+void AvWndWrap::subclass()
+{
+    assert(!subclassed);
+    if(!subclassed)
+    {
+        subclassed = true;
+        oldProc = (WNDPROC)SetWindowLongPtr(hwnd, GWLP_WNDPROC, 
+                                            LONG(newWndProc));
+        SetPropW(hwnd, L"AvData", HANDLE(this));
+    }
 }
 
 
