@@ -85,6 +85,14 @@ namespace av
         Client
     };
 
+    enum Direction
+    {
+        Left = 0,
+        Up,
+        Right,
+        Down,
+    };
+
         // #### booleans
     EXPORT bool isClassicThemeOn();
     EXPORT bool isCurrentThemeNameEmpty();
@@ -491,15 +499,50 @@ protected:
 class EXPORT AvListView : public AvWndWrap
 {
 public:
+    // classy stuff
     AvListView();               // create HWND from scratch
-    AvListView(HWND listView);  // assign existing HWNDs
+    AvListView(HWND existingListView);  // assign existing HWNDs
 
     // delete stuff that make no sense
     AvListView(const AvListView& other) = delete;
     AvListView(AvListView&& other) = delete;
     void operator=(const AvListView& other) = delete;
     void operator=(AvListView&& other) = delete;
+
+    bool operator==(const AvListView& rhs) const { return hwnd == rhs.hwnd; }
+    bool operator!=(const AvListView& rhs) const { return !(*this == rhs); }
+
+    // allow play with it like a usual WinAPI window
+    HWND getLVhwnd() const;
+    //HWND getEditHwnd() const;
+
+    // column stuff. Everything is 0BI (0 based index)
+    void addColumn(cwstr text, int index = -1); // -1 means "append"
+    void deleteColumn(int index);
+    uint getColumnCount() const;
+    uint getColumnWidth(int index) const;
+    void setColumnWidth(int index, int width);
+
+    // manipulating items
+    uint getItemCount() const;
+    int getSelIndex() const;
+    void setSelIndex(int index); // -1 to deselect
+    void addItem(cwstr text, int index = -1); // -1 means "append"
+    void setItem(cwstr newText, int index, int col = 0);
+    void deleteItem(int index);
+    void clear();
+    cwstr getItem(int index, int col = 0) const;
+
+    bool swapItems(int index1, int index2); // true if swap happened
+    void moveItem(int index, av::Direction dir);
+    void moveSelItem(av::Direction dir);
+
+    // Extended List-View Styles (you can type words to left to find them all)
+    void setExStyle(uint LVS_exStyle);
+    void deleteExStyle(uint LVS_exStyle);
+
 private:
+    static constexpr UINT itemStrBuffSize = 1024;
 };
 
 // DINT?

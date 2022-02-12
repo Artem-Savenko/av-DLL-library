@@ -13,7 +13,6 @@
 #define IDC_EDIT_KEY                    1005
 #define IDC_STATIC_TEXT                 1006
 #define IDC_EDIT_VALUE                  1007
-#define IDC_LIST1                       1008
 #define IDC_LIST                        1008
 #define ID_EXIT_SHOWMESSAGE             40002
 #define ID_0_EXIT                       40004

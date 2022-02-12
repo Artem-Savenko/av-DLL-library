@@ -1265,8 +1265,177 @@ AvListView::AvListView()
 {
 }
 
-AvListView::AvListView(HWND listView)
-    :AvWndWrap(listView)
+AvListView::AvListView(HWND existingListView)
+    :AvWndWrap(existingListView)
 {
-    setParent(GetParent(listView));
+    setParent(GetParent(existingListView));
+}
+
+HWND AvListView::getLVhwnd() const
+{
+    return hwnd;
+}
+
+// -1 means "append"
+void AvListView::addColumn(cwstr text, int index)
+{
+    if(index == -1)
+        index = getColumnCount();
+    
+    LVCOLUMNW col = { 0 };
+    col.mask = LVCF_WIDTH | LVCF_TEXT | LVCF_SUBITEM | LVCF_MINWIDTH;
+    col.iSubItem = index;
+    col.cxMin = 5;
+    col.cx = 70;
+
+    col.pszText = LPWSTR(text);
+
+    SendMessageW(hwnd, LVM_INSERTCOLUMNW, index, LPARAM(&col));
+}
+
+void AvListView::deleteColumn(int index)
+{
+    ListView_DeleteColumn(hwnd, index);
+}
+
+uint AvListView::getColumnCount() const
+{
+    HWND headerWnd = (HWND)SendMessage(hwnd, LVM_GETHEADER, 0, 0);
+    return SendMessage(headerWnd, HDM_GETITEMCOUNT, 0, 0);
+}
+
+uint AvListView::getColumnWidth(int index) const
+{
+    return ListView_GetColumnWidth(hwnd, index);
+}
+
+void AvListView::setColumnWidth(int index, int width)
+{
+    ListView_SetColumnWidth(hwnd, index, width);
+}
+
+uint AvListView::getItemCount() const
+{
+    return ListView_GetItemCount(hwnd);
+}
+
+int AvListView::getSelIndex() const
+{
+    return ListView_GetNextItem(hwnd, -1, LVNI_SELECTED);
+}
+
+
+// -1 to deselect
+void AvListView::setSelIndex(int index)
+{
+    if(av::liesBetween(index, -1, (int)getItemCount() -1))
+    {
+        ListView_SetItemState(hwnd, index, LVIS_SELECTED | LVIS_FOCUSED,
+                                           LVIS_SELECTED | LVIS_FOCUSED);
+        ListView_EnsureVisible(hwnd, index, false);
+    }
+}
+
+void AvListView::moveSelItem(av::Direction dir)
+{
+    int selIndex = getSelIndex();
+    assert(dir == av::Up || dir == av::Down
+          && selIndex != -1);
+
+    bool swapped = false;
+    if (dir == av::Up)
+        swapped = swapItems(selIndex, selIndex -1);
+    else if (dir == av::Down)
+        swapped = swapItems(selIndex, selIndex +1);
+
+    if(swapped)
+        setSelIndex(selIndex + (dir == av::Down ? +1 : -1));
+}
+
+void AvListView::setExStyle(uint exStyle)
+{
+    SendMessage(hwnd, LVM_SETEXTENDEDLISTVIEWSTYLE, exStyle, exStyle);
+}
+
+void AvListView::deleteExStyle(uint exStyle)
+{
+    SendMessage(hwnd, LVM_SETEXTENDEDLISTVIEWSTYLE, exStyle, 0);
+}
+
+// -1 means "append"
+void AvListView::addItem(cwstr text, int index)
+{
+    if(index == -1)
+        index = getItemCount();
+
+    LVITEMW item{0};
+    item.mask = LVIF_TEXT;
+    item.iItem = index;
+    item.pszText = LPWSTR(text);
+
+    ListView_InsertItem(hwnd, &item);
+}
+
+void AvListView::setItem(cwstr newText, int index, int col)
+{
+    ListView_SetItemText(hwnd, index, col, LPWSTR(newText));
+}
+
+void AvListView::deleteItem(int index)
+{
+    ListView_DeleteItem(hwnd, index);
+}
+
+void AvListView::clear()
+{
+    ListView_DeleteAllItems(hwnd);
+}
+
+cwstr AvListView::getItem(int index, int col) const
+{
+    static WCHAR buff[itemStrBuffSize];
+    ListView_GetItemText(hwnd, index, col, buff, itemStrBuffSize);
+
+    return buff;
+}
+
+// true if swap happened
+bool AvListView::swapItems(int index1, int index2)
+{
+    const int itemCount = getItemCount();
+
+    // sanity check
+    if(index1 == index2 
+    || !av::liesBetween(index1, 0, itemCount -1)
+    || !av::liesBetween(index2, 0, itemCount -1) )
+        return false;
+
+    // save all column texts to variables
+    const int colCount = getColumnCount();
+    std::vector<std::wstring> items1;
+    std::vector<std::wstring> items2;
+    for(int i=0; i < colCount; ++i)
+    {
+        items1.emplace_back(getItem(index1, i));
+        items2.emplace_back(getItem(index2, i));
+    }
+
+    // swap stuff
+    for(int i=0; i < colCount; ++i)
+    {
+        setItem(items1[i].c_str(), index2, i);
+        setItem(items2[i].c_str(), index1, i);
+    }
+
+    return true;
+}
+
+void AvListView::moveItem(int index, av::Direction dir)
+{
+    assert(dir == av::Up || dir == av::Down);
+
+    if(dir == av::Up)
+        swapItems(index, index -1);
+    if(dir == av::Down)
+        swapItems(index, index +1);
 }

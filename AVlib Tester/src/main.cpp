@@ -9,7 +9,10 @@
 */
 
 // manifest for supporting themes
-#pragma comment(linker,"\"/manifestdependency:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
+// manifest for supporting themes
+#pragma comment(linker,"\"/manifestdependency:type='win32' \
+name='Microsoft.Windows.Common-Controls' version='6.0.0.0' \
+processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 
 #include <windows msg names.h>
 #include "../res/rc files/resource.h"
@@ -63,6 +66,8 @@ BOOL CALLBACK mainDialogProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lpar
 void onInitDialog(HWND hwnd)
 {
     mainWnd = hwnd;
+    lv = new AvListView(ctl(IDC_LIST));
+    lv->setExStyle(LVS_EX_FULLROWSELECT);
     SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM) appIcon);
 
     toggleTopmostBtn.createToggleTopmost(hwnd, 1);
@@ -81,9 +86,22 @@ void onDestroy()
 
 void OnTestClicked()
 {
-    static bool f = false;
-    lv->setParent(f ? 0 : mainWnd);
-    f = !f;
+    lv->addColumn(L"haah");
+    lv->addColumn(L"afefef");
+    lv->setColumnWidth(1, 200);
+    
+    lv->addItem(L"1. Achacha wood", 0);
+    lv->setItem(L"1sss", 0, 1);
+    lv->addItem(L"2222", 1);
+    lv->setItem(L"2sss", 1, 1);
+    lv->addItem(L"3. zoo", 2);
+    lv->setItem(L"3sss", 2, 1);
+    lv->addItem(L"4. Achacha wood", 3);
+    lv->setItem(L"4sss", 3, 1);
+    lv->addItem(L"5. Achacha wood", 4);
+    lv->setItem(L"5sss", 4, 1);
+
+    lv->setSelIndex(3);
 }
 
 void onCommand(WPARAM wparam, LPARAM lparam)
@@ -102,14 +120,11 @@ void onCommand(WPARAM wparam, LPARAM lparam)
             break;
         case IDC_WRITE:
         {
-            byte stuff[8] = {11, 255, 11, 255, 4, 200, 4, 200 };
-            ini.saveBoolean(L"xyz", 1);
+            lv->moveSelItem(av::Down);
         } break;
         case IDC_READ:
         {
-            bool res;
-            res = ini.loadBoolean(L"xyz", true);
-            //int a=0;
+            lv->moveSelItem(av::Up);
         } break;
     }
 }
