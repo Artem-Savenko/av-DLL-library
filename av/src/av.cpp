@@ -1268,7 +1268,6 @@ AvListView::AvListView()
 AvListView::AvListView(HWND existingListView)
     :AvWndWrap(existingListView)
 {
-    setParent(GetParent(existingListView));
 }
 
 HWND AvListView::getLVhwnd() const
