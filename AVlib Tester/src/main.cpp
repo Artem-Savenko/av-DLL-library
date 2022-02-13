@@ -73,8 +73,8 @@ void onInitDialog(HWND hwnd)
 
     mainWnd = hwnd;
     lv = new AvListView(ctl(IDC_LIST));
-    lv->setExStyle(LVS_EX_FULLROWSELECT );
-
+    lv->setExStyle(LVS_EX_FULLROWSELECT);
+    
     boo = new AvWndWrap(mainWnd);
     boo->setOnMouseUpEvent(onClick);
 
@@ -95,27 +95,36 @@ void onDestroy()
 
 void OnTestClicked()
 {
-    lv->addColumn(L"haah");
-    lv->addColumn(L"afefef");
-    lv->setColumnWidth(1, 200);
-    
-    lv->addItem(L"1. Achacha wood", 0);
-    lv->setItem(L"1sss", 0, 1);
-    lv->addItem(L"2222", 1);
-    lv->setItem(L"2sss", 1, 1);
-    lv->addItem(L"3. zoo", 2);
-    lv->setItem(L"3sss", 2, 1);
-    lv->addItem(L"4. Achacha wood", 3);
-    lv->setItem(L"4sss", 3, 1);
-    lv->addItem(L"5. Achacha wood", 4);
-    lv->setItem(L"5sss", 4, 1);
+    static bool inited = false;
 
-    lv->setSelIndex(3);
+    if(!inited)
+    {
+        inited = true;
+        lv->addColumn(L"Name");
+        lv->addColumn(L"Phone");
+        lv->setColumnWidth(1, 200);
+    
+        lv->addItem(L"1. Achacha wood", 0);
+        lv->setItem(L"1sss", 0, 1);
+        lv->addItem(L"2222", 1);
+        lv->setItem(L"2sss", 1, 1);
+        lv->addItem(L"3. zoo", 2);
+        lv->setItem(L"3sss", 2, 1);
+        lv->addItem(L"4. Achacha wood", 3);
+        lv->setItem(L"4sss", 3, 1);
+        lv->addItem(L"5. Achacha wood", 4);
+        lv->setItem(L"5sss", 4, 1);
+
+        lv->setSelIndex(3);
+    }
+
+    static bool vs = false;
+    vs = !vs;
+    lv->setVisEdit(vs);
 }
 
 void onClick()
 {
-    MessageBox(0, L"Hello, world!", 0,0);
 }
 
 void onCommand(WPARAM wparam, LPARAM lparam)

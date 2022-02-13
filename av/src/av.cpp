@@ -1221,6 +1221,11 @@ AvWndWrap::~AvWndWrap()
 
 void AvWndWrap::setParent(HWND parent)
 {
+    if(parent)
+        setStyle(WS_CHILD);
+    else
+        deleteStyle(WS_CHILD);
+
     SetParent(hwnd, parent);
 }
 
@@ -1232,6 +1237,12 @@ HWND AvWndWrap::getParent() const
 bool AvWndWrap::isVisible() const
 {
     return IsWindowVisible(hwnd);
+}
+
+void AvWndWrap::setVisible(bool visible)
+{
+    visible ? ShowWindow(hwnd, SW_SHOW)
+            : ShowWindow(hwnd, SW_HIDE);
 }
 
 int AvWndWrap::getWidth() const
@@ -1261,6 +1272,49 @@ AvPoint AvWndWrap::getSize() const
 HWND AvWndWrap::getHwnd() const
 {
     return hwnd;
+}
+
+void AvWndWrap::setStyle(uint WS_style)
+{
+    uint currStyle = getAllStyles();
+    SetWindowLongPtrW(hwnd, GWL_STYLE, currStyle | WS_style);
+}
+
+void AvWndWrap::setExStyle(uint WS_EX_style)
+{
+    Edit_SetExtendedStyle(hwnd, WS_EX_style, WS_EX_style);
+}
+
+void AvWndWrap::deleteStyle(uint WS_style)
+{
+    uint currStyle = getAllStyles();
+    SetWindowLongPtrW(hwnd, GWL_STYLE, currStyle & ~WS_style);
+}
+
+void AvWndWrap::deleteExStyle(uint WS_EX_style)
+{
+    uint currStyle = getAllExStyles();
+    SetWindowLongPtrW(hwnd, GWL_EXSTYLE, currStyle & ~WS_EX_style);
+}
+
+uint AvWndWrap::getStyle(uint WS_style) const
+{
+    return GetWindowLongPtrW(hwnd, GWL_STYLE) & WS_style;
+}
+
+uint AvWndWrap::getExStyle(uint WS_EX_style) const
+{
+    return GetWindowLongPtrW(hwnd, GWL_EXSTYLE & WS_EX_style) ;
+}
+
+uint AvWndWrap::getAllStyles() const
+{
+    return GetWindowLongPtrW(hwnd, GWL_STYLE);
+}
+
+uint AvWndWrap::getAllExStyles() const
+{
+    return GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
 }
 
 void AvWndWrap::setOnMouseUpEvent(void(* func)())
@@ -1302,12 +1356,14 @@ void AvWndWrap::subclass()
 AvListView::AvListView()
     :AvWndWrap(CreateWindowExW(0, WC_LISTVIEWW, 0,
                 WS_VISIBLE | WS_CHILD | LVS_REPORT,
-                0, 0, 200, 50, 0, 0, avInst, 0))
+                0, 0, 200, 50, 0, 0, avInst, 0)),
+     edit(av::WinType::Parent, hwnd)
 {
 }
 
 AvListView::AvListView(HWND existingListView)
-    :AvWndWrap(existingListView)
+    :AvWndWrap(existingListView),
+     edit(av::WinType::Parent, existingListView)
 {
 }
 
@@ -1495,4 +1551,18 @@ void AvListView::moveItem(int index, av::Direction dir)
         swapItems(index, index -1);
     if(dir == av::Down)
         swapItems(index, index +1);
+}
+
+// if topmost is passed, then "wnd" is an existing Edit
+AvEdit::AvEdit(av::WinType type, HWND wnd, bool addBorder)
+    :AvWndWrap(type == av::WinType::Topmost
+               ? wnd
+               : CreateWindowExW(0, WC_EDITW, L"avEdit",
+                    WS_VISIBLE | ES_LEFT | WS_CHILD 
+                    | (addBorder ? WS_BORDER : 0),
+                    0, 0, 100, 50, wnd, 0, avInst, 0))
+{
+    // come on, an edit with system font? Let's fix that!
+    if(type == av::WinType::Parent)
+        SetWindowFont(hwnd, GetWindowFont(wnd), true);
 }

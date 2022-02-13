@@ -77,7 +77,7 @@ namespace av
         rAlt
     };
 
-    enum CoordMode 
+    enum class CoordMode 
     {
         Screen = 0,
         Parent,
@@ -91,6 +91,13 @@ namespace av
         Up,
         Right,
         Down,
+    };
+
+    enum class WinType
+    {
+        Topmost = 0,
+        Parent,
+        Child
     };
 
         // #### booleans
@@ -483,15 +490,36 @@ class EXPORT AvWndWrap
 public:
     AvWndWrap(HWND hWnd);
     ~AvWndWrap();
+    // delete stuff that make no sense
+    AvWndWrap(const AvWndWrap& other) = delete;
+    AvWndWrap(AvWndWrap&& other) = delete;
+    void operator=(const AvWndWrap& other) = delete;
+    void operator=(AvWndWrap&& other) = delete;
+
+    // equality for all Av Windows means that they have the same HWND
+    bool operator==(const AvWndWrap& rhs) const { return hwnd == rhs.hwnd; }
+    bool operator!=(const AvWndWrap& rhs) const { return !(*this == rhs); }
 
     void setParent(HWND parent);
     bool isVisible() const;
+    void setVisible(bool visible);
     int getWidth() const;
     int getHeight() const;
     AvPoint getSize() const;
     HWND getParent() const;
     HWND getHwnd() const;
 
+    // styles
+    void setStyle(uint WS_style);
+    void setExStyle(uint WS_EX_style);
+    void deleteStyle(uint WS_style);
+    void deleteExStyle(uint WS_EX_style);
+    uint getStyle(uint WS_style) const;
+    uint getExStyle(uint WS_EX_style) const;
+    uint getAllStyles() const;
+    uint getAllExStyles() const;
+
+    // events
     void setOnMouseUpEvent(void (*func)() );
 
 protected:
@@ -509,6 +537,18 @@ protected:
     void subclass();
 };
 
+
+class EXPORT AvEdit : public AvWndWrap
+{
+public:
+// classy stuff
+    AvEdit(av::WinType type, HWND parentOrExistingEdit, 
+           bool addBorder = true);
+
+private:
+
+};
+
 // fully stand-alone ListView window
 class EXPORT AvListView : public AvWndWrap
 {
@@ -516,15 +556,6 @@ public:
     // classy stuff
     AvListView();               // create HWND from scratch
     AvListView(HWND existingListView);  // assign existing HWNDs
-
-    // delete stuff that make no sense
-    AvListView(const AvListView& other) = delete;
-    AvListView(AvListView&& other) = delete;
-    void operator=(const AvListView& other) = delete;
-    void operator=(AvListView&& other) = delete;
-
-    bool operator==(const AvListView& rhs) const { return hwnd == rhs.hwnd; }
-    bool operator!=(const AvListView& rhs) const { return !(*this == rhs); }
 
     // allow play with it like a usual WinAPI window
     HWND getLVhwnd() const;
@@ -558,6 +589,12 @@ public:
     void setExStyle(uint LVS_exStyle);
     void deleteExStyle(uint LVS_exStyle);
 
+    void setVisEdit(bool vis)
+    {
+        edit.setVisible(vis);
+    }
+
 private:
     static constexpr UINT itemStrBuffSize = 1024;
+    AvEdit edit; // in-built edit for editing items
 };
