@@ -32,7 +32,7 @@ HICON appIcon = LoadIcon(GetModuleHandle(0), MAKEINTRESOURCE(IDI_ICBLUE));
 AvIni ini(L"settings.ini");
 AvTooltip* tooltipWrite = nullptr;
 AvListView* lv = nullptr;
-AvWndWrap* boo = nullptr; // delete it AFTER destroying wnd it holds
+AvWndWrap* mainWndWr = nullptr; // delete it AFTER destroying wnd it holds
 
 
 // ### function declarations / definitions
@@ -75,8 +75,13 @@ void onInitDialog(HWND hwnd)
     lv = new AvListView(ctl(IDC_LIST));
     lv->setExStyle(LVS_EX_FULLROWSELECT);
     
-    boo = new AvWndWrap(mainWnd);
-    boo->setOnMouseUpEvent(onClick);
+    mainWndWr = new AvWndWrap(mainWnd);
+    //mainWndWr->setMsgEvent(WM_MOUSEMOVE, [](){avPrint << "mosemove\n";});
+    mainWndWr->setMsgEvent(WM_SIZE, [](){avPrint << "size\n";});
+    mainWndWr->setMsgEvent(WM_ACTIVATEAPP, [](){avPrint << "setfocus\n";});
+    lv->getEdit().setMsgEvent(WM_KEYDOWN, [](){avPrint << "keydown\n";});
+    mainWndWr->setMsgEvent(WM_XBUTTONDBLCLK, [](){avPrint << "XBUTTONDBLCLK\n";});
+
 
     SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM) appIcon);
 
@@ -89,7 +94,7 @@ void onDestroy()
     DestroyIcon(appIcon);
     EndDialog(mainWnd, 0);
     delete lv;
-    delete boo;
+    delete mainWndWr;
 }
 
 
@@ -117,19 +122,18 @@ void OnTestClicked()
 
         lv->setSelIndex(3);
     }
-
-    static bool vs = false;
-    vs = !vs;
-    lv->setVisEdit(vs);
 }
 
 void onClick()
 {
+    avPrint.printCount();
 }
 
 void onCommand(WPARAM wparam, LPARAM lparam)
 {
     UNREFERENCED_PARAMETER(lparam); // hwnd to spare
+    static int n = 0;
+    n +=3 ;
 
     uint controlID = LOWORD(wparam);
     switch(controlID)
@@ -143,11 +147,12 @@ void onCommand(WPARAM wparam, LPARAM lparam)
             break;
         case IDC_WRITE:
         {
-            lv->moveSelItem(av::Down);
+            lv->setX(n);
+            avPrint << "n=" << n << " getx=" << mainWndWr->getX() << av::endl;
         } break;
         case IDC_READ:
         {
-            lv->moveSelItem(av::Up);
+            mainWndWr->setPos({n, n -10});
         } break;
     }
 }

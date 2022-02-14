@@ -1211,11 +1211,14 @@ std::wstring AvTooltip::getText() const
 AvWndWrap::AvWndWrap(HWND hWnd)
     :hwnd(hWnd)
 {
+    events = new std::vector<MsgEvent>();
+    subclass();
 }
 
 AvWndWrap::~AvWndWrap()
 {
     RemovePropW(hwnd, L"AvData");
+    delete events;
     DestroyWindow(hwnd);
 }
 
@@ -1253,12 +1256,24 @@ int AvWndWrap::getWidth() const
     return r.right - r.left;
 }
 
+void AvWndWrap::setWidth(uint width)
+{
+    SetWindowPos(hwnd, 0, 0, 0, width, getHeight(), 
+                 SWP_NOZORDER | SWP_NOMOVE);
+}
+
 int AvWndWrap::getHeight() const
 {
     RECT r;
     GetWindowRect(hwnd, &r);
 
     return r.bottom - r.top;
+}
+
+void AvWndWrap::setHeight(uint height)
+{
+    SetWindowPos(hwnd, 0, 0, 0, getWidth(), height,
+                 SWP_NOZORDER | SWP_NOMOVE);
 }
 
 AvPoint AvWndWrap::getSize() const
@@ -1269,9 +1284,59 @@ AvPoint AvWndWrap::getSize() const
     return AvPoint{r.right -r.left, r.bottom -r.top};
 }
 
+void AvWndWrap::setSize(AvPoint size)
+{
+    SetWindowPos(hwnd, 0, 0, 0, size.x, size.y,
+                 SWP_NOZORDER | SWP_NOMOVE);
+}
+
 HWND AvWndWrap::getHwnd() const
 {
     return hwnd;
+}
+
+int AvWndWrap::getX() const
+{
+    return getRect().x;
+}
+
+void AvWndWrap::setX(int x)
+{
+    SetWindowPos(hwnd, NULL, x, getY(), 0, 0,
+                 SWP_NOSIZE | SWP_NOZORDER);
+}
+
+int AvWndWrap::getY() const
+{
+    return getRect().y;
+}
+
+void AvWndWrap::setY(int y)
+{
+    SetWindowPos(hwnd, NULL, getX(), y, 0, 0,
+                 SWP_NOSIZE | SWP_NOZORDER);
+}
+
+AvPoint AvWndWrap::getPos() const
+{
+    AvRect r = getRect();
+    return AvPoint{r.x, r.y};
+}
+
+void AvWndWrap::setPos(AvPoint pos)
+{
+    SetWindowPos(hwnd, NULL, pos.x, pos.y, 0, 0,
+                 SWP_NOSIZE | SWP_NOZORDER);
+}
+
+AvRect AvWndWrap::getRect() const
+{
+    RECT rect{ 0 };
+    GetWindowRect(hwnd, &rect);
+    MapWindowPoints(HWND_DESKTOP, getParent(), (POINT*) (&rect), 2);
+
+    return AvRect::createByRect(rect.left, rect.top, 
+                                rect.right, rect.bottom);
 }
 
 void AvWndWrap::setStyle(uint WS_style)
@@ -1317,25 +1382,32 @@ uint AvWndWrap::getAllExStyles() const
     return GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
 }
 
-void AvWndWrap::setOnMouseUpEvent(void(* func)())
+void AvWndWrap::setMsgEvent(uint WM_message, void(* func)())
 {
-    if(!subclassed)
-        subclass();
-        
-    onMouseUpEvent = func;
+    if(func)
+        events->emplace_back(MsgEvent{WM_message, func});
+    else    // delete the event
+    {
+        for(int i=events->size() -1; i >= 0; --i)
+            if( ((*events)[i]).wm_message == WM_message
+            &&  ((*events)[i]).func       == func)
+                events->erase(events->begin() +i);
+    }
 }
+
+
 
 LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg, 
                                        WPARAM wParam, LPARAM lParam)
 {
     AvWndWrap* This = (AvWndWrap*)GetPropW(wnd, L"AvData");
-    if(!This || !This->onMouseUpEvent)
+    if(!This)
         return 0;
 
-    switch(msg)
-    {
-        case WM_LBUTTONUP:  This->onMouseUpEvent();     return 0;
-    }
+    // handle user set events
+    for(MsgEvent& ev : *This->events)
+        if(msg == ev.wm_message && ev.func)
+            ev.func();
 
     return CallWindowProc(This->oldProc, wnd, msg, wParam, lParam);
 }
@@ -1367,9 +1439,9 @@ AvListView::AvListView(HWND existingListView)
 {
 }
 
-HWND AvListView::getLVhwnd() const
+AvEdit& AvListView::getEdit()
 {
-    return hwnd;
+    return edit;
 }
 
 // -1 means "append"
@@ -1456,6 +1528,14 @@ bool AvListView::isItemChecked(int index) const
 void AvListView::setItemChecked(int index, bool check)
 {
     ListView_SetCheckState(hwnd, index, check);
+}
+
+void AvListView::setEditableLabels(bool editable)
+{
+    editableLabels = editable;
+    
+    if(!editable)
+        edit.setVisible(false);
 }
 
 void AvListView::setExStyle(uint exStyle)

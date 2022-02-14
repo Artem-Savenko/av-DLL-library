@@ -38,6 +38,16 @@ typedef wchar_t * wstr;
 typedef const wchar_t * cwstr;
 typedef const char * cstr;
 
+struct MsgEvent
+{
+    uint wm_message;
+    void (*func)();
+
+    MsgEvent(uint WM_Message, void (*funcPtr)())
+        :wm_message(WM_Message), func(funcPtr)
+    {}
+};
+
 namespace av
 {
     // all enums
@@ -144,7 +154,8 @@ namespace av
     {    
         WCHAR hexStr[20] = {0};
         wsprintf(hexStr, L"%#x", number);
-        switch(radix) {
+        switch(radix) 
+        {
             case 10: return std::to_wstring(number);
             case 16: return hexStr;
         }
@@ -422,6 +433,21 @@ public:
     T width;
     T height;
 
+    AvRectT() { x = y = width = height = 0; }
+    // pseudo-constructors
+    static AvRectT createBySize(T X, T Y, T Width, T Height)
+    {
+        AvRectT r;
+        r.set(X, Y, Width, Height);
+        return r;
+    }
+    static AvRectT createByRect(T left, T top, T right, T bottom)
+    {
+        AvRectT r;
+        r.set(left, top, right -left, bottom -top);
+        return r;
+    }
+
 // ============= member functions
     T getR() const
     {
@@ -500,14 +526,29 @@ public:
     bool operator==(const AvWndWrap& rhs) const { return hwnd == rhs.hwnd; }
     bool operator!=(const AvWndWrap& rhs) const { return !(*this == rhs); }
 
+    HWND getHwnd() const;
+    HWND getParent() const;
     void setParent(HWND parent);
     bool isVisible() const;
     void setVisible(bool visible);
     int getWidth() const;
+    void setWidth(uint width);
     int getHeight() const;
+    void setHeight(uint height);
     AvPoint getSize() const;
-    HWND getParent() const;
-    HWND getHwnd() const;
+    void setSize(AvPoint size);
+    // x and y can be in different coordinate systems.
+    // it depends on the following:
+    // If window is top-most - it returns in Screen coordinates
+    // If window is a child - it returns relative to parent
+    // THAT'S IT. If you wanna different behaviour, do it YOURSELF
+    int getX() const;   
+    void setX(int x);
+    int getY() const;
+    void setY(int y);
+    AvPoint getPos() const;
+    void setPos(AvPoint pos);
+    AvRect getRect() const;
 
     // styles
     void setStyle(uint WS_style);
@@ -519,8 +560,8 @@ public:
     uint getAllStyles() const;
     uint getAllExStyles() const;
 
-    // events
-    void setOnMouseUpEvent(void (*func)() );
+    // events (to remove event, pass "nullptr")
+    void setMsgEvent(uint WM_message, void (*func)() );
 
 protected:
     const HWND hwnd;
@@ -528,8 +569,7 @@ protected:
     WNDPROC oldProc = 0;
     
     // user data
-    void (*onMouseUpEvent)() = nullptr;
-    
+    std::vector<MsgEvent>* events;
 
     // =============== mem.funcs
     static LRESULT CALLBACK newWndProc(HWND wnd, UINT msg,
@@ -558,8 +598,7 @@ public:
     AvListView(HWND existingListView);  // assign existing HWNDs
 
     // allow play with it like a usual WinAPI window
-    HWND getLVhwnd() const;
-    //HWND getEditHwnd() const;
+    AvEdit& getEdit();
 
     // column stuff. Everything is 0BI (0 based index)
     void addColumn(cwstr text, int index = -1); // -1 means "append"
@@ -585,16 +624,14 @@ public:
     bool isItemChecked(int index) const;
     void setItemChecked(int index, bool check);
 
+    void setEditableLabels(bool editable);
+
     // Extended List-View Styles (you can type words to left to find them all)
     void setExStyle(uint LVS_exStyle);
     void deleteExStyle(uint LVS_exStyle);
 
-    void setVisEdit(bool vis)
-    {
-        edit.setVisible(vis);
-    }
-
 private:
     static constexpr UINT itemStrBuffSize = 1024;
     AvEdit edit; // in-built edit for editing items
+    bool editableLabels = true;
 };
