@@ -76,12 +76,13 @@ void onInitDialog(HWND hwnd)
     lv->setExStyle(LVS_EX_FULLROWSELECT);
     
     mainWndWr = new AvWndWrap(mainWnd);
-    //mainWndWr->setMsgEvent(WM_MOUSEMOVE, [](){avPrint << "mosemove\n";});
-    mainWndWr->setMsgEvent(WM_SIZE, [](){avPrint << "size\n";});
-    mainWndWr->setMsgEvent(WM_ACTIVATEAPP, [](){avPrint << "setfocus\n";});
-    lv->getEdit().setMsgEvent(WM_KEYDOWN, [](){avPrint << "keydown\n";});
-    mainWndWr->setMsgEvent(WM_XBUTTONDBLCLK, [](){avPrint << "XBUTTONDBLCLK\n";});
-
+    lv->getEdit().setMsgEvent(AVM_TRIPLE_CLICK, 
+        []() 
+        {
+            avPrint << "Triple click! ";
+            avPrint.printCount();
+        }
+            );
 
     SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM) appIcon);
 

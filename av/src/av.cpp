@@ -1409,7 +1409,19 @@ LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg,
         if(msg == ev.wm_message && ev.func)
             ev.func();
 
+    // handle stuff to generate AVM_ messages
+    This->generateAVMmsgs(msg, wParam, lParam);
+
     return CallWindowProc(This->oldProc, wnd, msg, wParam, lParam);
+}
+
+void AvWndWrap::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
+{
+    switch (msg)
+    {
+        case WM_LBUTTONDOWN:
+        case WM_LBUTTONDBLCLK:  onLMBdown(wParam, lParam);    return;
+    }
 }
 
 void AvWndWrap::subclass()
@@ -1422,6 +1434,26 @@ void AvWndWrap::subclass()
                                             LONG(newWndProc));
         SetPropW(hwnd, L"AvData", HANDLE(this));
     }
+}
+
+void AvWndWrap::onLMBdown(WPARAM wParam, LPARAM lParam)
+{
+    static const int dblClickTime = GetDoubleClickTime();
+
+    static int click1 = 0;
+    static int click2 = 0;
+    int click3 = GetTickCount();
+
+    if (click3 - click2 < dblClickTime    // triple click!
+    &&  click2 - click1 < dblClickTime)
+    {
+        SendMessage(hwnd, AVM_TRIPLE_CLICK, wParam, lParam);
+        click1 = click2 = 0;
+        return;
+    }
+
+    click1 = click2;
+    click2 = click3;
 }
 
 

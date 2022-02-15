@@ -38,6 +38,19 @@ typedef wchar_t * wstr;
 typedef const wchar_t * cwstr;
 typedef const char * cstr;
 
+    // ### AvApp window messages
+
+// sent when user engages renaming: hits F2 
+// or clicks twice slowly (i.e. in Windows Explorer)
+const uint AVM_RENAME_CLICK = RegisterWindowMessageW(L"AVM_RENAME_CLICK");
+// triple LMB click. Selects the whole text (usually a row)
+// (parameters are exact as for WM_LBUTTONDOWN message)
+//      WPARAM - (RESERVED) contains VK_ code of the mouse button
+//      LPARAM - loword contains x, hiword contains y
+//               client coordinates of 3rd click
+const uint AVM_TRIPLE_CLICK = RegisterWindowMessageW(L"AVM_TRIPLE_CLICK");
+
+
 struct MsgEvent
 {
     uint wm_message;
@@ -574,7 +587,9 @@ protected:
     // =============== mem.funcs
     static LRESULT CALLBACK newWndProc(HWND wnd, UINT msg,
                                        WPARAM wParam, LPARAM lParam);
+    void generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam);
     void subclass();
+    void onLMBdown(WPARAM wParam, LPARAM lParam);   // for all triple clicks
 };
 
 
