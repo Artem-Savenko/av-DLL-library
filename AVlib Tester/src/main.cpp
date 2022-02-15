@@ -76,14 +76,17 @@ void onInitDialog(HWND hwnd)
     lv->setExStyle(LVS_EX_FULLROWSELECT);
     
     mainWndWr = new AvWndWrap(mainWnd);
-    mainWndWr->setMsgEvent(AVM_TRIPLE_CLICK, 
-        [](WPARAM w, LPARAM l) 
+
+    static AvWndWrap btn(ctl(IDC_TEST));
+    btn.setMsgEvent(AVM_TRIPLE_CLICK,
+        [](WPARAM w, LPARAM l)
         {
-            (void)w;
+            (void) w;
             avPrint << "Triple click! " << GET_X_LPARAM(l) << ":"
                 << GET_Y_LPARAM(l) << av::endl;
         }
             );
+
 
     SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM) appIcon);
 

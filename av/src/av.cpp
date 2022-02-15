@@ -1415,7 +1415,8 @@ LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg,
     return CallWindowProc(This->oldProc, wnd, msg, wParam, lParam);
 }
 
-void AvWndWrap::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
+void AvWndWrap::generateAVMmsgs(UINT msg, WPARAM wParam, 
+                                LPARAM lParam) const
 {
     switch (msg)
     {
@@ -1436,8 +1437,15 @@ void AvWndWrap::subclass()
     }
 }
 
-void AvWndWrap::onLMBdown(WPARAM wParam, LPARAM lParam)
+void AvWndWrap::onLMBdown(WPARAM wParam, LPARAM lParam) const
 {
+    if(isTripleClick())
+        SendMessage(hwnd, AVM_TRIPLE_CLICK, wParam, lParam);
+}
+
+bool AvWndWrap::isTripleClick() const
+{
+    bool isTripleCl = false;
     static const int dblClickTime = GetDoubleClickTime();
 
     static int click1 = 0;
@@ -1445,15 +1453,19 @@ void AvWndWrap::onLMBdown(WPARAM wParam, LPARAM lParam)
     int click3 = GetTickCount();
 
     if (click3 - click2 < dblClickTime    // triple click!
-    &&  click2 - click1 < dblClickTime)
+        &&  click2 - click1 < dblClickTime)
     {
-        SendMessage(hwnd, AVM_TRIPLE_CLICK, wParam, lParam);
         click1 = click2 = 0;
-        return;
+        isTripleCl = true;
+    }
+    else
+    {
+        click1 = click2;
+        click2 = click3;
+        isTripleCl = false;
     }
 
-    click1 = click2;
-    click2 = click3;
+    return isTripleCl;
 }
 
 

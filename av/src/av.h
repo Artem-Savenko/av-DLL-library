@@ -587,9 +587,10 @@ protected:
     // =============== mem.funcs
     static LRESULT CALLBACK newWndProc(HWND wnd, UINT msg,
                                        WPARAM wParam, LPARAM lParam);
-    void generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam);
+    void generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam) const;
     void subclass();
-    void onLMBdown(WPARAM wParam, LPARAM lParam);   // for all triple clicks
+    void onLMBdown(WPARAM wParam, LPARAM lParam) const; // for all triple clicks
+    bool isTripleClick() const;
 };
 
 
