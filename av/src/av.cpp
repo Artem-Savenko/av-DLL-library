@@ -1382,7 +1382,7 @@ uint AvWndWrap::getAllExStyles() const
     return GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
 }
 
-void AvWndWrap::setMsgEvent(uint WM_message, void(* func)())
+void AvWndWrap::setMsgEvent(uint WM_message, void(*func)(WPARAM, LPARAM))
 {
     if(func)
         events->emplace_back(MsgEvent{WM_message, func});
@@ -1407,7 +1407,7 @@ LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg,
     // handle user set events
     for(MsgEvent& ev : *This->events)
         if(msg == ev.wm_message && ev.func)
-            ev.func();
+            ev.func(wParam, lParam);
 
     // handle stuff to generate AVM_ messages
     This->generateAVMmsgs(msg, wParam, lParam);

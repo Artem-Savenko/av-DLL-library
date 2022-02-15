@@ -54,9 +54,9 @@ const uint AVM_TRIPLE_CLICK = RegisterWindowMessageW(L"AVM_TRIPLE_CLICK");
 struct MsgEvent
 {
     uint wm_message;
-    void (*func)();
+    void (*func)(WPARAM, LPARAM);
 
-    MsgEvent(uint WM_Message, void (*funcPtr)())
+    MsgEvent(uint WM_Message, void (*funcPtr)(WPARAM, LPARAM))
         :wm_message(WM_Message), func(funcPtr)
     {}
 };
@@ -574,7 +574,7 @@ public:
     uint getAllExStyles() const;
 
     // events (to remove event, pass "nullptr")
-    void setMsgEvent(uint WM_message, void (*func)() );
+    void setMsgEvent(uint WM_message, void (*func)(WPARAM, LPARAM) );
 
 protected:
     const HWND hwnd;
