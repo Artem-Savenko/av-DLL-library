@@ -1415,13 +1415,14 @@ LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg,
     return CallWindowProc(This->oldProc, wnd, msg, wParam, lParam);
 }
 
-void AvWndWrap::generateAVMmsgs(UINT msg, WPARAM wParam, 
-                                LPARAM lParam) const
+void AvWndWrap::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
 {
     switch (msg)
     {
-        case WM_LBUTTONDOWN:
-        case WM_LBUTTONDBLCLK:  onLMBdown(wParam, lParam);    return;
+        case WM_LBUTTONDBLCLK:  
+        case WM_LBUTTONDOWN:    onLMBdown(wParam, lParam);    return;
+
+        case WM_LBUTTONUP:      onLMBup(wParam, lParam);      return;
     }
 }
 
@@ -1437,10 +1438,21 @@ void AvWndWrap::subclass()
     }
 }
 
-void AvWndWrap::onLMBdown(WPARAM wParam, LPARAM lParam) const
+void AvWndWrap::onLMBdown(WPARAM wParam, LPARAM lParam)
 {
-    if(isTripleClick())
+    doubleClickHappened = isDoubleClick();
+
+    tripleClickHappened = isTripleClick();
+    if(tripleClickHappened)
         SendMessage(hwnd, AVM_TRIPLE_CLICK, wParam, lParam);
+}
+
+void AvWndWrap::onLMBup(WPARAM wParam, LPARAM lParam) const
+{
+    (void) wParam, lParam;
+
+    if (isRenameClick())
+        SendMessage(hwnd, AVM_RENAME_CLICK, 0, 0);
 }
 
 bool AvWndWrap::isTripleClick() const
@@ -1466,6 +1478,55 @@ bool AvWndWrap::isTripleClick() const
     }
 
     return isTripleCl;
+}
+
+bool AvWndWrap::isDoubleClick() const
+{
+    bool isDblClick = false;
+    static const int dblClickTime = GetDoubleClickTime();
+
+    static int click1 = 0;
+    int click2 = GetTickCount();
+
+    if (click2 - click1 < dblClickTime)
+    {
+        click1 = 0;
+        isDblClick = true;
+    }
+    else
+    {
+        click1 = click2;
+        isDblClick = false;
+    }
+
+    return isDblClick;
+}
+
+bool AvWndWrap::isRenameClick() const
+{
+    bool isRenClick = false;
+    static const int dblClickTime = GetDoubleClickTime();
+
+    static int click1 = 0;
+    int click2 = GetTickCount();
+
+    if(doubleClickHappened || tripleClickHappened)
+    {
+        click1 = 0;
+        isRenClick = false;
+    }
+    else if (click1 && click2 - click1 > dblClickTime) // it's a rename click!
+    {
+        click1 = 0;
+        isRenClick = true;
+    }
+    else
+    {
+        click1 = click2;
+        isRenClick = false;
+    }
+
+    return isRenClick;
 }
 
 

@@ -580,6 +580,8 @@ protected:
     const HWND hwnd;
     bool subclassed = false;
     WNDPROC oldProc = 0;
+    bool doubleClickHappened = false;
+    bool tripleClickHappened = false;
     
     // user data
     std::vector<MsgEvent>* events;
@@ -587,10 +589,13 @@ protected:
     // =============== mem.funcs
     static LRESULT CALLBACK newWndProc(HWND wnd, UINT msg,
                                        WPARAM wParam, LPARAM lParam);
-    void generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam) const;
+    void generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam);
     void subclass();
-    void onLMBdown(WPARAM wParam, LPARAM lParam) const; // for all triple clicks
+    void onLMBdown(WPARAM wParam, LPARAM lParam); // for all triple clicks
+    void onLMBup(WPARAM wParam, LPARAM lParam) const; // for all rename clicks
+    bool isDoubleClick() const;
     bool isTripleClick() const;
+    bool isRenameClick() const;
 };
 
 
