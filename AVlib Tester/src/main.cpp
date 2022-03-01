@@ -77,18 +77,6 @@ void onInitDialog(HWND hwnd)
     
     mainWndWr = new AvWndWrap(mainWnd);
 
-    static AvWndWrap btn(ctl(IDC_TEST));
-    btn.setMsgEvent(AVM_RENAME_CLICK,
-        [](WPARAM w, LPARAM l)
-        {
-            (void) w, l;
-            //avPrint << "Rename click! " << GET_X_LPARAM(l) << ":"
-            //    << GET_Y_LPARAM(l) << av::endl;
-
-        }
-            );
-
-
     SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM) appIcon);
 
     tooltipWrite = new AvTooltip(avInst, ctl(IDC_WRITE), L"I am a write button!");

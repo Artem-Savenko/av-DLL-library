@@ -9,6 +9,7 @@
 #include <assert.h>
 #include <vsstyle.h>
 #include <Shlwapi.h>
+#include <CommCtrl.h>
 #include <HtmlHelp.h>
 #include <time.h> // avDebug: for measuring time
 #include <VersionHelpers.h>
@@ -1382,7 +1383,8 @@ uint AvWndWrap::getAllExStyles() const
     return GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
 }
 
-void AvWndWrap::setMsgEvent(uint WM_message, void(*func)(WPARAM, LPARAM))
+void AvWndWrap::setMsgEvent(uint WM_message, 
+                            void(*func)(WPARAM, LPARAM, void*))
 {
     if(func)
         events->emplace_back(MsgEvent{WM_message, func});
@@ -1407,7 +1409,7 @@ LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg,
     // handle user set events
     for(MsgEvent& ev : *This->events)
         if(msg == ev.wm_message && ev.func)
-            ev.func(wParam, lParam);
+            ev.func(wParam, lParam, This);
 
     // handle stuff to generate AVM_ messages
     This->generateAVMmsgs(msg, wParam, lParam);
@@ -1422,8 +1424,12 @@ void AvWndWrap::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
         case WM_LBUTTONDBLCLK:  
         case WM_LBUTTONDOWN:    onLMBdown(wParam, lParam);    return;
 
-        case WM_LBUTTONUP:      onLMBup(wParam, lParam);      return;
+        case WM_LBUTTONUP:  if (!isListView())  
+                                onLMBup(wParam, lParam);      return;
     }
+
+    if(msg == AVM_LV_LBUTTONUP && isListView())
+        onLMBup(wParam, lParam);
 }
 
 void AvWndWrap::subclass()
@@ -1440,6 +1446,9 @@ void AvWndWrap::subclass()
 
 void AvWndWrap::onLMBdown(WPARAM wParam, LPARAM lParam)
 {
+    // timer's id is the hwnd!
+    SetTimer(hwnd, (UINT_PTR)hwnd, 30, onTimer);
+
     doubleClickHappened = isDoubleClick();
 
     tripleClickHappened = isTripleClick();
@@ -1454,6 +1463,20 @@ void AvWndWrap::onLMBup(WPARAM wParam, LPARAM lParam) const
     if (isRenameClick())
         SendMessage(hwnd, AVM_RENAME_CLICK, 0, 0);
 }
+
+VOID CALLBACK AvWndWrap::onTimer(HWND hwnd, UINT message,
+                UINT iTimerID, DWORD dwTime) // for LV jerk butts
+{
+    (void) dwTime, message;
+
+    // wait until the user releases the button anywhere...
+    if(!(GetKeyState(VK_LBUTTON) < 0))
+    {
+        SendMessage(hwnd, AVM_LV_LBUTTONUP, 0, 0);
+        KillTimer(hwnd, iTimerID);
+    }
+}
+
 
 bool AvWndWrap::isTripleClick() const
 {
@@ -1530,18 +1553,28 @@ bool AvWndWrap::isRenameClick() const
 }
 
 
+bool AvWndWrap::isListView() const
+{
+    static WCHAR buff[100]{0};
+    GetClassNameW(hwnd, buff, 100);
+    return StrStrW(WC_LISTVIEWW, buff);
+}
+
+
 AvListView::AvListView()
     :AvWndWrap(CreateWindowExW(0, WC_LISTVIEWW, 0,
                 WS_VISIBLE | WS_CHILD | LVS_REPORT,
                 0, 0, 200, 50, 0, 0, avInst, 0)),
      edit(av::WinType::Parent, hwnd)
 {
+    initEdit();
 }
 
 AvListView::AvListView(HWND existingListView)
     :AvWndWrap(existingListView),
-     edit(av::WinType::Parent, existingListView)
+     edit(av::WinType::Parent, existingListView, WS_BORDER)
 {
+    initEdit();
 }
 
 AvEdit& AvListView::getEdit()
@@ -1653,6 +1686,29 @@ void AvListView::deleteExStyle(uint exStyle)
     SendMessage(hwnd, LVM_SETEXTENDEDLISTVIEWSTYLE, exStyle, 0);
 }
 
+void AvListView::initEdit()
+{
+    this->setMsgEvent(AVM_RENAME_CLICK, onRenameClick);
+    edit.setMsgEvent(WM_KILLFOCUS, onEditKillFocus);
+}
+
+void AvListView::onEditKillFocus(WPARAM wParam, LPARAM lParam, 
+                                 void* thisEditPtr)
+{
+    (void) wParam, lParam;
+    ((AvEdit*) thisEditPtr)->setVisible(false);
+}
+
+// static
+void AvListView::onRenameClick(WPARAM wParam, LPARAM lParam,
+                               void* thisLVPtr)
+{
+    (void) wParam, lParam;
+    auto& theEdit = ((AvListView*) thisLVPtr)->getEdit();
+    theEdit.setVisible(true);
+    SetFocus(theEdit.getHwnd());
+}
+
 // -1 means "append"
 void AvListView::addItem(cwstr text, int index)
 {
@@ -1739,12 +1795,11 @@ void AvListView::moveItem(int index, av::Direction dir)
 }
 
 // if topmost is passed, then "wnd" is an existing Edit
-AvEdit::AvEdit(av::WinType type, HWND wnd, bool addBorder)
+AvEdit::AvEdit(av::WinType type, HWND wnd, uint WS_additionalStyles)
     :AvWndWrap(type == av::WinType::Topmost
                ? wnd
                : CreateWindowExW(0, WC_EDITW, L"avEdit",
-                    WS_VISIBLE | ES_LEFT | WS_CHILD 
-                    | (addBorder ? WS_BORDER : 0),
+                    ES_LEFT | WS_CHILD | WS_additionalStyles,
                     0, 0, 100, 50, wnd, 0, avInst, 0))
 {
     // come on, an edit with system font? Let's fix that!

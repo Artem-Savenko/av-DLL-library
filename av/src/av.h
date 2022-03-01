@@ -50,13 +50,16 @@ const uint AVM_RENAME_CLICK = RegisterWindowMessageW(L"AVM_RENAME_CLICK");
 //               client coordinates of 3rd click
 const uint AVM_TRIPLE_CLICK = RegisterWindowMessageW(L"AVM_TRIPLE_CLICK");
 
+// sent when user releases l button inside a lv
+// (because standard LV jerk doesn't send one)
+const uint AVM_LV_LBUTTONUP = RegisterWindowMessageW(L"AVM_LV_LBUTTONUP");
 
 struct MsgEvent
 {
     uint wm_message;
-    void (*func)(WPARAM, LPARAM);
+    void (*func)(WPARAM, LPARAM, void* thisPtr);
 
-    MsgEvent(uint WM_Message, void (*funcPtr)(WPARAM, LPARAM))
+    MsgEvent(uint WM_Message, void (*funcPtr)(WPARAM, LPARAM, void*))
         :wm_message(WM_Message), func(funcPtr)
     {}
 };
@@ -573,8 +576,10 @@ public:
     uint getAllStyles() const;
     uint getAllExStyles() const;
 
-    // events (to remove event, pass "nullptr")
-    void setMsgEvent(uint WM_message, void (*func)(WPARAM, LPARAM) );
+    // events (to remove event, pass "nullptr".)
+    // 3rd paremeter was made for member functions, but you can just pass 0
+    void setMsgEvent(uint WM_message, 
+                     void (*func)(WPARAM, LPARAM, void*) );
 
 protected:
     const HWND hwnd;
@@ -589,6 +594,8 @@ protected:
     // =============== mem.funcs
     static LRESULT CALLBACK newWndProc(HWND wnd, UINT msg,
                                        WPARAM wParam, LPARAM lParam);
+    static VOID CALLBACK onTimer(HWND hwnd, UINT message, 
+                                   UINT iTimerID, DWORD dwTime);
     void generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam);
     void subclass();
     void onLMBdown(WPARAM wParam, LPARAM lParam); // for all triple clicks
@@ -596,6 +603,7 @@ protected:
     bool isDoubleClick() const;
     bool isTripleClick() const;
     bool isRenameClick() const;
+    bool isListView() const;
 };
 
 
@@ -604,7 +612,7 @@ class EXPORT AvEdit : public AvWndWrap
 public:
 // classy stuff
     AvEdit(av::WinType type, HWND parentOrExistingEdit, 
-           bool addBorder = true);
+           uint WS_additionalStyles = 0);
 
 private:
 
@@ -655,4 +663,8 @@ private:
     static constexpr UINT itemStrBuffSize = 1024;
     AvEdit edit; // in-built edit for editing items
     bool editableLabels = true;
+
+    void initEdit();
+    static void onRenameClick(WPARAM wp, LPARAM lp, void* thisLVPtr);
+    static void onEditKillFocus(WPARAM wp, LPARAM lp, void* thisEditPtr);
 };
