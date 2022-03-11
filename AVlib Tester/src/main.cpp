@@ -76,6 +76,16 @@ void onInitDialog(HWND hwnd)
     lv->setExStyle(LVS_EX_FULLROWSELECT);
     
     mainWndWr = new AvWndWrap(mainWnd);
+    mainWndWr->setMsgEvent(WM_RBUTTONDOWN, [](WPARAM, LPARAM, void*)
+        {
+            avPrint << lv->getItemRect(0,0) << av::endl;
+            avPrint << lv->getItemRect(0,1) << av::endl;
+            avPrint << lv->getItemRect(0,2) << av::endl;
+
+            avPrint << lv->getItemRect(1, 0) << av::endl;
+            avPrint << lv->getItemRect(1, 1) << av::endl;
+            avPrint << lv->getItemRect(1, 2) << av::endl;
+        });
 
     SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM) appIcon);
 

@@ -240,7 +240,8 @@ AvPrint &AvPrint::operator<<(const POINT &point)
 
 AvPrint &AvPrint::operator<<(const RECT &rect)
 {
-    for(int i=0; i < 4; i++) {
+    for(int i=0; i < 4; i++)
+    {
         std::wstring str = av::numToStr(*(&rect.left +i));
         OutputDebugStringW(str.c_str());
         
@@ -1707,6 +1708,26 @@ void AvListView::onRenameClick(WPARAM wParam, LPARAM lParam,
     auto& theEdit = ((AvListView*) thisLVPtr)->getEdit();
     theEdit.setVisible(true);
     SetFocus(theEdit.getHwnd());
+}
+
+bool AvListView::itemExists(uint indexRow, uint indexCol) const
+{
+    uint itCount = getItemCount();
+    uint colCount = getColumnCount();
+    return indexRow < itCount && indexCol < colCount;
+}
+
+AvRect AvListView::getItemRect(uint item0BI, int col0BI) const
+{
+    if(itemExists(item0BI, col0BI))
+    {
+        RECT r{ -1,-1,-1,-1 };
+        ListView_GetSubItemRect(hwnd, item0BI, col0BI, LVIR_LABEL, &r);
+
+        return AvRect::createByRect(r.left, r.top, r.right, r.bottom);
+    }
+
+    return AvRect::createByRect( -1,-1,-1,-1 );
 }
 
 // -1 means "append"

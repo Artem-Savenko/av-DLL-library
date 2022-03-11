@@ -23,6 +23,12 @@
 #define AvRect  AvRectT<int>
 #define AvRectF AvRectT<float>
 
+// forward declarations
+template <typename T = int>
+class EXPORT AvPointT;
+template <typename T = int>
+class EXPORT AvRectT;
+
     // ##### 3rd party includes
 #include <Windows.h>
 #include <string>
@@ -207,6 +213,17 @@ public:
         OutputDebugStringW(av::numToStr(number).c_str());
         return *this;
     }
+    template <typename Type>
+    AvPrint &operator<<(AvPointT<Type> pt)
+    {
+        return operator<<(POINT{ pt.x, pt.y });
+    }
+    template <typename Type>
+    AvPrint& operator<<(AvRectT<Type> rect)
+    {
+        return operator<<(RECT{ rect.x, rect.y, rect.getR(), rect.getB()});
+    }
+
     AvPrint& printCount();
 
 private:
@@ -421,26 +438,36 @@ class EXPORT AvVersChecker
 };
 
 // inheritance hell!
-template <typename T = int>
+template <typename T>
 class EXPORT AvPointT
 {
 public:
     T x;
     T y;
 
-    AvPoint& operator++() { ++x; ++y; return *this; }
-    AvPoint& operator--() { --x; --y; return *this; }
-    AvPoint& operator+=(T num) { x += num; y += num; return *this; }
-    AvPoint& operator-=(T num) { x -= num; y -= num; return *this; }
-    AvPoint& operator*=(T num) { x *= num; y *= num; return *this; }
-    AvPoint& operator/=(T num) { x /= num; y /= num; return *this; }
-    bool operator==(const AvPoint& other) const
-    {   return x == other.x && y == other.y;    }
-    bool operator!=(const AvPoint& other) const
-    {   return !(*this == other);   }
+    AvPointT<T>& operator++() { ++x; ++y; return *this; }
+    AvPointT<T>& operator--() { --x; --y; return *this; }
+    AvPointT<T>& operator+=(T num) { x += num; y += num; return *this; }
+    AvPointT<T>& operator-=(T num) { x -= num; y -= num; return *this; }
+    AvPointT<T>& operator*=(T num) { x *= num; y *= num; return *this; }
+    AvPointT<T>& operator/=(T num) { x /= num; y /= num; return *this; }
+    bool operator==(const AvPointT<T>& other) const
+    {
+        return x == other.x && y == other.y;
+    }
+    bool operator!=(const AvPointT<T>& other) const
+    {
+        return !(*this == other);
+    }
 };
+    // and define all templates
+template class AvPointT<long>;
+template class AvPointT<int>;
+template class AvPointT<float>;
+template class AvPointT<double>;
+template class AvPointT<long long>;
 
-template <typename T = int>
+template <typename T>
 class EXPORT AvRectT
 {
 public:
@@ -449,7 +476,7 @@ public:
     T width;
     T height;
 
-    AvRectT() { x = y = width = height = 0; }
+    AvRectT() { x = y = width = height = (T)0; }
     // pseudo-constructors
     static AvRectT createBySize(T X, T Y, T Width, T Height)
     {
@@ -525,6 +552,11 @@ public:
             && av::liesBetween(pt.y, y, y+height);
     }
 };
+    // and define all templates
+template class AvRectT<int>;
+template class AvRectT<float>;
+template class AvRectT<double>;
+template class AvRectT<long>;
 
 // just a wrapper for HWND. WARNING!!! Deleting this object deletes owned Wnd
 class EXPORT AvWndWrap
@@ -645,6 +677,7 @@ public:
     void deleteItem(int index);
     void clear();
     cwstr getItem(int index, int col = 0) const;
+    bool itemExists(uint indexRow, uint indexCol = 0) const;
 
     bool swapItems(int index1, int index2); // true if swap happened
     void moveItem(int index, av::Direction dir);
@@ -659,6 +692,7 @@ public:
     void setExStyle(uint LVS_exStyle);
     void deleteExStyle(uint LVS_exStyle);
 
+    AvRect getItemRect(uint item0BI, int col0BI) const; // pass -1 for col0BI to get rect for all columns
 private:
     static constexpr UINT itemStrBuffSize = 1024;
     AvEdit edit; // in-built edit for editing items
