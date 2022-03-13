@@ -242,6 +242,14 @@ AvPrint &AvPrint::operator<<(const RECT &rect)
 {
     for(int i=0; i < 4; i++)
     {
+        switch (i)
+        {
+            case 0: OutputDebugStringW(L"l:");  break;
+            case 1: OutputDebugStringW(L"t:");  break;
+            case 2: OutputDebugStringW(L"r:");  break;
+            case 3: OutputDebugStringW(L"b:");  break;
+        }
+
         std::wstring str = av::numToStr(*(&rect.left +i));
         OutputDebugStringW(str.c_str());
         
@@ -1283,7 +1291,7 @@ AvPoint AvWndWrap::getSize() const
     RECT r;
     GetWindowRect(hwnd, &r);
 
-    return AvPoint{r.right -r.left, r.bottom -r.top};
+    return AvPoint({r.right -r.left, r.bottom -r.top});
 }
 
 void AvWndWrap::setSize(AvPoint size)
@@ -1322,7 +1330,7 @@ void AvWndWrap::setY(int y)
 AvPoint AvWndWrap::getPos() const
 {
     AvRect r = getRect();
-    return AvPoint{r.x, r.y};
+    return AvPoint({r.x, r.y});
 }
 
 void AvWndWrap::setPos(AvPoint pos)
@@ -1429,8 +1437,12 @@ void AvWndWrap::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
                                 onLMBup(wParam, lParam);      return;
     }
 
-    if(msg == AVM_LV_LBUTTONUP && isListView())
-        onLMBup(wParam, lParam);
+    if(isListView() && msg == AVM_LV_LBUTTONUP)
+    {
+        AvListView* ptr = static_cast<AvListView*>(this);
+        if(ptr)
+            ptr->onLMBup(wParam, lParam);
+    }
 }
 
 void AvWndWrap::subclass()
@@ -1461,8 +1473,8 @@ void AvWndWrap::onLMBup(WPARAM wParam, LPARAM lParam) const
 {
     (void) wParam, lParam;
 
-    if (isRenameClick())
-        SendMessage(hwnd, AVM_RENAME_CLICK, 0, 0);
+    if (isRenameClick())   // rename click for other components
+        SendMessage(hwnd, AVM_RENAME_CLICK, 0, 0);    
 }
 
 VOID CALLBACK AvWndWrap::onTimer(HWND hwnd, UINT message,
@@ -1473,7 +1485,8 @@ VOID CALLBACK AvWndWrap::onTimer(HWND hwnd, UINT message,
     // wait until the user releases the button anywhere...
     if(!(GetKeyState(VK_LBUTTON) < 0))
     {
-        SendMessage(hwnd, AVM_LV_LBUTTONUP, 0, 0);
+        POINT p = av::getMousePos();
+        SendMessage(hwnd, AVM_LV_LBUTTONUP, 0, MAKELONG(p.x, p.y));
         KillTimer(hwnd, iTimerID);
     }
 }
@@ -1546,7 +1559,7 @@ bool AvWndWrap::isRenameClick() const
     }
     else
     {
-        click1 = click2;
+        click1   = click2;
         isRenClick = false;
     }
 
@@ -1708,6 +1721,46 @@ void AvListView::onRenameClick(WPARAM wParam, LPARAM lParam,
     auto& theEdit = ((AvListView*) thisLVPtr)->getEdit();
     theEdit.setVisible(true);
     SetFocus(theEdit.getHwnd());
+}
+
+// overloading because ListView needs a different logic!
+void AvListView::onLMBup(WPARAM wParam, LPARAM lParam) const
+{
+    AvPoint p = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
+    AvPoint p2 = p.relativeToParent(hwnd);
+    avPrint << p2 << av::endl;
+
+    if(isRenameClick(wParam, lParam))
+        SendMessage(hwnd, AVM_RENAME_CLICK, 0, 0);
+}
+
+bool AvListView::isRenameClick(WPARAM wParam, LPARAM lParam) const
+{
+    (void) wParam, lParam;
+
+    bool isRenClick = false;
+    static const int dblClickTime = GetDoubleClickTime();
+    
+    static int click1 = 0;
+    int click2 = GetTickCount();
+
+    if (doubleClickHappened || tripleClickHappened)
+    {
+        click1 = 0;
+        isRenClick = false;
+    }
+    else if (click1 && click2 - click1 > dblClickTime) // it's a rename click!
+    {
+        click1 = 0;
+        isRenClick = true;
+    }
+    else
+    {
+        click1 = click2;
+        isRenClick = false;
+    }
+
+    return isRenClick;
 }
 
 bool AvListView::itemExists(uint indexRow, uint indexCol) const

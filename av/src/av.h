@@ -445,6 +445,9 @@ public:
     T x;
     T y;
 
+    AvPointT() = default;
+    AvPointT(T X, T Y) { x = X; y = Y; }
+    AvPointT(const POINT& pt){ x = (T)pt.x; y = (T) pt.y; }
     AvPointT<T>& operator++() { ++x; ++y; return *this; }
     AvPointT<T>& operator--() { --x; --y; return *this; }
     AvPointT<T>& operator+=(T num) { x += num; y += num; return *this; }
@@ -458,6 +461,24 @@ public:
     bool operator!=(const AvPointT<T>& other) const
     {
         return !(*this == other);
+    }
+    T getDistance(const AvPointT<T>& other) const
+    {
+        T X = x -other.x;
+        T Y = y -other.y;
+        X *= X;
+        Y *= Y;
+
+        T sum = X + Y;
+        return (T) (sqrt((double) sum));
+    }
+
+    // creates a copy of current coordinates relative to a parent
+    AvPointT<T> relativeToParent(HWND parent) const
+    {
+        POINT pt = {(long)x, (long)y};
+        MapWindowPoints(HWND_DESKTOP, parent, &pt, 1);
+        return pt;
     }
 };
     // and define all templates
@@ -590,6 +611,7 @@ public:
     // If window is top-most - it returns in Screen coordinates
     // If window is a child - it returns relative to parent
     // THAT'S IT. If you wanna different behaviour, do it YOURSELF
+    // edit: use AvPoint::relativeToParent(HWND parent)
     int getX() const;   
     void setX(int x);
     int getY() const;
@@ -627,13 +649,15 @@ protected:
     static LRESULT CALLBACK newWndProc(HWND wnd, UINT msg,
                                        WPARAM wParam, LPARAM lParam);
     static VOID CALLBACK onTimer(HWND hwnd, UINT message, 
-                                   UINT iTimerID, DWORD dwTime);
+                                 UINT iTimerID, DWORD dwTime);
     void generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam);
     void subclass();
     void onLMBdown(WPARAM wParam, LPARAM lParam); // for all triple clicks
     void onLMBup(WPARAM wParam, LPARAM lParam) const; // for all rename clicks
     bool isDoubleClick() const;
     bool isTripleClick() const;
+    // if you don't need the user to press in the same place 2nd time, 
+    // pass zeros
     bool isRenameClick() const;
     bool isListView() const;
 };
@@ -693,12 +717,17 @@ public:
     void deleteExStyle(uint LVS_exStyle);
 
     AvRect getItemRect(uint item0BI, int col0BI) const; // pass -1 for col0BI to get rect for all columns
+    
+public:
+    // for all rename clicks
+    void onLMBup(WPARAM wParam, LPARAM lParam) const; 
 private:
     static constexpr UINT itemStrBuffSize = 1024;
     AvEdit edit; // in-built edit for editing items
     bool editableLabels = true;
 
     void initEdit();
+    bool isRenameClick(WPARAM wParam, LPARAM lParam) const;
     static void onRenameClick(WPARAM wp, LPARAM lp, void* thisLVPtr);
     static void onEditKillFocus(WPARAM wp, LPARAM lp, void* thisEditPtr);
 };

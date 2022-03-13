@@ -75,16 +75,9 @@ void onInitDialog(HWND hwnd)
     lv = new AvListView(ctl(IDC_LIST));
     lv->setExStyle(LVS_EX_FULLROWSELECT);
     
-    mainWndWr = new AvWndWrap(mainWnd);
-    mainWndWr->setMsgEvent(WM_RBUTTONDOWN, [](WPARAM, LPARAM, void*)
+    lv->setMsgEvent(AVM_RENAME_CLICK, [](WPARAM, LPARAM, void*)
         {
-            avPrint << lv->getItemRect(0,0) << av::endl;
-            avPrint << lv->getItemRect(0,1) << av::endl;
-            avPrint << lv->getItemRect(0,2) << av::endl;
-
-            avPrint << lv->getItemRect(1, 0) << av::endl;
-            avPrint << lv->getItemRect(1, 1) << av::endl;
-            avPrint << lv->getItemRect(1, 2) << av::endl;
+            
         });
 
     SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM) appIcon);
@@ -104,11 +97,11 @@ void onDestroy()
 
 void OnTestClicked()
 {
-    static bool inited = false;
+    static bool initiated = false;
 
-    if(!inited)
+    if(!initiated)
     {
-        inited = true;
+        initiated = true;
         lv->addColumn(L"Name");
         lv->addColumn(L"Phone");
         lv->setColumnWidth(1, 200);
