@@ -696,6 +696,7 @@ public:
     uint getItemCount() const;
     int getSelIndex() const;  // for single selection LV
     std::vector<uint> getSelIndexes() const; // for single + multi-selection LV
+    AvPoint getItemIndexByCoords(int x, int y) const; // {-1,-1} means there's no item
     void setSelIndex(int index); // -1 to deselect
     void addItem(cwstr text, int index = -1); // -1 means "append"
     void setItem(cwstr newText, int index, int col = 0);

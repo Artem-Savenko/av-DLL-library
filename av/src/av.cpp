@@ -1737,15 +1737,52 @@ std::vector<uint> AvListView::getSelIndexes() const
     return indexes;
 }
 
+// x is row, y is column
+AvPoint AvListView::getItemIndexByCoords(int x, int y) const
+{
+    AvPoint itemIndex {-1,-1};
+    if(!getItemCount())
+        return {-1,-1};
+
+    // what column did user click in?
+    AvRect rect;
+    for(uint i=0; i < getColumnCount(); ++i)
+    {
+        rect = getItemRect(0, i);
+        if(av::liesBetween(x, rect.x, rect.getR()))
+        {
+            itemIndex.y = i;
+            break;
+        }
+    }
+
+    // what row did user click in?
+    for (uint i = 0; i < getItemCount(); ++i)
+    {
+        rect = getItemRect(i, 0);
+        if (av::liesBetween(y, rect.y, rect.getB()))
+        {
+            itemIndex.x = i;
+            break;
+        }
+    }
+
+    if(itemIndex.x == -1 || itemIndex.y == -1)
+        return {-1,-1};
+
+    return itemIndex;
+}
+
 // overloading because ListView needs a different logic!
 void AvListView::onLMBup(WPARAM wParam, LPARAM lParam) const
 {
+    (void) wParam;
     AvPoint p = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
     AvPoint p2 = p.relativeToParent(hwnd);
-    avPrint << p2 << av::endl;
+    avPrint << getItemIndexByCoords(p2.x, p2.y) << av::endl;
 
-    if(isRenameClick(wParam, lParam))
-        SendMessage(hwnd, AVM_RENAME_CLICK, 0, 0);
+    //if(isRenameClick(wParam, lParam))
+    //    SendMessage(hwnd, AVM_RENAME_CLICK, 0, 0);
 }
 
 bool AvListView::isRenameClick(WPARAM wParam, LPARAM lParam) const
