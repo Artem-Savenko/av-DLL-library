@@ -1723,6 +1723,20 @@ void AvListView::onRenameClick(WPARAM wParam, LPARAM lParam,
     SetFocus(theEdit.getHwnd());
 }
 
+std::vector<uint> AvListView::getSelIndexes() const
+{
+    std::vector<uint> indexes;
+
+    int pos = ListView_GetNextItem(hwnd, -1, LVNI_SELECTED);
+    while(pos != -1)
+    {
+        indexes.push_back(pos);
+        pos = ListView_GetNextItem(hwnd, pos, LVNI_SELECTED);
+    }
+
+    return indexes;
+}
+
 // overloading because ListView needs a different logic!
 void AvListView::onLMBup(WPARAM wParam, LPARAM lParam) const
 {
