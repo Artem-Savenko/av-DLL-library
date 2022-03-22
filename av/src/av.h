@@ -641,6 +641,9 @@ protected:
     WNDPROC oldProc = 0;
     bool doubleClickHappened = false;
     bool tripleClickHappened = false;
+    int selItemBeforeLMBdown = -1;
+    const uint TIMER_AVWNDWRAP_LMB_DOWN = 1;
+    const uint TIMER_AVLISTVIEW_LMB_UP = 2;
     
     // user data
     std::vector<MsgEvent>* events;
@@ -648,7 +651,7 @@ protected:
     // =============== mem.funcs
     static LRESULT CALLBACK newWndProc(HWND wnd, UINT msg,
                                        WPARAM wParam, LPARAM lParam);
-    static VOID CALLBACK onTimer(HWND hwnd, UINT message, 
+    static VOID CALLBACK onLMBdownTimer(HWND hwnd, UINT message,
                                  UINT iTimerID, DWORD dwTime);
     void generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam);
     void subclass();
@@ -721,15 +724,21 @@ public:
     AvRect getItemRect(uint item0BI, int col0BI) const; // pass -1 for col0BI to get rect for all columns
     
 public:
-    // for all rename clicks
-    void onLMBup(WPARAM wParam, LPARAM lParam) const; 
+    // overriden stuff
+    void onLMBdown(WPARAM wParam, LPARAM lParam); 
+    void onLMBup(WPARAM wParam, LPARAM lParam);
 private:
     static constexpr UINT itemStrBuffSize = 1024;
     AvEdit edit; // in-built edit for editing items
     bool editableLabels = true;
+    bool lmbWasPressedDurTimer = false;
+    bool timerRenameRunning = false;
 
     void initEdit();
+    void initLV();
     bool isRenameClick(WPARAM wParam, LPARAM lParam) const;
     static void onRenameClick(WPARAM wp, LPARAM lp, void* thisLVPtr);
     static void onEditKillFocus(WPARAM wp, LPARAM lp, void* thisEditPtr);
+    static VOID CALLBACK onLMBupTimer(HWND hwnd, UINT message,
+                                        UINT iTimerID, DWORD dwTime);
 };

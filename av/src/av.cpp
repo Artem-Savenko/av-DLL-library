@@ -1228,6 +1228,7 @@ AvWndWrap::AvWndWrap(HWND hWnd)
 AvWndWrap::~AvWndWrap()
 {
     RemovePropW(hwnd, L"AvData");
+    RemovePropW(hwnd, L"AvDataLV"); // i know that's a bad solution, but i don't wanna implement rule of 5 for AvListView
     delete events;
     DestroyWindow(hwnd);
 }
@@ -1428,20 +1429,34 @@ LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg,
 
 void AvWndWrap::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
 {
-    switch (msg)
-    {
-        case WM_LBUTTONDBLCLK:  
-        case WM_LBUTTONDOWN:    onLMBdown(wParam, lParam);    return;
-
-        case WM_LBUTTONUP:  if (!isListView())  
-                                onLMBup(wParam, lParam);      return;
-    }
-
-    if(isListView() && msg == AVM_LV_LBUTTONUP)
+    // well, listviews are complicated, so they process messages differently
+    if(isListView())
     {
         AvListView* ptr = static_cast<AvListView*>(this);
-        if(ptr)
-            ptr->onLMBup(wParam, lParam);
+        if(!ptr)
+            return;
+
+        switch (msg)
+        {
+            case WM_LBUTTONDBLCLK:
+            case WM_LBUTTONDOWN:  ptr->onLMBdown(wParam, lParam);  break;
+
+            default:
+            {
+                if (msg == AVM_LV_LBUTTONUP)
+                    ptr->onLMBup(wParam, lParam);
+            } break;
+        }
+    }
+    else // not ListView
+    {
+        switch (msg)
+        {
+            case WM_LBUTTONDBLCLK:  
+            case WM_LBUTTONDOWN:  onLMBdown(wParam, lParam);    break;
+
+            case WM_LBUTTONUP:    onLMBup(wParam, lParam);      break;
+        }
     }
 }
 
@@ -1459,8 +1474,8 @@ void AvWndWrap::subclass()
 
 void AvWndWrap::onLMBdown(WPARAM wParam, LPARAM lParam)
 {
-    // timer's id is the hwnd!
-    SetTimer(hwnd, (UINT_PTR)hwnd, 30, onTimer);
+    // timers' id is the hwnd!
+    SetTimer(hwnd, TIMER_AVWNDWRAP_LMB_DOWN, 30, onLMBdownTimer);
 
     doubleClickHappened = isDoubleClick();
 
@@ -1477,7 +1492,7 @@ void AvWndWrap::onLMBup(WPARAM wParam, LPARAM lParam) const
         SendMessage(hwnd, AVM_RENAME_CLICK, 0, 0);    
 }
 
-VOID CALLBACK AvWndWrap::onTimer(HWND hwnd, UINT message,
+VOID CALLBACK AvWndWrap::onLMBdownTimer(HWND hwnd, UINT message,
                 UINT iTimerID, DWORD dwTime) // for LV jerk butts
 {
     (void) dwTime, message;
@@ -1577,18 +1592,29 @@ bool AvWndWrap::isListView() const
 
 AvListView::AvListView()
     :AvWndWrap(CreateWindowExW(0, WC_LISTVIEWW, 0,
-                WS_VISIBLE | WS_CHILD | LVS_REPORT,
+                WS_VISIBLE | LVS_REPORT,
                 0, 0, 200, 50, 0, 0, avInst, 0)),
      edit(av::WinType::Parent, hwnd)
 {
-    initEdit();
+    addColumn(L"ITEM"); // we're adding one column because i always forget to do it
+    
+    initLV();
 }
 
 AvListView::AvListView(HWND existingListView)
     :AvWndWrap(existingListView),
      edit(av::WinType::Parent, existingListView, WS_BORDER)
 {
+    initLV();
+}
+
+void AvListView::initLV()
+{
+    // save pointer to "this" as a AvListView object
+    SetPropW(hwnd, L"AvDataLV", HANDLE(this));
+
     initEdit();
+    setExStyle(LVS_EX_DOUBLEBUFFER); // no flickering!
 }
 
 AvEdit& AvListView::getEdit()
@@ -1713,11 +1739,57 @@ void AvListView::onEditKillFocus(WPARAM wParam, LPARAM lParam,
     ((AvEdit*) thisEditPtr)->setVisible(false);
 }
 
+void AvListView::onLMBdown(WPARAM wParam, LPARAM lParam)
+{
+    // remember selected item index before lmb down
+    selItemBeforeLMBdown = getSelIndex();
+    avPrint << timerRenameRunning << av::endl;
+    if(timerRenameRunning)
+        lmbWasPressedDurTimer = true;
+    
+    // do what all AvWndWraps do
+    AvWndWrap::onLMBdown(wParam, lParam);
+}
+
+// overloading because ListView needs a different logic!
+void AvListView::onLMBup(WPARAM wParam, LPARAM lParam)
+{
+    (void) wParam, lParam;
+
+    if (selItemBeforeLMBdown != -1
+        && selItemBeforeLMBdown == getSelIndex()
+        && !timerRenameRunning)
+    {
+        timerRenameRunning = true;
+        SetTimer(hwnd, TIMER_AVLISTVIEW_LMB_UP, 
+                 GetDoubleClickTime(), onLMBupTimer);
+    }
+}
+
+VOID CALLBACK AvListView::onLMBupTimer(HWND Hwnd, UINT message,
+                                         UINT iTimerID, DWORD dwTime)
+{
+    (void) message, dwTime;
+
+    AvListView *This = static_cast<AvListView*>
+                                (GetPropW(Hwnd, L"AvDataLV"));
+
+    if(!This->lmbWasPressedDurTimer
+    && !This->doubleClickHappened) // it's a rename click!
+        SendMessage(Hwnd, AVM_RENAME_CLICK, 0, 0);
+
+    This->lmbWasPressedDurTimer = false;
+    This->timerRenameRunning = false;
+    // make it one-time timer
+    KillTimer(Hwnd, iTimerID);
+}
+
 // static
 void AvListView::onRenameClick(WPARAM wParam, LPARAM lParam,
                                void* thisLVPtr)
 {
     (void) wParam, lParam;
+
     auto& theEdit = ((AvListView*) thisLVPtr)->getEdit();
     theEdit.setVisible(true);
     SetFocus(theEdit.getHwnd());
@@ -1771,18 +1843,6 @@ AvPoint AvListView::getItemIndexByCoords(int x, int y) const
         return {-1,-1};
 
     return itemIndex;
-}
-
-// overloading because ListView needs a different logic!
-void AvListView::onLMBup(WPARAM wParam, LPARAM lParam) const
-{
-    (void) wParam;
-    AvPoint p = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
-    AvPoint p2 = p.relativeToParent(hwnd);
-    avPrint << getItemIndexByCoords(p2.x, p2.y) << av::endl;
-
-    //if(isRenameClick(wParam, lParam))
-    //    SendMessage(hwnd, AVM_RENAME_CLICK, 0, 0);
 }
 
 bool AvListView::isRenameClick(WPARAM wParam, LPARAM lParam) const

@@ -74,10 +74,12 @@ void onInitDialog(HWND hwnd)
     mainWnd = hwnd;
     lv = new AvListView(ctl(IDC_LIST));
     lv->setExStyle(LVS_EX_FULLROWSELECT);
-    
+
+    static AvWndWrap wnd(mainWnd);
     lv->setMsgEvent(AVM_RENAME_CLICK, [](WPARAM, LPARAM, void*)
         {
-            
+            avPrint << "Rename!\t" ;
+            avPrint.printCount();
         });
 
     SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM) appIcon);
