@@ -1394,20 +1394,20 @@ uint AvWndWrap::getAllExStyles() const
 }
 
 void AvWndWrap::setMsgEvent(uint WM_message, 
-                            void(*func)(WPARAM, LPARAM, void*))
+                            void(*func)(WPARAM, LPARAM, void*),
+                            bool userDefined)
 {
     if(func)
-        events->emplace_back(MsgEvent{WM_message, func});
-    else    // delete the event
-    {
-        for(int i=events->size() -1; i >= 0; --i)
-            if( ((*events)[i]).wm_message == WM_message
-            &&  ((*events)[i]).func       == func)
-                events->erase(events->begin() +i);
-    }
+        events->emplace_back(MsgEvent(WM_message, func, userDefined));
 }
 
-
+void AvWndWrap::deleteMsgEvent(uint WM_message)
+{
+    for(int i=events->size() -1; i >= 0; --i)
+        if( ((*events)[i]).wm_message == WM_message
+        &&  ((*events)[i]).userDefined )
+            events->erase(events->begin() +i);
+}
 
 LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg, 
                                        WPARAM wParam, LPARAM lParam)
@@ -1728,8 +1728,8 @@ void AvListView::deleteExStyle(uint exStyle)
 
 void AvListView::initEdit()
 {
-    this->setMsgEvent(AVM_RENAME_CLICK, onRenameClick);
-    edit.setMsgEvent(WM_KILLFOCUS, onEditKillFocus);
+    this->setMsgEvent(AVM_RENAME_CLICK, onRenameClick, false);
+    edit.setMsgEvent(WM_KILLFOCUS, onEditKillFocus, false);
 }
 
 void AvListView::onEditKillFocus(WPARAM wParam, LPARAM lParam, 
@@ -1743,7 +1743,6 @@ void AvListView::onLMBdown(WPARAM wParam, LPARAM lParam)
 {
     // remember selected item index before lmb down
     selItemBeforeLMBdown = getSelIndex();
-    avPrint << timerRenameRunning << av::endl;
     if(timerRenameRunning)
         lmbWasPressedDurTimer = true;
     

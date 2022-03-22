@@ -64,9 +64,11 @@ struct MsgEvent
 {
     uint wm_message;
     void (*func)(WPARAM, LPARAM, void* thisPtr);
+    bool userDefined; // if you're a user, always use TRUE
 
-    MsgEvent(uint WM_Message, void (*funcPtr)(WPARAM, LPARAM, void*))
-        :wm_message(WM_Message), func(funcPtr)
+    MsgEvent(uint WM_Message, void (*funcPtr)(WPARAM, LPARAM, void*),
+             bool UserDefined)
+        :wm_message(WM_Message), func(funcPtr), userDefined(UserDefined)
     {}
 };
 
@@ -630,10 +632,11 @@ public:
     uint getAllStyles() const;
     uint getAllExStyles() const;
 
-    // events (to remove event, pass "nullptr".)
     // 3rd paremeter was made for member functions, but you can just pass 0
     void setMsgEvent(uint WM_message, 
-                     void (*func)(WPARAM, LPARAM, void*) );
+                     void (*func)(WPARAM, LPARAM, void*),
+                     bool userDefined = true);
+    void deleteMsgEvent(uint WM_message);
 
 protected:
     const HWND hwnd;

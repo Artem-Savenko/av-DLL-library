@@ -82,6 +82,8 @@ void onInitDialog(HWND hwnd)
             avPrint.printCount();
         });
 
+    lv->deleteMsgEvent(AVM_RENAME_CLICK);
+
     SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM) appIcon);
 
     tooltipWrite = new AvTooltip(avInst, ctl(IDC_WRITE), L"I am a write button!");
