@@ -60,15 +60,29 @@ const uint AVM_TRIPLE_CLICK = RegisterWindowMessageW(L"AVM_TRIPLE_CLICK");
 // (because standard LV jerk doesn't send one)
 const uint AVM_LV_LBUTTONUP = RegisterWindowMessageW(L"AVM_LV_LBUTTONUP");
 
+class EXPORT AvWndWrap; // forward decl. for MsgEvent
 struct MsgEvent
 {
     uint wm_message;
     void (*func)(WPARAM, LPARAM, void* thisPtr);
+    AvWndWrap* targetWnd;
     bool userDefined; // if you're a user, always use TRUE
 
     MsgEvent(uint WM_Message, void (*funcPtr)(WPARAM, LPARAM, void*),
-             bool UserDefined)
-        :wm_message(WM_Message), func(funcPtr), userDefined(UserDefined)
+             AvWndWrap* TargetWnd, bool UserDefined)
+        :wm_message(WM_Message), func(funcPtr), 
+        targetWnd(TargetWnd), userDefined(UserDefined)
+    {}
+};
+
+struct EXPORT TableIndex
+{
+    int row;
+    int col;
+
+    TableIndex() = default;
+    TableIndex(int Row, int Column)
+        :row(Row), col(Column)
     {}
 };
 
@@ -129,7 +143,8 @@ namespace av
 
     enum class WinType
     {
-        Topmost = 0,
+        Topmost = 0, // same as Existing
+        Existing = 0,
         Parent,
         Child
     };
@@ -500,6 +515,12 @@ public:
     T height;
 
     AvRectT() { x = y = width = height = (T)0; }
+    AvRectT(const RECT& r)
+        :x((T)r.left), y((T)r.top),
+         width((T)r.right -r.left), height((T)r.bottom -r.top)
+    { 
+        normalize();
+    }
     // pseudo-constructors
     static AvRectT createBySize(T X, T Y, T Width, T Height)
     {
@@ -515,10 +536,21 @@ public:
     }
 
 // ============= member functions
+    T getL() const 
+    {
+        return x; 
+    }
+
+    T getT()  const
+    { 
+        return y; 
+    }
+
     T getR() const
     {
         return x + width;
     }
+
     T getB() const
     {
         return y + height;
@@ -635,6 +667,7 @@ public:
     // 3rd paremeter was made for member functions, but you can just pass 0
     void setMsgEvent(uint WM_message, 
                      void (*func)(WPARAM, LPARAM, void*),
+                     AvWndWrap* targetWnd = nullptr,
                      bool userDefined = true);
     void deleteMsgEvent(uint WM_message);
 
@@ -664,6 +697,7 @@ protected:
     bool isTripleClick() const;
     // if you don't need the user to press in the same place 2nd time, 
     // pass zeros
+    // pass zeros
     bool isRenameClick() const;
     bool isListView() const;
 };
@@ -676,8 +710,13 @@ public:
     AvEdit(av::WinType type, HWND parentOrExistingEdit, 
            uint WS_additionalStyles = 0);
 
-private:
+    void setText(cwstr text);
+    std::wstring getText() const;
 
+    void selectAll();
+
+private:
+    static constexpr uint MAX_EDIT_LEN = 2048;
 };
 
 // fully stand-alone ListView window
@@ -697,12 +736,14 @@ public:
     uint getColumnCount() const;
     uint getColumnWidth(int index) const;
     void setColumnWidth(int index, int width);
+    AvRect getColumnRect(uint index) const;
+    void ensureColumnVisibility(uint colIndex);
 
     // manipulating items
     uint getItemCount() const;
     int getSelIndex() const;  // for single selection LV
     std::vector<uint> getSelIndexes() const; // for single + multi-selection LV
-    AvPoint getItemIndexByCoords(int x, int y) const; // {-1,-1} means there's no item
+    TableIndex getItemIndexByCoords(int x, int y) const; // {-1,-1} means there's no item
     void setSelIndex(int index); // -1 to deselect
     void addItem(cwstr text, int index = -1); // -1 means "append"
     void setItem(cwstr newText, int index, int col = 0);
@@ -733,15 +774,17 @@ public:
 private:
     static constexpr UINT itemStrBuffSize = 1024;
     AvEdit edit; // in-built edit for editing items
+    TableIndex savedLMBupPos;
     bool editableLabels = true;
     bool lmbWasPressedDurTimer = false;
     bool timerRenameRunning = false;
 
     void initEdit();
     void initLV();
+    void saveLMBupPos(LPARAM lParam);
     bool isRenameClick(WPARAM wParam, LPARAM lParam) const;
-    static void onRenameClick(WPARAM wp, LPARAM lp, void* thisLVPtr);
-    static void onEditKillFocus(WPARAM wp, LPARAM lp, void* thisEditPtr);
+    static void onRenameClick(WPARAM wp, LPARAM lp, void* thisAvWndPtr);
+    static void hideEdit(WPARAM wp, LPARAM lp, void* thisAvWndPtr);
     static VOID CALLBACK onLMBupTimer(HWND hwnd, UINT message,
                                         UINT iTimerID, DWORD dwTime);
 };

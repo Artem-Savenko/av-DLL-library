@@ -13,6 +13,7 @@
 #include <HtmlHelp.h>
 #include <time.h> // avDebug: for measuring time
 #include <VersionHelpers.h>
+#include <typeinfo>
 
 // static members...
 std::vector <AvTitleBtn*>* AvTitleBtn::titleBtns = nullptr;
@@ -1395,10 +1396,12 @@ uint AvWndWrap::getAllExStyles() const
 
 void AvWndWrap::setMsgEvent(uint WM_message, 
                             void(*func)(WPARAM, LPARAM, void*),
+                            AvWndWrap* targetWnd,
                             bool userDefined)
 {
     if(func)
-        events->emplace_back(MsgEvent(WM_message, func, userDefined));
+        events->emplace_back(MsgEvent(WM_message, func, 
+                                      targetWnd, userDefined));
 }
 
 void AvWndWrap::deleteMsgEvent(uint WM_message)
@@ -1419,7 +1422,8 @@ LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg,
     // handle user set events
     for(MsgEvent& ev : *This->events)
         if(msg == ev.wm_message && ev.func)
-            ev.func(wParam, lParam, This);
+            ev.func(wParam, lParam, ev.targetWnd ? ev.targetWnd
+                                                 : This);
 
     // handle stuff to generate AVM_ messages
     This->generateAVMmsgs(msg, wParam, lParam);
@@ -1448,7 +1452,7 @@ void AvWndWrap::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
             } break;
         }
     }
-    else // not ListView
+    else // All other Windows
     {
         switch (msg)
         {
@@ -1458,6 +1462,8 @@ void AvWndWrap::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
             case WM_LBUTTONUP:    onLMBup(wParam, lParam);      break;
         }
     }
+
+    // and here will be stuff for all components without exceptions
 }
 
 void AvWndWrap::subclass()
@@ -1500,7 +1506,8 @@ VOID CALLBACK AvWndWrap::onLMBdownTimer(HWND hwnd, UINT message,
     // wait until the user releases the button anywhere...
     if(!(GetKeyState(VK_LBUTTON) < 0))
     {
-        POINT p = av::getMousePos();
+        AvPoint p = av::getMousePos();
+        p = p.relativeToParent(hwnd);
         SendMessage(hwnd, AVM_LV_LBUTTONUP, 0, MAKELONG(p.x, p.y));
         KillTimer(hwnd, iTimerID);
     }
@@ -1517,7 +1524,7 @@ bool AvWndWrap::isTripleClick() const
     int click3 = GetTickCount();
 
     if (click3 - click2 < dblClickTime    // triple click!
-        &&  click2 - click1 < dblClickTime)
+    &&  click2 - click1 < dblClickTime)
     {
         click1 = click2 = 0;
         isTripleCl = true;
@@ -1554,6 +1561,7 @@ bool AvWndWrap::isDoubleClick() const
     return isDblClick;
 }
 
+// virtual
 bool AvWndWrap::isRenameClick() const
 {
     bool isRenClick = false;
@@ -1660,6 +1668,40 @@ void AvListView::setColumnWidth(int index, int width)
     ListView_SetColumnWidth(hwnd, index, width);
 }
 
+void AvListView::ensureColumnVisibility(uint colIndex)
+{
+    // sanity check
+    if(colIndex < 0 || colIndex >= getColumnCount())
+        return;
+
+    // get user sbar position
+    SCROLLINFO info{0};
+    info.cbSize = sizeof(info);
+    info.fMask = SIF_TRACKPOS | SIF_RANGE;
+    GetScrollInfo(hwnd, SB_HORZ, &info);
+    int& pos = info.nTrackPos;
+
+    AvRect colRect = getColumnRect(colIndex);
+    if(pos > colRect.getL())    // left side of edit isn't visible
+    {
+        // move left to show the left part of the edit
+        ListView_Scroll(hwnd, -(pos -colRect.getL()), 0);
+    }
+    else if(pos +getWidth() < colRect.getR()) // right side isn't visible
+    {
+        // move A BIT to the right to fit the entire edit
+        ListView_Scroll(hwnd, colRect.getR() -(pos +getWidth()) +4, 0);
+    }
+}
+
+
+AvRect AvListView::getColumnRect(uint index) const
+{
+    RECT r;
+    Header_GetItemRect(ListView_GetHeader(hwnd), index, &r);
+    return AvRect(r);
+}
+
 uint AvListView::getItemCount() const
 {
     return ListView_GetItemCount(hwnd);
@@ -1728,15 +1770,24 @@ void AvListView::deleteExStyle(uint exStyle)
 
 void AvListView::initEdit()
 {
-    this->setMsgEvent(AVM_RENAME_CLICK, onRenameClick, false);
-    edit.setMsgEvent(WM_KILLFOCUS, onEditKillFocus, false);
+    this->setMsgEvent(AVM_RENAME_CLICK, onRenameClick, nullptr, false);
+    
+    // we don't scroll ListView while editing items!
+    this->setMsgEvent(WM_HSCROLL, hideEdit, nullptr, false);
+    this->setMsgEvent(WM_VSCROLL, hideEdit, nullptr, false);
+    this->setMsgEvent(WM_MOUSEWHEEL, hideEdit, nullptr, false);
+
+    edit.setMsgEvent(WM_KILLFOCUS, hideEdit, this, false);
 }
 
-void AvListView::onEditKillFocus(WPARAM wParam, LPARAM lParam, 
-                                 void* thisEditPtr)
+// static
+void AvListView::hideEdit(WPARAM wParam, LPARAM lParam, 
+                          void* thisAvWndPtr)
 {
-    (void) wParam, lParam;
-    ((AvEdit*) thisEditPtr)->setVisible(false);
+    (void)wParam, lParam;
+    AvListView* lv = static_cast<AvListView*>(thisAvWndPtr);
+
+    lv->edit.setVisible(false);
 }
 
 void AvListView::onLMBdown(WPARAM wParam, LPARAM lParam)
@@ -1753,13 +1804,16 @@ void AvListView::onLMBdown(WPARAM wParam, LPARAM lParam)
 // overloading because ListView needs a different logic!
 void AvListView::onLMBup(WPARAM wParam, LPARAM lParam)
 {
-    (void) wParam, lParam;
+    (void) wParam;
 
+    // hm, seems like it's going be a rename click!
+        saveLMBupPos(lParam);
     if (selItemBeforeLMBdown != -1
-        && selItemBeforeLMBdown == getSelIndex()
-        && !timerRenameRunning)
+    &&  selItemBeforeLMBdown == getSelIndex()
+    &&  !timerRenameRunning)
     {
         timerRenameRunning = true;
+        saveLMBupPos(lParam);
         SetTimer(hwnd, TIMER_AVLISTVIEW_LMB_UP, 
                  GetDoubleClickTime(), onLMBupTimer);
     }
@@ -1775,7 +1829,9 @@ VOID CALLBACK AvListView::onLMBupTimer(HWND Hwnd, UINT message,
 
     if(!This->lmbWasPressedDurTimer
     && !This->doubleClickHappened) // it's a rename click!
-        SendMessage(Hwnd, AVM_RENAME_CLICK, 0, 0);
+    {
+        SendMessage(This->hwnd, AVM_RENAME_CLICK, 0, 0);
+    }
 
     This->lmbWasPressedDurTimer = false;
     This->timerRenameRunning = false;
@@ -1783,13 +1839,36 @@ VOID CALLBACK AvListView::onLMBupTimer(HWND Hwnd, UINT message,
     KillTimer(Hwnd, iTimerID);
 }
 
+void AvListView::saveLMBupPos(LPARAM lParam)
+{
+    // convert mouse coords to indexes
+    AvPoint mousePos = {GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
+    savedLMBupPos = getItemIndexByCoords(mousePos.x, mousePos.y);
+}
+
 // static
 void AvListView::onRenameClick(WPARAM wParam, LPARAM lParam,
-                               void* thisLVPtr)
+                               void* thisAvWndPtr)
 {
     (void) wParam, lParam;
+    AvListView* This = static_cast<AvListView*>(thisAvWndPtr);
 
-    auto& theEdit = ((AvListView*) thisLVPtr)->getEdit();
+    // scroll the ListView if edit doens't fit
+    TableIndex& index = This->savedLMBupPos;
+    This->ensureColumnVisibility(index.col);
+
+    // adjust edit size
+    AvRect size = This->getItemRect(index.row, index.col);
+    auto& theEdit = This->getEdit();
+    theEdit.setPos({size.x, size.y});
+    theEdit.setSize({size.width +1, size.height +1}); // +1 because getItemRect() is DOES NOT use 1 off rule
+
+    // set edit text
+    theEdit.setText(This->getItem(index.row, index.col));
+
+    // select all
+    theEdit.selectAll();
+
     theEdit.setVisible(true);
     SetFocus(theEdit.getHwnd());
 }
@@ -1809,9 +1888,9 @@ std::vector<uint> AvListView::getSelIndexes() const
 }
 
 // x is row, y is column
-AvPoint AvListView::getItemIndexByCoords(int x, int y) const
+TableIndex AvListView::getItemIndexByCoords(int x, int y) const
 {
-    AvPoint itemIndex {-1,-1};
+    TableIndex itemIndex {-1,-1};
     if(!getItemCount())
         return {-1,-1};
 
@@ -1822,7 +1901,7 @@ AvPoint AvListView::getItemIndexByCoords(int x, int y) const
         rect = getItemRect(0, i);
         if(av::liesBetween(x, rect.x, rect.getR()))
         {
-            itemIndex.y = i;
+            itemIndex.col = i;
             break;
         }
     }
@@ -1833,12 +1912,12 @@ AvPoint AvListView::getItemIndexByCoords(int x, int y) const
         rect = getItemRect(i, 0);
         if (av::liesBetween(y, rect.y, rect.getB()))
         {
-            itemIndex.x = i;
+            itemIndex.row = i;
             break;
         }
     }
 
-    if(itemIndex.x == -1 || itemIndex.y == -1)
+    if(itemIndex.row == -1 || itemIndex.col == -1)
         return {-1,-1};
 
     return itemIndex;
@@ -1887,7 +1966,11 @@ AvRect AvListView::getItemRect(uint item0BI, int col0BI) const
         RECT r{ -1,-1,-1,-1 };
         ListView_GetSubItemRect(hwnd, item0BI, col0BI, LVIR_LABEL, &r);
 
-        return AvRect::createByRect(r.left, r.top, r.right, r.bottom);
+        AvRect avR = r;
+        --avR.width;   // because 1 RB off rule
+        --avR.height;
+
+        return avR;
     }
 
     return AvRect::createByRect( -1,-1,-1,-1 );
@@ -1989,4 +2072,23 @@ AvEdit::AvEdit(av::WinType type, HWND wnd, uint WS_additionalStyles)
     // come on, an edit with system font? Let's fix that!
     if(type == av::WinType::Parent)
         SetWindowFont(hwnd, GetWindowFont(wnd), true);
+}
+
+void AvEdit::setText(cwstr text)
+{
+    SetWindowTextW(hwnd, text);
+}
+
+std::wstring AvEdit::getText() const
+{
+    static WCHAR buff[MAX_EDIT_LEN] {0};
+    buff[0] = 0; // reset contents of buffer
+
+    GetWindowTextW(hwnd, buff, MAX_EDIT_LEN);
+    return buff;
+}
+
+void AvEdit::selectAll()
+{
+    Edit_SetSel(hwnd, 0, (LPARAM)-1);
 }

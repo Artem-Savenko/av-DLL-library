@@ -40,7 +40,6 @@ BOOL CALLBACK mainDialogProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lpar
 void onInitDialog(HWND hwnd);
 void onDestroy();
 void OnTestClicked();
-void onClick();
 void onCommand(WPARAM wparam, LPARAM lparam);
 
 // ### application main entry point
@@ -75,14 +74,15 @@ void onInitDialog(HWND hwnd)
     lv = new AvListView(ctl(IDC_LIST));
     lv->setExStyle(LVS_EX_FULLROWSELECT);
 
-    static AvWndWrap wnd(mainWnd);
-    lv->setMsgEvent(AVM_RENAME_CLICK, [](WPARAM, LPARAM, void*)
+    
+    // test stuff
+    lv->setMsgEvent(WM_MOUSEMOVE, [](WPARAM,LPARAM lParam,void*) 
         {
-            avPrint << "Rename!\t" ;
-            avPrint.printCount();
-        });
+            (void) lParam;
+        }
+      );
 
-    lv->deleteMsgEvent(AVM_RENAME_CLICK);
+    OnTestClicked();
 
     SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM) appIcon);
 
@@ -108,7 +108,9 @@ void OnTestClicked()
         initiated = true;
         lv->addColumn(L"Name");
         lv->addColumn(L"Phone");
-        lv->setColumnWidth(1, 200);
+        lv->addColumn(L"333");
+        lv->addColumn(L"444");
+        lv->setColumnWidth(1, 115);
     
         lv->addItem(L"1. Achacha wood", 0);
         lv->setItem(L"1sss", 0, 1);
@@ -123,11 +125,6 @@ void OnTestClicked()
 
         lv->setSelIndex(3);
     }
-}
-
-void onClick()
-{
-    avPrint.printCount();
 }
 
 void onCommand(WPARAM wparam, LPARAM lparam)
