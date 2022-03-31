@@ -1583,7 +1583,6 @@ bool AvWndWrap::isDoubleClick() const
     return isDblClick;
 }
 
-// virtual
 bool AvWndWrap::isRenameClick() const
 {
     bool isRenClick = false;
@@ -1799,7 +1798,54 @@ void AvListView::initEdit()
     this->setMsgEvent(WM_VSCROLL, hideEdit, nullptr, false);
     this->setMsgEvent(WM_MOUSEWHEEL, hideEdit, nullptr, false);
 
-    edit.setMsgEvent(WM_KILLFOCUS, hideEdit, this, false);
+    edit.setWndProcedure(this->editWndProc);
+    this->setMsgEvent(AVM_APPLYEDITTEXT, [](WPARAM text, LPARAM, 
+                                            void* lvPtr)
+        {
+            AvListView* lv = static_cast<AvListView*>(lvPtr);
+            lv->setItem((cwstr)text, lv->savedLMBupPos.row,
+                        lv->savedLMBupPos.col);
+        }
+    );
+}
+
+LRESULT CALLBACK AvListView::editWndProc(HWND wnd, UINT msg, 
+                             WPARAM wParam, LPARAM lParam)
+{
+    AvEdit* This = static_cast<AvEdit*>(GetPropW(wnd, L"AvData"));
+    if(!This)
+        return 0;
+
+    // code
+    switch(msg)
+    {
+        case WM_GETDLGCODE:         
+            return DLGC_WANTALLKEYS;
+        case WM_KILLFOCUS:
+        case WM_CHAR:
+        {
+            // set text of the item
+            if( (wParam == VK_RETURN || msg == WM_KILLFOCUS)
+            &&  This->isVisible()  ) 
+            {
+                static WCHAR buff[2048]{0};
+                StrCpyW(buff, (wstr)This->getText().c_str());
+                SendMessage(This->getParent(), AVM_APPLYEDITTEXT,
+                            (WPARAM)buff, 0);
+            }
+
+            // hide edit
+            if(wParam == VK_ESCAPE || wParam == VK_RETURN
+            || msg == WM_KILLFOCUS)
+            {
+                This->setVisible(false);
+                return 0;   // this prevents beeps
+            }
+        } 
+        break;
+    }
+
+    return CallWindowProcW(This->getOldProc(), wnd, msg, wParam, lParam);
 }
 
 // static

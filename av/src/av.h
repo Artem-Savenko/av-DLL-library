@@ -56,6 +56,10 @@ const uint AVM_RENAME_CLICK = RegisterWindowMessageW(L"AVM_RENAME_CLICK");
 //               client coordinates of 3rd click
 const uint AVM_TRIPLE_CLICK = RegisterWindowMessageW(L"AVM_TRIPLE_CLICK");
 
+// this message sends Edit to parent ListView when user applies
+// the changes in the edit
+const uint AVM_APPLYEDITTEXT = RegisterWindowMessageW(L"AVM_APPLYEDITTEXT");
+
 // sent when user releases l button inside a lv
 // (because standard LV jerk doesn't send one)
 const uint AVM_LV_LBUTTONUP = RegisterWindowMessageW(L"AVM_LV_LBUTTONUP");
@@ -780,7 +784,7 @@ public:
 private:
     static constexpr UINT itemStrBuffSize = 1024;
     AvEdit edit; // in-built edit for editing items
-    TableIndex savedLMBupPos;
+    TableIndex savedLMBupPos; // for editing items
     bool editableLabels = true;
     bool lmbWasPressedDurTimer = false;
     bool timerRenameRunning = false;
@@ -789,6 +793,8 @@ private:
     void initLV();
     void saveLMBupPos(LPARAM lParam);
     bool isRenameClick(WPARAM wParam, LPARAM lParam) const;
+    static LRESULT CALLBACK editWndProc(HWND wnd, UINT msg,
+                                        WPARAM wParam, LPARAM lParam);
     static void onRenameClick(WPARAM wp, LPARAM lp, void* thisAvWndPtr);
     static void hideEdit(WPARAM wp, LPARAM lp, void* thisAvWndPtr);
     static VOID CALLBACK onLMBupTimer(HWND hwnd, UINT message,
