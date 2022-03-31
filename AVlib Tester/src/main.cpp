@@ -37,6 +37,19 @@ AvWndWrap* mainWndWr = nullptr; // delete it AFTER destroying wnd it holds
 
 // ### function declarations / definitions
 BOOL CALLBACK mainDialogProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lparam);
+LRESULT CALLBACK editProccc(HWND hwnd, UINT message, WPARAM wparam, 
+                            LPARAM lparam)
+{
+    switch(message)
+    {
+        case WM_MOUSEWHEEL:
+            return 0;
+        default:
+            break;
+    }
+    return CallWindowProc(lv->getOldProc(), hwnd, message, wparam, lparam);
+}
+
 void onInitDialog(HWND hwnd);
 void onDestroy();
 void OnTestClicked();
@@ -76,9 +89,17 @@ void onInitDialog(HWND hwnd)
 
     
     // test stuff
-    lv->setMsgEvent(WM_MOUSEMOVE, [](WPARAM,LPARAM lParam,void*) 
+    lv->setMsgEvent(WM_RBUTTONDOWN, [](WPARAM,LPARAM,void*) 
         {
-            (void) lParam;
+        // when app starts, lv won't be subclassed.
+        // right click to subclass it
+            static bool bo = false;
+            bo = !bo;
+
+            if(bo)
+                lv->setWndProcedure(editProccc);
+            else
+                lv->deleteWndProcedure();
         }
       );
 

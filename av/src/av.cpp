@@ -1222,6 +1222,7 @@ std::wstring AvTooltip::getText() const
 AvWndWrap::AvWndWrap(HWND hWnd)
     :hwnd(hWnd)
 {
+    userWndProc = nullptr;
     events = new std::vector<MsgEvent>();
     subclass();
 }
@@ -1412,6 +1413,23 @@ void AvWndWrap::deleteMsgEvent(uint WM_message)
             events->erase(events->begin() +i);
 }
 
+
+WNDPROC AvWndWrap::getOldProc() const
+{
+    return oldProc;
+}
+
+void AvWndWrap::deleteWndProcedure()
+{
+    userWndProc = nullptr;
+}
+
+void AvWndWrap::setWndProcedure(WNDPROC wndProc)
+{
+    deleteWndProcedure();
+    userWndProc = wndProc;
+}
+
 LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg, 
                                        WPARAM wParam, LPARAM lParam)
 {
@@ -1425,8 +1443,12 @@ LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg,
             ev.func(wParam, lParam, ev.targetWnd ? ev.targetWnd
                                                  : This);
 
-    // handle stuff to generate AVM_ messages
+    // generate AVM_ messages
     This->generateAVMmsgs(msg, wParam, lParam);
+
+    // process user defined procedure
+    if(This->userWndProc)
+        return This->userWndProc(wnd, msg, wParam, lParam);
 
     return CallWindowProc(This->oldProc, wnd, msg, wParam, lParam);
 }
