@@ -280,6 +280,30 @@ void av::toggleTopMostStyle(HWND wnd)
                  0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
 }
 
+cwstr av::getClipboardText()
+{
+    // for now we only support text
+    if( !IsClipboardFormatAvailable(CF_UNICODETEXT))
+        return L"";
+
+    if(!OpenClipboard(NULL))
+        return L"";
+
+    HGLOBAL global = GetClipboardData(CF_UNICODETEXT);
+    static std::wstring str;
+    str = L"";
+    if(global)
+    {
+        str = static_cast<cwstr>(GlobalLock(global));
+        if(str.length())
+            GlobalUnlock(global);
+    }
+
+    CloseClipboard();
+
+    return str.c_str();
+}
+
 // you must call bitBlt after you finish drawing
 HDC AvDoubleBuffer::getMemDC(const HDC& hdcDest, const uint& width, const uint& height)
 {
@@ -344,6 +368,26 @@ av::Modifier av::getModifiers()
         pressedMods |= Modifier::win;
 
     return (Modifier)pressedMods;
+}
+
+void av::copyToClipboard(cwstr string)
+{
+    int byteCount = (lstrlenW(string) +1) *sizeof(wchar_t); // +1 for "NULL"
+    
+    HGLOBAL hGlobal = GlobalAlloc(GMEM_MOVEABLE, byteCount);
+    if(hGlobal) 
+    {
+        memcpy(GlobalLock(hGlobal), string, byteCount);
+        GlobalUnlock(hGlobal);
+
+        if(!OpenClipboard(NULL))
+            return;
+
+        EmptyClipboard();
+        SetClipboardData(CF_UNICODETEXT, hGlobal);
+    }
+
+    CloseClipboard();
 }
 
 void AvTitleBtn::onDllAttach()
@@ -1862,7 +1906,7 @@ void AvListView::onEditCharMsg(WPARAM vkCode, LPARAM msg,
     AvListView* This = static_cast<AvListView*>(thisAvWndPtr);
 
             // set text of the item
-    if((vkCode == VK_RETURN || msg == WM_KILLFOCUS)
+    if( (vkCode == VK_RETURN || msg == WM_KILLFOCUS)
     &&  This->edit.isVisible())
     {
         This->setItem(This->edit.getText().c_str(),

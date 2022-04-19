@@ -186,12 +186,14 @@ namespace av
     EXPORT std::wstring getExeDir();
     EXPORT std::wstring getEditText(HWND edit);     // limited to 2048 Tchars
     EXPORT void toggleFullScreen(HWND hwnd);
+    EXPORT cwstr getClipboardText();  // just gets clipboard text
     
         // #### setters
     EXPORT void setWndPos(HWND hwnd, int left, int top);
     EXPORT void setWndWidth(HWND hwnd, int width);
     EXPORT void setWndHeight(HWND hwnd, int height);
     EXPORT void tryToOpenCHM(const wchar_t *path, HWND hwnd);
+    EXPORT void copyToClipboard(cwstr string);  // just copies string to clipboard
 
     template <typename Type>
     std::wstring numToStr(Type number, int radix = 10) 

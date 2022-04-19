@@ -1,4 +1,4 @@
-// ====== This project was created from "AvApp" template 
+﻿// ====== This project was created from "AvApp" template 
 // ====== version with dialog 1.1.0 (released 02.04.2021).
 // ====== Created: 4/6/2021 8:00:29 PM
 // ====== 
@@ -91,15 +91,7 @@ void onInitDialog(HWND hwnd)
     // test stuff
     lv->setMsgEvent(WM_RBUTTONDOWN, [](WPARAM,LPARAM,void*) 
         {
-        // when app starts, lv won't be subclassed.
-        // right click to subclass it
-            static bool bo = false;
-            bo = !bo;
-
-            if(bo)
-                lv->setWndProcedure(editProccc);
-            else
-                lv->deleteWndProcedure();
+            avPrint << av::getClipboardText() << av::endl;
         }
       );
 
