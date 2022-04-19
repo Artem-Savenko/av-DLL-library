@@ -56,9 +56,10 @@ const uint AVM_RENAME_CLICK = RegisterWindowMessageW(L"AVM_RENAME_CLICK");
 //               client coordinates of 3rd click
 const uint AVM_TRIPLE_CLICK = RegisterWindowMessageW(L"AVM_TRIPLE_CLICK");
 
-// this message sends Edit to parent ListView when user applies
-// the changes in the edit
-const uint AVM_APPLYEDITTEXT = RegisterWindowMessageW(L"AVM_APPLYEDITTEXT");
+// this message was created to redirect Edit wm_char msg to its parent
+// WPARAM is wParam of the WM_CHAR message, 
+// LPARAM is UINT message (i.e. WM_CHAR or WM_KILLFOCUS)
+const uint AVM_EDITCHARMSG = RegisterWindowMessageW(L"AVM_EDITCHARMSG");
 
 // sent when user releases l button inside a lv
 // (because standard LV jerk doesn't send one)
@@ -748,6 +749,7 @@ public:
     void setColumnWidth(int index, int width);
     AvRect getColumnRect(uint index) const;
     void ensureColumnVisibility(uint colIndex);
+    void ensureItemVisibility(uint rowIndex);
 
     // manipulating items
     uint getItemCount() const;
@@ -769,7 +771,7 @@ public:
     bool isItemChecked(int index) const;
     void setItemChecked(int index, bool check);
 
-    void setEditableLabels(bool editable);
+    void setEditableLabels(bool editable);  // entire LV ability to edit labels
 
     // Extended List-View Styles (you can type words to left to find them all)
     void setExStyle(uint LVS_exStyle);
@@ -791,10 +793,12 @@ private:
 
     void initEdit();
     void initLV();
+    void editItem(const TableIndex& index); // pops an edit box over the item
     void saveLMBupPos(LPARAM lParam);
     bool isRenameClick(WPARAM wParam, LPARAM lParam) const;
     static LRESULT CALLBACK editWndProc(HWND wnd, UINT msg,
                                         WPARAM wParam, LPARAM lParam);
+    static void onEditCharMsg(WPARAM vkCode, LPARAM msg, void* thisAvWndPtr);
     static void onRenameClick(WPARAM wp, LPARAM lp, void* thisAvWndPtr);
     static void hideEdit(WPARAM wp, LPARAM lp, void* thisAvWndPtr);
     static VOID CALLBACK onLMBupTimer(HWND hwnd, UINT message,

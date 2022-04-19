@@ -1799,14 +1799,7 @@ void AvListView::initEdit()
     this->setMsgEvent(WM_MOUSEWHEEL, hideEdit, nullptr, false);
 
     edit.setWndProcedure(this->editWndProc);
-    this->setMsgEvent(AVM_APPLYEDITTEXT, [](WPARAM text, LPARAM, 
-                                            void* lvPtr)
-        {
-            AvListView* lv = static_cast<AvListView*>(lvPtr);
-            lv->setItem((cwstr)text, lv->savedLMBupPos.row,
-                        lv->savedLMBupPos.col);
-        }
-    );
+    this->setMsgEvent(AVM_EDITCHARMSG, onEditCharMsg);
 }
 
 LRESULT CALLBACK AvListView::editWndProc(HWND wnd, UINT msg, 
@@ -1824,28 +1817,64 @@ LRESULT CALLBACK AvListView::editWndProc(HWND wnd, UINT msg,
         case WM_KILLFOCUS:
         case WM_CHAR:
         {
-            // set text of the item
-            if( (wParam == VK_RETURN || msg == WM_KILLFOCUS)
-            &&  This->isVisible()  ) 
-            {
-                static WCHAR buff[2048]{0};
-                StrCpyW(buff, (wstr)This->getText().c_str());
-                SendMessage(This->getParent(), AVM_APPLYEDITTEXT,
-                            (WPARAM)buff, 0);
-            }
-
-            // hide edit
-            if(wParam == VK_ESCAPE || wParam == VK_RETURN
-            || msg == WM_KILLFOCUS)
-            {
-                This->setVisible(false);
-                return 0;   // this prevents beeps
-            }
+            SendMessage(This->getParent(), AVM_EDITCHARMSG, wParam, msg);
+            
+            if(msg == WM_CHAR 
+            && ( wParam == VK_RETURN || wParam == VK_ESCAPE) )
+               return 0;
         } 
         break;
     }
 
     return CallWindowProcW(This->getOldProc(), wnd, msg, wParam, lParam);
+}
+
+void AvListView::ensureItemVisibility(uint rowIndex)
+{
+    ListView_EnsureVisible(hwnd, rowIndex, false);
+}
+
+void AvListView::editItem(const TableIndex& index)
+{
+    // scroll the ListView if edit doens't fit
+    ensureItemVisibility(index.row);
+    ensureColumnVisibility(index.col);
+
+    // adjust edit size
+    AvRect size = getItemRect(index.row, index.col);
+    auto& theEdit = getEdit();
+    theEdit.setPos({size.x, size.y});
+    theEdit.setSize({size.width +1, size.height +1}); // +1 because getItemRect() is DOES NOT use 1 off rule
+
+    // set edit text
+    theEdit.setText(getItem(index.row, index.col));
+
+    // select all
+    theEdit.selectAll();
+
+    theEdit.setVisible(true);
+    SetFocus(theEdit.getHwnd());
+}
+
+void AvListView::onEditCharMsg(WPARAM vkCode, LPARAM msg, 
+                               void* thisAvWndPtr)
+{
+    AvListView* This = static_cast<AvListView*>(thisAvWndPtr);
+
+            // set text of the item
+    if((vkCode == VK_RETURN || msg == WM_KILLFOCUS)
+    &&  This->edit.isVisible())
+    {
+        This->setItem(This->edit.getText().c_str(),
+                      This->savedLMBupPos.row, This->savedLMBupPos.col);
+    }
+
+    // hide edit
+    if(vkCode == VK_ESCAPE || vkCode == VK_RETURN
+    || msg == WM_KILLFOCUS)
+    {
+        This->edit.setVisible(false);
+    }
 }
 
 // static
@@ -1921,24 +1950,7 @@ void AvListView::onRenameClick(WPARAM wParam, LPARAM lParam,
     (void) wParam, lParam;
     AvListView* This = static_cast<AvListView*>(thisAvWndPtr);
 
-    // scroll the ListView if edit doens't fit
-    TableIndex& index = This->savedLMBupPos;
-    This->ensureColumnVisibility(index.col);
-
-    // adjust edit size
-    AvRect size = This->getItemRect(index.row, index.col);
-    auto& theEdit = This->getEdit();
-    theEdit.setPos({size.x, size.y});
-    theEdit.setSize({size.width +1, size.height +1}); // +1 because getItemRect() is DOES NOT use 1 off rule
-
-    // set edit text
-    theEdit.setText(This->getItem(index.row, index.col));
-
-    // select all
-    theEdit.selectAll();
-
-    theEdit.setVisible(true);
-    SetFocus(theEdit.getHwnd());
+    This->editItem(This->savedLMBupPos);
 }
 
 std::vector<uint> AvListView::getSelIndexes() const
