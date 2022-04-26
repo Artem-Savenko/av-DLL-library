@@ -91,7 +91,7 @@ void onInitDialog(HWND hwnd)
     // test stuff
     lv->setMsgEvent(WM_RBUTTONDOWN, [](WPARAM,LPARAM,void*) 
         {
-            avPrint << av::getClipboardText() << av::endl;
+            lv->tabbable = !lv->tabbable;
         }
       );
 

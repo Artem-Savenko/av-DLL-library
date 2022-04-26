@@ -211,6 +211,7 @@ namespace av
     EXPORT void toggleTopMostStyle(HWND wnd);
     EXPORT void setTopmostStyle(HWND wnd, bool enable);
 
+    EXPORT void msg(cwstr text, HWND owner = 0);
     EXPORT Modifier getModifiers();
 
     static cwstr endl = L"\n";
@@ -764,7 +765,8 @@ public:
     void deleteItem(int index);
     void clear();
     cwstr getItem(int index, int col = 0) const;
-    bool itemExists(uint indexRow, uint indexCol = 0) const;
+    bool itemExists(int indexRow, int indexCol = 0) const;
+    bool itemExists(const TableIndex& tableInd) const;
 
     bool swapItems(int index1, int index2); // true if swap happened
     void moveItem(int index, av::Direction dir);
@@ -781,6 +783,9 @@ public:
 
     AvRect getItemRect(uint item0BI, int col0BI) const; // pass -1 for col0BI to get rect for all columns
     
+public:
+    bool tabbable = true;    // allows user to quick-edit labels with TAB
+
 public:
     // overriden stuff
     void onLMBdown(WPARAM wParam, LPARAM lParam); 

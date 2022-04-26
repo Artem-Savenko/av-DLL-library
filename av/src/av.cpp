@@ -390,6 +390,11 @@ void av::copyToClipboard(cwstr string)
     CloseClipboard();
 }
 
+void av::msg(cwstr text, HWND owner)
+{
+    MessageBox(owner, text, L"av::msg", MB_ICONINFORMATION);
+}
+
 void AvTitleBtn::onDllAttach()
 {
     titleBtns = new std::vector <AvTitleBtn*> ();
@@ -1864,7 +1869,7 @@ LRESULT CALLBACK AvListView::editWndProc(HWND wnd, UINT msg,
             SendMessage(This->getParent(), AVM_EDITCHARMSG, wParam, msg);
             
             if(msg == WM_CHAR 
-            && ( wParam == VK_RETURN || wParam == VK_ESCAPE) )
+            && ( wParam == '\r' || wParam == 0x1B || wParam == '\t') )
                return 0;
         } 
         break;
@@ -1875,7 +1880,8 @@ LRESULT CALLBACK AvListView::editWndProc(HWND wnd, UINT msg,
 
 void AvListView::ensureItemVisibility(uint rowIndex)
 {
-    ListView_EnsureVisible(hwnd, rowIndex, false);
+    if(!ListView_IsItemVisible(hwnd, rowIndex))
+        ListView_EnsureVisible(hwnd, rowIndex, false);  
 }
 
 void AvListView::editItem(const TableIndex& index)
@@ -1890,12 +1896,9 @@ void AvListView::editItem(const TableIndex& index)
     theEdit.setPos({size.x, size.y});
     theEdit.setSize({size.width +1, size.height +1}); // +1 because getItemRect() is DOES NOT use 1 off rule
 
-    // set edit text
+    // initiate all the stuff...
     theEdit.setText(getItem(index.row, index.col));
-
-    // select all
     theEdit.selectAll();
-
     theEdit.setVisible(true);
     SetFocus(theEdit.getHwnd());
 }
@@ -1905,7 +1908,7 @@ void AvListView::onEditCharMsg(WPARAM vkCode, LPARAM msg,
 {
     AvListView* This = static_cast<AvListView*>(thisAvWndPtr);
 
-            // set text of the item
+    // set text of the item
     if( (vkCode == VK_RETURN || msg == WM_KILLFOCUS)
     &&  This->edit.isVisible())
     {
@@ -1918,6 +1921,24 @@ void AvListView::onEditCharMsg(WPARAM vkCode, LPARAM msg,
     || msg == WM_KILLFOCUS)
     {
         This->edit.setVisible(false);
+    }
+
+    // edit next/prev item
+    if(This->tabbable && vkCode == VK_TAB)
+    {
+        // find out where new index would be
+        TableIndex newInd = This->savedLMBupPos;
+        newInd.col = av::isKeyDown(VK_SHIFT) ? newInd.col -1
+                                             : newInd.col +1;
+        if(This->itemExists(newInd))
+        {
+            // apply current edit text
+            This->setItem(This->edit.getText().c_str(),
+                     This->savedLMBupPos.row, This->savedLMBupPos.col);
+
+            This->savedLMBupPos = newInd;
+            This->editItem(newInd);
+        }
     }
 }
 
@@ -2076,11 +2097,18 @@ bool AvListView::isRenameClick(WPARAM wParam, LPARAM lParam) const
     return isRenClick;
 }
 
-bool AvListView::itemExists(uint indexRow, uint indexCol) const
+bool AvListView::itemExists(const TableIndex& tableInd) const
 {
-    uint itCount = getItemCount();
-    uint colCount = getColumnCount();
-    return indexRow < itCount && indexCol < colCount;
+    return itemExists(tableInd.row, tableInd.col);
+}
+
+bool AvListView::itemExists(int indexRow, int indexCol) const
+{
+    int itCount = getItemCount();
+    int colCount = getColumnCount();
+
+    return indexRow >= 0 && indexCol >= 0
+        && indexRow < itCount && indexCol < colCount;
 }
 
 AvRect AvListView::getItemRect(uint item0BI, int col0BI) const
