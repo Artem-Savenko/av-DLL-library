@@ -9,7 +9,6 @@
 */
 
 // manifest for supporting themes
-// manifest for supporting themes
 #pragma comment(linker,"\"/manifestdependency:type='win32' \
 name='Microsoft.Windows.Common-Controls' version='6.0.0.0' \
 processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
@@ -25,34 +24,16 @@ processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 
 // ### global variables
 HWND mainWnd;
-AvTitleBtn toggleTopmostBtn;
-AvTitleBtn toTrayBtn;
+AvTitleBtn f;
 const wchar_t appName[] = L"AVlib Tester";
 HICON appIcon = LoadIcon(GetModuleHandle(0), MAKEINTRESOURCE(IDI_ICBLUE));
-AvIni ini(L"settings.ini");
-AvTooltip* tooltipWrite = nullptr;
-AvListView* lv = nullptr;
-AvWndWrap* mainWndWr = nullptr; // delete it AFTER destroying wnd it holds
 
 
 // ### function declarations / definitions
-BOOL CALLBACK mainDialogProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lparam);
-LRESULT CALLBACK editProccc(HWND hwnd, UINT message, WPARAM wparam, 
-                            LPARAM lparam)
-{
-    switch(message)
-    {
-        case WM_MOUSEWHEEL:
-            return 0;
-        default:
-            break;
-    }
-    return CallWindowProc(lv->getOldProc(), hwnd, message, wparam, lparam);
-}
+INT_PTR CALLBACK mainDialogProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lparam);
 
 void onInitDialog(HWND hwnd);
 void onDestroy();
-void OnTestClicked();
 void onCommand(WPARAM wparam, LPARAM lparam);
 
 // ### application main entry point
@@ -66,7 +47,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, char* args, int nCmdShow)
 }
 
 // ### window procedure definition
-BOOL CALLBACK mainDialogProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lparam)
+INT_PTR CALLBACK mainDialogProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lparam)
 {
     switch (message)
     {
@@ -80,65 +61,15 @@ BOOL CALLBACK mainDialogProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lpar
 
 void onInitDialog(HWND hwnd)
 {
-    toggleTopmostBtn.createToggleTopmost(hwnd, 1);
-    toTrayBtn.createToTray(hwnd, 2);
-
     mainWnd = hwnd;
-    lv = new AvListView(ctl(IDC_LIST));
-    lv->setExStyle(LVS_EX_FULLROWSELECT);
-
-    
-    // test stuff
-    lv->setMsgEvent(WM_RBUTTONDOWN, [](WPARAM,LPARAM,void*) 
-        {
-            lv->tabbable = !lv->tabbable;
-        }
-      );
-
-    OnTestClicked();
-
-    SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM) appIcon);
-
-    tooltipWrite = new AvTooltip(avInst, ctl(IDC_WRITE), L"I am a write button!");
+    f.createToggleTopmost(hwnd, 1);
+    avPrint << "hello!";
 }
 
 void onDestroy()
 {
-    delete tooltipWrite;
-    DestroyIcon(appIcon);
-    EndDialog(mainWnd, 0);
-    delete lv;
-    delete mainWndWr;
-}
-
-
-void OnTestClicked()
-{
-    static bool initiated = false;
-
-    if(!initiated)
-    {
-        initiated = true;
-        lv->addColumn(L"Name");
-        lv->addColumn(L"Phone");
-        lv->addColumn(L"333");
-        lv->addColumn(L"444");
-        lv->setColumnWidth(1, 115);
-    
-        lv->addItem(L"1. Achacha wood", 0);
-        lv->setItem(L"1sss", 0, 1);
-        lv->addItem(L"2222", 1);
-        lv->setItem(L"2sss", 1, 1);
-        lv->addItem(L"3. zoo", 2);
-        lv->setItem(L"3sss", 2, 1);
-        lv->addItem(L"4. Achacha wood", 3);
-        lv->setItem(L"4sss", 3, 1);
-        lv->addItem(L"5. Achacha wood", 4);
-        lv->setItem(L"5sss", 4, 1);
-
-        lv->setSelIndex(3);
-    }
-}
+    EndDialog(mainWnd,0);
+} 
 
 void onCommand(WPARAM wparam, LPARAM lparam)
 {
@@ -149,21 +80,9 @@ void onCommand(WPARAM wparam, LPARAM lparam)
     uint controlID = LOWORD(wparam);
     switch(controlID)
     {
-        case IDC_TEST:
-            OnTestClicked();
-            break;
         case IDCANCEL:
         case IDOK:
             onDestroy();
             break;
-        case IDC_WRITE:
-        {
-            lv->setX(n);
-            avPrint << "n=" << n << " getx=" << mainWndWr->getX() << av::endl;
-        } break;
-        case IDC_READ:
-        {
-            mainWndWr->setPos({n, n -10});
-        } break;
     }
 }
