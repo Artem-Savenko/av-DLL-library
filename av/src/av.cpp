@@ -1227,6 +1227,7 @@ AvTooltip::AvTooltip(HINSTANCE Instance, HWND Window, cwstr TooltipText)
 {
     text = new std::wstring(TooltipText);
 
+    hInst = Instance;
     tooltip = CreateWindowEx(WS_EX_TOPMOST, TOOLTIPS_CLASS, L"AVTIP",
                              WS_CHILD | WS_POPUP | TTS_ALWAYSTIP,
                  50, 50, 200, 200,
