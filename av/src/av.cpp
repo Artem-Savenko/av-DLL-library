@@ -1059,7 +1059,8 @@ int AvTrayIcon::showPopup()
 
 AvTrayIcon::AvTrayIcon()
 {
-    trayIcons = new std::vector<AvTrayIcon *>;
+    if(trayIcons == nullptr)    // fix trayIcons were recreated
+        trayIcons = new std::vector<AvTrayIcon *>;
 
     AvTrayIcon::objectsCreated ++;
     trayIcons->push_back(this);
@@ -1084,7 +1085,8 @@ AvTrayIcon::~AvTrayIcon()
             return;
         }
 
-    delete trayIcons;
+    if(trayIcons->empty())  // fix: trayIcons were deleted twice
+        delete trayIcons;
 }
 
 void AvTrayIcon::create(HWND owner, const wchar_t *tooltipText, HICON icon, 
