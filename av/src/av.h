@@ -668,6 +668,7 @@ public:
     AvPoint getPos() const;
     void setPos(AvPoint pos);
     AvRect getRect() const;
+    AvPoint getClientSize();
 
     // styles
     void setStyle(uint WS_style);

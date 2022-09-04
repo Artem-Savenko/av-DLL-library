@@ -1237,6 +1237,13 @@ AvTooltip::AvTooltip(HINSTANCE Instance, HWND Window, cwstr TooltipText)
     addWindow(Window, TooltipText);
 }
 
+AvPoint AvWndWrap::getClientSize()
+{
+    RECT rect{0};
+    GetClientRect(hwnd, &rect);
+    return {rect.right -rect.left, rect.bottom -rect.top};
+}
+
 void AvWndWrap::moveX(int x) // move to the right x pixels
 {
     setX(getX() +x);
