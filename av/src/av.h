@@ -661,8 +661,10 @@ public:
     // edit: use AvPoint::relativeToParent(HWND parent)
     int getX() const;   
     void setX(int x);
+    void moveX(int xAmount); // move to the right x pixels
     int getY() const;
     void setY(int y);
+    void moveY(int yAmount); // move to the right x pixels
     AvPoint getPos() const;
     void setPos(AvPoint pos);
     AvRect getRect() const;

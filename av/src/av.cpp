@@ -1237,6 +1237,16 @@ AvTooltip::AvTooltip(HINSTANCE Instance, HWND Window, cwstr TooltipText)
     addWindow(Window, TooltipText);
 }
 
+void AvWndWrap::moveX(int x) // move to the right x pixels
+{
+    setX(getX() +x);
+}
+
+void AvWndWrap::moveY(int y) // move to the right x pixels
+{
+    setY(getY() +y);
+}
+
 AvTooltip::~AvTooltip()
 {
     delete text;
