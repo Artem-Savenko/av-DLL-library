@@ -710,9 +710,7 @@ protected:
     void onLMBup(WPARAM wParam, LPARAM lParam) const; // for all rename clicks
     bool isDoubleClick() const;
     bool isTripleClick() const;
-    // if you don't need the user to press in the same place 2nd time, 
-    // pass zeros
-    // pass zeros
+    // if you don't need the user to press in the same place 2nd time, pass zeros
     bool isRenameClick() const;
     bool isListView() const;
 };
