@@ -479,6 +479,10 @@ public:
     AvPointT<T>& operator-=(T num) { x -= num; y -= num; return *this; }
     AvPointT<T>& operator*=(T num) { x *= num; y *= num; return *this; }
     AvPointT<T>& operator/=(T num) { x /= num; y /= num; return *this; }
+    AvPointT<T> operator+(const AvPointT<T>& other) { return {x+other.x, y+other.y};}
+    AvPointT<T> operator-(const AvPointT<T>& other) { return {x-other.x, y-other.y}; }
+    AvPointT<T> operator*(const AvPointT<T>& other) { return {x*other.x, y*other.y}; }
+    AvPointT<T> operator/(const AvPointT<T>& other) { return {x/other.x, y/other.y}; }
     bool operator==(const AvPointT<T>& other) const
     {
         return x == other.x && y == other.y;
