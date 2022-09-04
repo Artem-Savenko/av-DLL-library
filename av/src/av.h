@@ -627,6 +627,7 @@ class EXPORT AvWndWrap
 public:
     AvWndWrap(HWND hWnd);
     ~AvWndWrap();
+    operator HWND() {return hwnd;}
     // delete stuff that make no sense
     AvWndWrap(const AvWndWrap& other) = delete;
     AvWndWrap(AvWndWrap&& other) = delete;
