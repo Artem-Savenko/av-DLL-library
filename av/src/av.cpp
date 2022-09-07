@@ -280,7 +280,7 @@ void av::toggleTopMostStyle(HWND wnd)
                  0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
 }
 
-cwstr av::getClipboardText()
+cwstr av::getClipboardText()    ///FIXME can't return rvalue!!!!!!!!
 {
     // for now we only support text
     if( !IsClipboardFormatAvailable(CF_UNICODETEXT))
@@ -1505,7 +1505,7 @@ LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg,
     AvWndWrap* This = (AvWndWrap*)GetPropW(wnd, L"AvData");
     if(!This)
         return 0;
-
+    
     // handle user set events
     for(MsgEvent& ev : *This->events)
         if(msg == ev.wm_message && ev.func)

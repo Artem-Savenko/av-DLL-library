@@ -327,7 +327,7 @@ public:
     static void onDllDetach();
 };
 
-class EXPORT AvVersionInfo 
+class EXPORT AvVersionInfo // FIX ME - DON'T RETURN RVALUE!!!!!!
 {
 public:
     AvVersionInfo(const wchar_t *localeID = L"000904B0");   // 0x000904B0 is English
