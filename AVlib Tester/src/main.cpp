@@ -62,6 +62,8 @@ INT_PTR CALLBACK mainDialogProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM l
 void onInitDialog(HWND hwnd)
 {
     mainWnd = hwnd;
+    AvListView *lv = new AvListView(GetDlgItem(hwnd, IDC_LIST));
+    AvWndWrap *w = new AvWndWrap(hwnd);
     f.createToggleTopmost(hwnd, 1);
     avPrint << "hello!";
 }

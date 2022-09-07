@@ -711,7 +711,7 @@ protected:
                                        WPARAM wParam, LPARAM lParam);
     static VOID CALLBACK onLMBdownTimer(HWND hwnd, UINT message,
                                  UINT iTimerID, DWORD dwTime);
-    void generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam);
+    virtual void generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam);
     void subclass();
     void onLMBdown(WPARAM wParam, LPARAM lParam); // for all triple clicks
     void onLMBup(WPARAM wParam, LPARAM lParam) const; // for all rename clicks
@@ -719,7 +719,6 @@ protected:
     bool isTripleClick() const;
     // if you don't need the user to press in the same place 2nd time, pass zeros
     bool isRenameClick() const;
-    bool isListView() const;
 };
 
 
@@ -804,6 +803,7 @@ private:
     bool lmbWasPressedDurTimer = false;
     bool timerRenameRunning = false;
 
+    virtual void generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam);
     void initEdit();
     void initLV();
     void editItem(const TableIndex& index); // pops an edit box over the item

@@ -1522,36 +1522,30 @@ LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg,
     return CallWindowProc(This->oldProc, wnd, msg, wParam, lParam);
 }
 
-void AvWndWrap::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
+void AvListView::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
 {
     // well, listviews are complicated, so they process messages differently
-    if(isListView())
+    switch(msg)
     {
-        AvListView* ptr = static_cast<AvListView*>(this);
-        if(!ptr)
-            return;
+        case WM_LBUTTONDBLCLK:
+        case WM_LBUTTONDOWN:  onLMBdown(wParam, lParam);       break;
 
-        switch (msg)
+        default:
         {
-            case WM_LBUTTONDBLCLK:
-            case WM_LBUTTONDOWN:  ptr->onLMBdown(wParam, lParam);  break;
-
-            default:
-            {
-                if (msg == AVM_LV_LBUTTONUP)
-                    ptr->onLMBup(wParam, lParam);
-            } break;
-        }
+            if(msg == AVM_LV_LBUTTONUP)
+                onLMBup(wParam, lParam);
+        } break;
     }
-    else // All other Windows
-    {
-        switch (msg)
-        {
-            case WM_LBUTTONDBLCLK:  
-            case WM_LBUTTONDOWN:  onLMBdown(wParam, lParam);    break;
+}
 
-            case WM_LBUTTONUP:    onLMBup(wParam, lParam);      break;
-        }
+void AvWndWrap::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
+{
+    switch (msg)
+    {
+        case WM_LBUTTONDBLCLK:  
+        case WM_LBUTTONDOWN:  onLMBdown(wParam, lParam);    break;
+
+        case WM_LBUTTONUP:    onLMBup(wParam, lParam);      break;
     }
 
     // and here will be stuff for all components without exceptions
@@ -1679,13 +1673,6 @@ bool AvWndWrap::isRenameClick() const
     return isRenClick;
 }
 
-
-bool AvWndWrap::isListView() const
-{
-    static WCHAR buff[100]{0};
-    GetClassNameW(hwnd, buff, 100);
-    return StrStrW(WC_LISTVIEWW, buff);
-}
 
 
 AvListView::AvListView()
