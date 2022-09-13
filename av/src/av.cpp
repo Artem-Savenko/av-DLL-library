@@ -1774,7 +1774,7 @@ void AvListView::ensureColumnVisibility(uint colIndex)
 
 AvRect AvListView::getColumnRect(uint index) const
 {
-    RECT r;
+    RECT r{};
     Header_GetItemRect(ListView_GetHeader(hwnd), index, &r);
     return AvRect(r);
 }
@@ -2166,7 +2166,7 @@ void AvListView::clear()
 
 cwstr AvListView::getItem(int index, int col) const
 {
-    static WCHAR buff[itemStrBuffSize];
+    static WCHAR buff[itemStrBuffSize]{};
     ListView_GetItemText(hwnd, index, col, buff, itemStrBuffSize);
 
     return buff;
