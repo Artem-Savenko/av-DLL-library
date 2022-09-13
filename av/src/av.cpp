@@ -2252,6 +2252,34 @@ void AvEdit::selectAll()
     Edit_SetSel(hwnd, 0, (LPARAM)-1);
 }
 
+// WND MUST HAVE SOME TEXT
+int av::getIdealWidth(HWND wnd)
+{
+    HDC dc { GetDC(wnd) };
+    SelectObject(dc, GetWindowFont(wnd));
+
+    std::wstring str {getWndText(wnd)};
+    SIZE size{};
+    GetTextExtentPoint32W(dc, str.c_str(), str.length(), &size);
+
+    ReleaseDC(wnd, dc);
+    return size.cx;
+}
+
+// RETURNS MAX POSSIBLE FONT HEIGHT
+int av::getIdealHeight(HWND wnd)
+{
+    HDC dc {GetDC(wnd)};
+    SelectObject(dc, GetWindowFont(wnd));
+
+    TEXTMETRICW tm{};
+    GetTextMetrics(dc, &tm);
+
+    ReleaseDC(wnd, dc);
+    return tm.tmHeight; // tmHeight is max possible char height in the font
+}
+
+
 std::wstring av::getWndText(HWND wnd)
 {
     static WCHAR buff[1024]{};

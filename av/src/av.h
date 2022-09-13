@@ -216,6 +216,11 @@ namespace av
 
     static cwstr endl = L"\n";
 
+    // WND MUST HAVE SOME TEXT
+    EXPORT int getIdealWidth(HWND wnd);
+    // RETURNS MAX POSSIBLE FONT HEIGHT
+    EXPORT int getIdealHeight(HWND wnd);
+
     EXPORT std::wstring getWndText(HWND wnd);
     EXPORT void setWndText(HWND wnd, cwstr text);
 }
