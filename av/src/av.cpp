@@ -2251,3 +2251,18 @@ void AvEdit::selectAll()
 {
     Edit_SetSel(hwnd, 0, (LPARAM)-1);
 }
+
+std::wstring av::getWndText(HWND wnd)
+{
+    static WCHAR buff[1024]{};
+    buff[0] = 0;
+    GetWindowTextW(wnd, buff, std::size(buff));
+    
+    return {buff};
+}
+
+void av::setWndText(HWND wnd, cwstr text)
+{
+    SetWindowTextW(wnd, text);
+}
+

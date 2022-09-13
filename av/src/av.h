@@ -215,6 +215,9 @@ namespace av
     EXPORT Modifier getModifiers();
 
     static cwstr endl = L"\n";
+
+    EXPORT std::wstring getWndText(HWND wnd);
+    EXPORT void setWndText(HWND wnd, cwstr text);
 }
 
 class EXPORT AvPrint
