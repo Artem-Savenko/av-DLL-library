@@ -683,8 +683,8 @@ public:
     void setExStyle(uint WS_EX_style);
     void deleteStyle(uint WS_style);
     void deleteExStyle(uint WS_EX_style);
-    uint getStyle(uint WS_style) const;
-    uint getExStyle(uint WS_EX_style) const;
+    bool isStyleOn(uint WS_style) const;
+    bool isExStyleOn(uint WS_EX_style) const;
     uint getAllStyles() const;
     uint getAllExStyles() const;
 

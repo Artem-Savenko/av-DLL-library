@@ -1445,14 +1445,14 @@ void AvWndWrap::deleteExStyle(uint WS_EX_style)
     SetWindowLongPtrW(hwnd, GWL_EXSTYLE, currStyle & ~WS_EX_style);
 }
 
-uint AvWndWrap::getStyle(uint WS_style) const
+bool AvWndWrap::isStyleOn(uint WS_style) const
 {
     return GetWindowLongPtrW(hwnd, GWL_STYLE) & WS_style;
 }
 
-uint AvWndWrap::getExStyle(uint WS_EX_style) const
+bool AvWndWrap::isExStyleOn(uint WS_EX_style) const
 {
-    return GetWindowLongPtrW(hwnd, GWL_EXSTYLE & WS_EX_style) ;
+    return GetWindowLongPtrW(hwnd, GWL_EXSTYLE & WS_EX_style);
 }
 
 uint AvWndWrap::getAllStyles() const
