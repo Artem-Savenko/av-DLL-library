@@ -1429,7 +1429,8 @@ void AvWndWrap::setStyle(uint WS_style)
 
 void AvWndWrap::setExStyle(uint WS_EX_style)
 {
-    Edit_SetExtendedStyle(hwnd, WS_EX_style, WS_EX_style);
+    uint currStyle = getAllExStyles();
+    SetWindowLong(hwnd, GWL_EXSTYLE, currStyle | WS_EX_style);
 }
 
 void AvWndWrap::deleteStyle(uint WS_style)
