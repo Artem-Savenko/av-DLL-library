@@ -633,7 +633,7 @@ template class AvRectT<float>;
 template class AvRectT<double>;
 template class AvRectT<long>;
 
-// just a wrapper for HWND. WARNING!!! Deleting this object deletes owned Wnd
+// Just a wrapper for HWND. You can wrap/unwrap it as many times as you want
 class EXPORT AvWndWrap
 {
 public:
