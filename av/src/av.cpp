@@ -1291,17 +1291,21 @@ std::wstring AvTooltip::getText() const
 AvWndWrap::AvWndWrap(HWND hWnd)
     :hwnd(hWnd)
 {
+    SetPropW(hwnd, L"AvWndWrap_ptr", HANDLE(this));
+    // DONE ↑↑↑
+
     events = new std::vector<MsgEvent>();
     subclass();
 }
 
 AvWndWrap::~AvWndWrap()
 {
-    RemovePropW(hwnd, L"AvData");
+    RemovePropW(hwnd, L"AvWndWrap_ptr");
+    // DONE ↑↑↑
+
     RemovePropW(hwnd, L"AvDataLV"); // i know that's a bad solution, but i don't wanna implement rule of 5 for AvListView
     deleteWndProcedure();
     delete events;
-    DestroyWindow(hwnd);
 }
 
 void AvWndWrap::setParent(HWND parent)
@@ -1503,7 +1507,7 @@ void AvWndWrap::setWndProcedure(WNDPROC wndProc)
 LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg, 
                                        WPARAM wParam, LPARAM lParam)
 {
-    AvWndWrap* This = (AvWndWrap*)GetPropW(wnd, L"AvData");
+    AvWndWrap* This = (AvWndWrap*)GetPropW(wnd, L"AvWndWrap_ptr");
     if(!This)
         return 0;
     
@@ -1560,7 +1564,6 @@ void AvWndWrap::subclass()
         subclassed = true;
         oldProc = (WNDPROC)SetWindowLongPtr(hwnd, GWLP_WNDPROC, 
                                             LONG(newWndProc));
-        SetPropW(hwnd, L"AvData", HANDLE(this));
     }
 }
 
@@ -1862,7 +1865,7 @@ void AvListView::initEdit()
 LRESULT CALLBACK AvListView::editWndProc(HWND wnd, UINT msg, 
                              WPARAM wParam, LPARAM lParam)
 {
-    AvEdit* This = static_cast<AvEdit*>(GetPropW(wnd, L"AvData"));
+    AvEdit* This = static_cast<AvEdit*>(GetPropW(wnd, L"AvWndWrap_ptr"));
     if(!This)
         return 0;
 
