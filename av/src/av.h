@@ -703,7 +703,6 @@ protected:
     const HWND hwnd;
     bool doubleClickHappened = false;
     bool tripleClickHappened = false;
-    int selItemBeforeLMBdown = -1;
     const uint TIMER_AVWNDWRAP_LMB_DOWN = 1;
     const uint TIMER_AVLISTVIEW_LMB_UP = 2;
     
@@ -809,6 +808,7 @@ private:
     bool editableLabels = true;
     bool lmbWasPressedDurTimer = false;
     bool timerRenameRunning = false;
+    int selItemBeforeLMBdown = -1;
 
     virtual void generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam);
     void initEdit();
