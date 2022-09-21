@@ -25,6 +25,7 @@ processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 // ### global variables
 HWND mainWnd;
 AvTitleBtn f;
+AvWndWrap* mainWndWrap{};
 const wchar_t appName[] = L"AVlib Tester";
 HICON appIcon = LoadIcon(GetModuleHandle(0), MAKEINTRESOURCE(IDI_ICBLUE));
 
@@ -62,26 +63,29 @@ INT_PTR CALLBACK mainDialogProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM l
 void onInitDialog(HWND hwnd)
 {
     mainWnd = hwnd;
-    AvListView *lv = new AvListView(GetDlgItem(hwnd, IDC_LIST));
-    AvWndWrap *w = new AvWndWrap(hwnd);
-    f.createToggleTopmost(hwnd, 1);
-    avPrint << "hello!";
+    mainWndWrap = new AvWndWrap{hwnd};
+    mainWndWrap->setMsgEvent(WM_MOUSEMOVE,
+                             [](WPARAM, LPARAM l, void*){
+       int xPos = GET_X_LPARAM(l);
+       int yPos = GET_Y_LPARAM(l);
+       avPrint << AvPoint(xPos, yPos) << av::endl;
+    });
 }
 
 void onDestroy()
 {
+    delete mainWndWrap;
     EndDialog(mainWnd,0);
 } 
 
-void onCommand(WPARAM wparam, LPARAM lparam)
+void onCommand(WPARAM wparam, LPARAM)
 {
-    UNREFERENCED_PARAMETER(lparam); // hwnd to spare
-    static int n = 0;
-    n +=3 ;
-
     uint controlID = LOWORD(wparam);
     switch(controlID)
     {
+        case IDC_WRITE:
+            mainWndWrap->deleteMsgEvent(WM_MOUSEMOVE);
+            break;
         case IDCANCEL:
         case IDOK:
             onDestroy();

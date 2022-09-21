@@ -1292,19 +1292,17 @@ AvWndWrap::AvWndWrap(HWND hWnd)
     :hwnd(hWnd)
 {
     subclass();
-    // DONE ↑↑↑
-
     events = new std::vector<MsgEvent>();
 }
 
 AvWndWrap::~AvWndWrap()
 {
     unsubclass();
+    delete events;
     // DONE ↑↑↑
 
     RemovePropW(hwnd, L"AvDataLV"); // i know that's a bad solution, but i don't wanna implement rule of 5 for AvListView
     deleteWndProcedure();
-    delete events;
 }
 
 void AvWndWrap::setParent(HWND parent)
