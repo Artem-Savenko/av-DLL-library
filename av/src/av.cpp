@@ -1291,14 +1291,15 @@ std::wstring AvTooltip::getText() const
 AvWndWrap::AvWndWrap(HWND hWnd)
     :hwnd(hWnd)
 {
+    subclass();
     // DONE ↑↑↑
 
     events = new std::vector<MsgEvent>();
-    subclass();
 }
 
 AvWndWrap::~AvWndWrap()
 {
+    unsubclass();
     // DONE ↑↑↑
 
     RemovePropW(hwnd, L"AvDataLV"); // i know that's a bad solution, but i don't wanna implement rule of 5 for AvListView
@@ -1314,6 +1315,11 @@ void AvWndWrap::setParent(HWND parent)
         deleteStyle(WS_CHILD);
 
     SetParent(hwnd, parent);
+}
+
+void AvWndWrap::unsubclass()
+{
+    RemoveWindowSubclass(hwnd, newWndProc, AvSubclassID);
 }
 
 HWND AvWndWrap::getParent() const
@@ -1503,11 +1509,10 @@ void AvWndWrap::setWndProcedure(WNDPROC wndProc)
 }
 
 LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg, 
-                                       WPARAM wParam, LPARAM lParam)
+            WPARAM wParam, LPARAM lParam, UINT_PTR, DWORD_PTR data)
 {
-    AvWndWrap* This = (AvWndWrap*)GetPropW(wnd, L"AvWndWrap_ptr");
-    if(!This)
-        return 0;
+    AvWndWrap* This = reinterpret_cast<AvWndWrap*>(data);
+    assert(This);
     
     // handle user set events
     for(MsgEvent& ev : *This->events)
@@ -1522,7 +1527,7 @@ LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg,
     if(This->userWndProc)
         return This->userWndProc(wnd, msg, wParam, lParam);
 
-    return CallWindowProc(This->oldProc, wnd, msg, wParam, lParam);
+    return DefSubclassProc(wnd, msg, wParam, lParam);
 }
 
 void AvListView::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
@@ -1556,13 +1561,8 @@ void AvWndWrap::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
 
 void AvWndWrap::subclass()
 {
-    assert(!subclassed);
-    if(!subclassed)
-    {
-        subclassed = true;
-        oldProc = (WNDPROC)SetWindowLongPtr(hwnd, GWLP_WNDPROC, 
-                                            LONG(newWndProc));
-    }
+    SetWindowSubclass(hwnd, newWndProc, UINT_PTR(AvSubclassID), 
+                      DWORD_PTR(this));
 }
 
 void AvWndWrap::onLMBdown(WPARAM wParam, LPARAM lParam)

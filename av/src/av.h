@@ -700,8 +700,8 @@ public:
     void deleteWndProcedure();
 
 protected:
+    static const int AvSubclassID = 1;
     const HWND hwnd;
-    bool subclassed = false;
     WNDPROC oldProc = 0;
     bool doubleClickHappened = false;
     bool tripleClickHappened = false;
@@ -716,11 +716,12 @@ protected:
 
     // =============== mem.funcs
     static LRESULT CALLBACK newWndProc(HWND wnd, UINT msg,
-                                       WPARAM wParam, LPARAM lParam);
+            WPARAM wParam, LPARAM lParam, UINT_PTR id, DWORD_PTR data);
     static VOID CALLBACK onLMBdownTimer(HWND hwnd, UINT message,
                                  UINT iTimerID, DWORD dwTime);
     virtual void generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam);
     void subclass();
+    void unsubclass();
     void onLMBdown(WPARAM wParam, LPARAM lParam); // for all triple clicks
     void onLMBup(WPARAM wParam, LPARAM lParam) const; // for all rename clicks
     bool isDoubleClick() const;
