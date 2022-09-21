@@ -712,7 +712,7 @@ protected:
     // user data
     std::vector<MsgEvent>* events;
     // this is basically a normal wnd function, except it's not static and without CALLBACK
-    WNDPROC userWndProc;
+    WNDPROC userWndProc{nullptr};
 
     // =============== mem.funcs
     static LRESULT CALLBACK newWndProc(HWND wnd, UINT msg,

@@ -1291,7 +1291,6 @@ std::wstring AvTooltip::getText() const
 AvWndWrap::AvWndWrap(HWND hWnd)
     :hwnd(hWnd)
 {
-    userWndProc = nullptr;
     events = new std::vector<MsgEvent>();
     subclass();
 }
@@ -1300,6 +1299,7 @@ AvWndWrap::~AvWndWrap()
 {
     RemovePropW(hwnd, L"AvData");
     RemovePropW(hwnd, L"AvDataLV"); // i know that's a bad solution, but i don't wanna implement rule of 5 for AvListView
+    deleteWndProcedure();
     delete events;
     DestroyWindow(hwnd);
 }
