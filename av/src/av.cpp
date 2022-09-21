@@ -1489,12 +1489,6 @@ void AvWndWrap::deleteMsgEvent(uint WM_message)
             events->erase(events->begin() +i);
 }
 
-
-WNDPROC AvWndWrap::getOldProc() const
-{
-    return oldProc;
-}
-
 void AvWndWrap::deleteWndProcedure()
 {
     userWndProc = nullptr;

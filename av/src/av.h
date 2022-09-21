@@ -695,14 +695,12 @@ public:
                      bool userDefined = true);
     void deleteMsgEvent(uint WM_message);
 
-    WNDPROC getOldProc() const;
     void setWndProcedure(WNDPROC wndProc);
     void deleteWndProcedure();
 
 protected:
     static const int AvSubclassID = 1;
     const HWND hwnd;
-    WNDPROC oldProc = 0;
     bool doubleClickHappened = false;
     bool tripleClickHappened = false;
     int selItemBeforeLMBdown = -1;
