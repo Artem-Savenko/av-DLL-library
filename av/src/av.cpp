@@ -1876,7 +1876,7 @@ LRESULT CALLBACK AvListView::editWndProc(HWND wnd, UINT msg,
         break;
     }
 
-    return CallWindowProcW(This->getOldProc(), wnd, msg, wParam, lParam);
+    return DefSubclassProc(wnd, msg, wParam, lParam);
 }
 
 void AvListView::ensureItemVisibility(uint rowIndex)
