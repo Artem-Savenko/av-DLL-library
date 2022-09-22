@@ -43,6 +43,7 @@ typedef unsigned int uint;
 typedef wchar_t * wstr;
 typedef const wchar_t * cwstr;
 typedef const char * cstr;
+using av_event_t = LRESULT(*)(WPARAM, LPARAM, bool* useRetValue);
 
     // ### AvApp window messages
 
@@ -69,11 +70,11 @@ class EXPORT AvWndWrap; // forward decl. for MsgEvent
 struct MsgEvent
 {
     uint wm_message;
-    void (*func)(WPARAM, LPARAM, void* thisPtr);
+    av_event_t func;
     AvWndWrap* targetWnd;
     bool userDefined; // if you're a user, always use TRUE
 
-    MsgEvent(uint WM_Message, void (*funcPtr)(WPARAM, LPARAM, void*),
+    MsgEvent(uint WM_Message, av_event_t funcPtr,
              AvWndWrap* TargetWnd, bool UserDefined)
         :wm_message(WM_Message), func(funcPtr), 
         targetWnd(TargetWnd), userDefined(UserDefined)
@@ -688,9 +689,8 @@ public:
     uint getAllStyles() const;
     uint getAllExStyles() const;
 
-    // 3rd paremeter was made for member functions, but you can just pass 0
     void setMsgEvent(uint WM_message, 
-                     void (*func)(WPARAM, LPARAM, void*),
+                     av_event_t func,
                      AvWndWrap* targetWnd = nullptr,
                      bool userDefined = true);
     void deleteMsgEvent(uint WM_message);

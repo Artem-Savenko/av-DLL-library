@@ -1472,7 +1472,7 @@ uint AvWndWrap::getAllExStyles() const
 }
 
 void AvWndWrap::setMsgEvent(uint WM_message, 
-                            void(*func)(WPARAM, LPARAM, void*),
+                            av_event_t func,
                             AvWndWrap* targetWnd,
                             bool userDefined)
 {
@@ -1509,8 +1509,12 @@ LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg,
     // handle user set events
     for(MsgEvent& ev : *This->events)
         if(msg == ev.wm_message && ev.func)
-            ev.func(wParam, lParam, ev.targetWnd ? ev.targetWnd
-                                                 : This);
+        {
+            bool shouldReturn{false};
+            LRESULT result {ev.func(wParam, lParam, &shouldReturn)};
+            if(shouldReturn)
+                return result;
+        }
 
     // generate AVM_ messages
     This->generateAVMmsgs(msg, wParam, lParam);
@@ -1841,15 +1845,15 @@ void AvListView::deleteExStyle(uint exStyle)
 
 void AvListView::initEdit()
 {
-    this->setMsgEvent(AVM_RENAME_CLICK, onRenameClick, nullptr, false);
-    
-    // we don't scroll ListView while editing items!
-    this->setMsgEvent(WM_HSCROLL, hideEdit, nullptr, false);
-    this->setMsgEvent(WM_VSCROLL, hideEdit, nullptr, false);
-    this->setMsgEvent(WM_MOUSEWHEEL, hideEdit, nullptr, false);
+    //this->setMsgEvent(AVM_RENAME_CLICK, onRenameClick, nullptr, false);
+    //
+    //// we don't scroll ListView while editing items!
+    //this->setMsgEvent(WM_HSCROLL, hideEdit, nullptr, false);
+    //this->setMsgEvent(WM_VSCROLL, hideEdit, nullptr, false);
+    //this->setMsgEvent(WM_MOUSEWHEEL, hideEdit, nullptr, false);
 
-    edit.setWndProcedure(this->editWndProc);
-    this->setMsgEvent(AVM_EDITCHARMSG, onEditCharMsg);
+    //edit.setWndProcedure(this->editWndProc);
+    //this->setMsgEvent(AVM_EDITCHARMSG, onEditCharMsg);
 }
 
 LRESULT CALLBACK AvListView::editWndProc(HWND wnd, UINT msg, 
