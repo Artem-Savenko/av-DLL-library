@@ -697,11 +697,11 @@ public:
 
 protected:
     static const int AvSubclassID = 1;
+    static const uint TIMER_AVWNDWRAP_LMB_DOWN = 1;
+    static const uint TIMER_AVLISTVIEW_LMB_UP = 2;
     const HWND hwnd;
     bool doubleClickHappened = false;
     bool tripleClickHappened = false;
-    const uint TIMER_AVWNDWRAP_LMB_DOWN = 1;
-    const uint TIMER_AVLISTVIEW_LMB_UP = 2;
     
     // user data
     std::vector<MsgEvent>* events;
