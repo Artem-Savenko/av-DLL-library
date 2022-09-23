@@ -695,9 +695,6 @@ public:
                      bool userDefined = true);
     void deleteMsgEvent(uint WM_message);
 
-    void setWndProcedure(WNDPROC wndProc);
-    void deleteWndProcedure();
-
 protected:
     static const int AvSubclassID = 1;
     const HWND hwnd;
@@ -708,8 +705,6 @@ protected:
     
     // user data
     std::vector<MsgEvent>* events;
-    // this is basically a normal wnd function, except it's not static and without CALLBACK
-    WNDPROC userWndProc{nullptr};
 
     // =============== mem.funcs
     static LRESULT CALLBACK newWndProc(HWND wnd, UINT msg,

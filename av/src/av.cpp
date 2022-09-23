@@ -1302,7 +1302,6 @@ AvWndWrap::~AvWndWrap()
     // DONE ↑↑↑
 
     RemovePropW(hwnd, L"AvDataLV"); // i know that's a bad solution, but i don't wanna implement rule of 5 for AvListView
-    deleteWndProcedure();
 }
 
 void AvWndWrap::setParent(HWND parent)
@@ -1489,17 +1488,6 @@ void AvWndWrap::deleteMsgEvent(uint WM_message)
             events->erase(events->begin() +i);
 }
 
-void AvWndWrap::deleteWndProcedure()
-{
-    userWndProc = nullptr;
-}
-
-void AvWndWrap::setWndProcedure(WNDPROC wndProc)
-{
-    deleteWndProcedure();
-    userWndProc = wndProc;
-}
-
 LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg, 
             WPARAM wParam, LPARAM lParam, UINT_PTR, DWORD_PTR data)
 {
@@ -1518,10 +1506,6 @@ LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg,
 
     // generate AVM_ messages
     This->generateAVMmsgs(msg, wParam, lParam);
-
-    // process user defined procedure
-    if(This->userWndProc)
-        return This->userWndProc(wnd, msg, wParam, lParam);
 
     return DefSubclassProc(wnd, msg, wParam, lParam);
 }
