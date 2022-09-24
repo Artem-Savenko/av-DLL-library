@@ -1299,9 +1299,6 @@ AvWndWrap::~AvWndWrap()
 {
     unsubclass();
     delete events;
-    // DONE ↑↑↑
-
-    RemovePropW(hwnd, L"AvDataLV"); // i know that's a bad solution, but i don't wanna implement rule of 5 for AvListView
 }
 
 void AvWndWrap::setParent(HWND parent)
@@ -1678,7 +1675,7 @@ AvListView::AvListView(HWND existingListView)
 void AvListView::initLV()
 {
     // save pointer to "this" as a AvListView object
-    SetPropW(hwnd, L"AvDataLV", HANDLE(this));
+    //SetPropW(hwnd, L"AvDataLV", HANDLE(this));
 
     initEdit();
     setExStyle(LVS_EX_DOUBLEBUFFER); // no flickering!
@@ -1975,19 +1972,19 @@ VOID CALLBACK AvListView::onLMBupTimer(HWND Hwnd, UINT message,
 {
     (void) message, dwTime;
 
-    AvListView *This = static_cast<AvListView*>
-                                (GetPropW(Hwnd, L"AvDataLV"));
+    //AvListView *This = static_cast<AvListView*>
+    //                            (GetPropW(Hwnd, L"AvDataLV"));
 
-    if(!This->lmbWasPressedDurTimer
-    && !This->doubleClickHappened) // it's a rename click!
-    {
-        SendMessage(This->hwnd, AVM_RENAME_CLICK, 0, 0);
-    }
+    //if(!This->lmbWasPressedDurTimer
+    //&& !This->doubleClickHappened) // it's a rename click!
+    //{
+    //    SendMessage(This->hwnd, AVM_RENAME_CLICK, 0, 0);
+    //}
 
-    This->lmbWasPressedDurTimer = false;
-    This->timerRenameRunning = false;
-    // make it one-time timer
-    KillTimer(Hwnd, iTimerID);
+    //This->lmbWasPressedDurTimer = false;
+    //This->timerRenameRunning = false;
+    //// make it one-time timer
+    //KillTimer(Hwnd, iTimerID);
 }
 
 void AvListView::saveLMBupPos(LPARAM lParam)
