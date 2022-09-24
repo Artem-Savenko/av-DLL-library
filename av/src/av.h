@@ -43,7 +43,8 @@ typedef unsigned int uint;
 typedef wchar_t * wstr;
 typedef const wchar_t * cwstr;
 typedef const char * cstr;
-using av_event_t = LRESULT(*)(WPARAM, LPARAM, bool* useRetValue);
+class AvWndWrap;
+using av_event_t = LRESULT(*)(AvWndWrap*, WPARAM, LPARAM, bool* useRetValue);
 
     // ### AvApp window messages
 
@@ -631,7 +632,7 @@ template class AvRectT<float>;
 template class AvRectT<double>;
 template class AvRectT<long>;
 
-// Just a wrapper for HWND. You can wrap/unwrap it as many times as you want
+// Just a wrapper for HWND. YOU CAN HAVE ONLY 1 ACTIVE WRAPPER PER HWND
 class EXPORT AvWndWrap
 {
 public:
@@ -691,7 +692,13 @@ public:
     uint getAllExStyles() const;
 
     void setMsgEvent(uint WM_message, av_event_t func);
+    void copyMsgEvents(AvWndWrap* sourceWndWithEvents);
     void deleteMsgEvent(uint WM_message);
+
+    std::wstring getTextStr() const;
+    cwstr getText() const;
+    void setText(const std::wstring& text);
+    void setText(cwstr text);
 
 protected:
     static const int AvSubclassID = 1;
@@ -712,6 +719,7 @@ protected:
     virtual void generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam);
     // for internal use (AvLib) only
     void setMsgEvent(uint WM_message, av_event_t func, bool userDefined);
+    void throwExcIfAlreadySubclassed() const;
     void subclass();
     void unsubclass();
     void onLMBdown(WPARAM wParam, LPARAM lParam); // for all triple clicks

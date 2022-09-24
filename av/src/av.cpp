@@ -6,6 +6,7 @@
 #include <windowsx.h>
 #include <dwmapi.h>
 #include <av.h>
+#include <exception>
 #include <assert.h>
 #include <vsstyle.h>
 #include <Shlwapi.h>
@@ -1291,6 +1292,7 @@ std::wstring AvTooltip::getText() const
 AvWndWrap::AvWndWrap(HWND hWnd)
     :hwnd(hWnd)
 {
+    throwExcIfAlreadySubclassed();
     subclass();
     events = new std::vector<MsgEvent>();
 }
@@ -1493,7 +1495,7 @@ LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg,
         if(msg == ev.wm_message && ev.func)
         {
             bool shouldReturn{false};
-            LRESULT result {ev.func(wParam, lParam, &shouldReturn)};
+            LRESULT result {ev.func(This, wParam, lParam, &shouldReturn)};
             if(shouldReturn)
                 return result;
         }
@@ -1531,6 +1533,29 @@ void AvWndWrap::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
     }
 }
 
+std::wstring AvWndWrap::getTextStr() const
+{
+    return { getText() };
+}
+
+cwstr AvWndWrap::getText() const
+{
+    static WCHAR buff[2048]{0};
+    buff[0] = 0;
+    GetWindowText(hwnd, buff, std::size(buff));
+    return buff;
+}
+
+void AvWndWrap::setText(const std::wstring& text)
+{
+    SetWindowText(hwnd, text.c_str());
+}
+
+void AvWndWrap::setText(cwstr text)
+{
+    SetWindowText(hwnd, text);
+}
+
 // for internal use (AvLib) only
 void AvWndWrap::setMsgEvent(uint WM_message, av_event_t func, 
                             bool userDefined)
@@ -1539,10 +1564,30 @@ void AvWndWrap::setMsgEvent(uint WM_message, av_event_t func,
         events->emplace_back(MsgEvent(WM_message, func, userDefined));
 }
 
+void AvWndWrap::throwExcIfAlreadySubclassed() const
+{
+    static DWORD d{};
+    if(GetWindowSubclass(hwnd, newWndProc, UINT_PTR(AvSubclassID), &d))
+    {
+        av::msg(L"2 AvWndWraps to the same HWND detected!");
+        throw std::exception("Subclassing window failed.\n"
+                             "It means, that you have 2 or more instances, "
+                             "which is not allowed in AvLid.");
+    }
+}
+
+void AvWndWrap::copyMsgEvents(AvWndWrap* sourceWndWithEvents)
+{
+    delete events;
+
+    events = new std::vector<MsgEvent>();
+    *events = *sourceWndWithEvents->events;
+}
+
 void AvWndWrap::subclass()
 {
-    SetWindowSubclass(hwnd, newWndProc, UINT_PTR(AvSubclassID), 
-                      DWORD_PTR(this));
+    SetWindowSubclass(hwnd, newWndProc,
+                      UINT_PTR(AvSubclassID), DWORD_PTR(this));
 }
 
 void AvWndWrap::onLMBdown(WPARAM wParam, LPARAM lParam)
@@ -1965,6 +2010,7 @@ void AvListView::onLMBup(WPARAM, LPARAM lParam)
 VOID CALLBACK AvListView::onLMBupTimer(HWND Hwnd, UINT,
                                          UINT iTimerID, DWORD)
 {
+    (void) (Hwnd, iTimerID);
     //AvListView *This = static_cast<AvListView*>
     //                            (GetPropW(Hwnd, L"AvDataLV"));
 
