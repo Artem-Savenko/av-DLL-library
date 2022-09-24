@@ -1529,8 +1529,6 @@ void AvWndWrap::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
 
         case WM_LBUTTONUP:    onLMBup(wParam, lParam);      break;
     }
-
-    // and here will be stuff for all components without exceptions
 }
 
 // for internal use (AvLib) only
