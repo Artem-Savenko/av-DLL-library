@@ -738,9 +738,6 @@ public:
     AvEdit(av::WinType type, HWND parentOrExistingEdit, 
            uint WS_additionalStyles = 0);
 
-    void setText(cwstr text);
-    std::wstring getText() const;
-
     void selectAll();
 
 private:

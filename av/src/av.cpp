@@ -1942,7 +1942,7 @@ void AvListView::onEditCharMsg(WPARAM vkCode, LPARAM msg,
     if( (vkCode == VK_RETURN || msg == WM_KILLFOCUS)
     &&  This->edit.isVisible())
     {
-        This->setItem(This->edit.getText().c_str(),
+        This->setItem(This->edit.getText(),
                       This->savedLMBupPos.row, This->savedLMBupPos.col);
     }
 
@@ -1963,7 +1963,7 @@ void AvListView::onEditCharMsg(WPARAM vkCode, LPARAM msg,
         if(This->itemExists(newInd))
         {
             // apply current edit text
-            This->setItem(This->edit.getText().c_str(),
+            This->setItem(This->edit.getText(),
                      This->savedLMBupPos.row, This->savedLMBupPos.col);
 
             This->savedLMBupPos = newInd;
@@ -2245,20 +2245,6 @@ AvEdit::AvEdit(av::WinType type, HWND wnd, uint WS_additionalStyles)
     // come on, an edit with system font? Let's fix that!
     if(type == av::WinType::Parent)
         SetWindowFont(hwnd, GetWindowFont(wnd), true);
-}
-
-void AvEdit::setText(cwstr text)
-{
-    SetWindowTextW(hwnd, text);
-}
-
-std::wstring AvEdit::getText() const
-{
-    static WCHAR buff[MAX_EDIT_LEN] {0};
-    buff[0] = 0; // reset contents of buffer
-
-    GetWindowTextW(hwnd, buff, MAX_EDIT_LEN);
-    return buff;
 }
 
 void AvEdit::selectAll()
