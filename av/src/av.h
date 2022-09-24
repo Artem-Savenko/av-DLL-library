@@ -639,13 +639,17 @@ class EXPORT AvWndWrap
 {
 public:
     AvWndWrap(HWND hWnd);
+    
+    // rule of 5
     ~AvWndWrap();
-    operator HWND() {return hwnd;}
-    // delete stuff that make no sense
-    AvWndWrap(const AvWndWrap& other) = delete;
-    AvWndWrap(AvWndWrap&& other) = delete;
+    // don't copy or move AvWndWrap, because it's dumb
+    AvWndWrap(const AvWndWrap& other)      = delete;
     void operator=(const AvWndWrap& other) = delete;
-    void operator=(AvWndWrap&& other) = delete;
+    AvWndWrap(AvWndWrap&& other)           = delete;
+    void operator=(AvWndWrap&& other)      = delete;
+
+
+    operator HWND() {return hwnd;}
 
     // equality for all Av Windows means that they have the same HWND
     bool operator==(const AvWndWrap& rhs) const { return hwnd == rhs.hwnd; }
