@@ -1554,19 +1554,15 @@ void AvWndWrap::onLMBdown(WPARAM wParam, LPARAM lParam)
         SendMessage(hwnd, AVM_TRIPLE_CLICK, wParam, lParam);
 }
 
-void AvWndWrap::onLMBup(WPARAM wParam, LPARAM lParam) const
+void AvWndWrap::onLMBup(WPARAM, LPARAM) const
 {
-    (void) wParam, lParam;
-
     if (isRenameClick())   // rename click for other components
         SendMessage(hwnd, AVM_RENAME_CLICK, 0, 0);    
 }
 
-VOID CALLBACK AvWndWrap::onLMBdownTimer(HWND hwnd, UINT message,
-                UINT iTimerID, DWORD dwTime) // for LV jerk butts
+VOID CALLBACK AvWndWrap::onLMBdownTimer(HWND hwnd, UINT, 
+                           UINT iTimerID, DWORD) // for LV jerk butts
 {
-    (void) dwTime, message;
-
     // wait until the user releases the button anywhere...
     if(!(GetKeyState(VK_LBUTTON) < 0))
     {
@@ -1929,10 +1925,8 @@ void AvListView::onEditCharMsg(WPARAM vkCode, LPARAM msg,
 }
 
 // static
-void AvListView::hideEdit(WPARAM wParam, LPARAM lParam, 
-                          void* thisAvWndPtr)
+void AvListView::hideEdit(WPARAM, LPARAM, void* thisAvWndPtr)
 {
-    (void)wParam, lParam;
     AvListView* lv = static_cast<AvListView*>(thisAvWndPtr);
 
     lv->edit.setVisible(false);
@@ -1950,10 +1944,8 @@ void AvListView::onLMBdown(WPARAM wParam, LPARAM lParam)
 }
 
 // overloading because ListView needs a different logic!
-void AvListView::onLMBup(WPARAM wParam, LPARAM lParam)
+void AvListView::onLMBup(WPARAM, LPARAM lParam)
 {
-    (void) wParam;
-
     // hm, seems like it's going be a rename click!
         saveLMBupPos(lParam);
     if (selItemBeforeLMBdown != -1
@@ -1967,11 +1959,9 @@ void AvListView::onLMBup(WPARAM wParam, LPARAM lParam)
     }
 }
 
-VOID CALLBACK AvListView::onLMBupTimer(HWND Hwnd, UINT message,
-                                         UINT iTimerID, DWORD dwTime)
+VOID CALLBACK AvListView::onLMBupTimer(HWND Hwnd, UINT,
+                                         UINT iTimerID, DWORD)
 {
-    (void) message, dwTime;
-
     //AvListView *This = static_cast<AvListView*>
     //                            (GetPropW(Hwnd, L"AvDataLV"));
 
@@ -1995,10 +1985,8 @@ void AvListView::saveLMBupPos(LPARAM lParam)
 }
 
 // static
-void AvListView::onRenameClick(WPARAM wParam, LPARAM lParam,
-                               void* thisAvWndPtr)
+void AvListView::onRenameClick(WPARAM, LPARAM, void* thisAvWndPtr)
 {
-    (void) wParam, lParam;
     AvListView* This = static_cast<AvListView*>(thisAvWndPtr);
 
     This->editItem(This->savedLMBupPos);
@@ -2054,10 +2042,8 @@ TableIndex AvListView::getItemIndexByCoords(int x, int y) const
     return itemIndex;
 }
 
-bool AvListView::isRenameClick(WPARAM wParam, LPARAM lParam) const
+bool AvListView::isRenameClick(WPARAM, LPARAM) const
 {
-    (void) wParam, lParam;
-
     bool isRenClick = false;
     static const int dblClickTime = GetDoubleClickTime();
     
