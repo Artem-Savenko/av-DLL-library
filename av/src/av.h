@@ -71,13 +71,10 @@ struct MsgEvent
 {
     uint wm_message;
     av_event_t func;
-    AvWndWrap* targetWnd;
-    bool userDefined; // if you're a user, always use TRUE
+    bool userDefined; // set this to FALSE if it's a default AvWnd message
 
-    MsgEvent(uint WM_Message, av_event_t funcPtr,
-             AvWndWrap* TargetWnd, bool UserDefined)
-        :wm_message(WM_Message), func(funcPtr), 
-        targetWnd(TargetWnd), userDefined(UserDefined)
+    MsgEvent(uint WM_Message, av_event_t funcPtr, bool UserDefined)
+        :wm_message(WM_Message), func(funcPtr), userDefined(UserDefined)
     {}
 };
 
@@ -693,10 +690,7 @@ public:
     uint getAllStyles() const;
     uint getAllExStyles() const;
 
-    void setMsgEvent(uint WM_message, 
-                     av_event_t func,
-                     AvWndWrap* targetWnd = nullptr,
-                     bool userDefined = true);
+    void setMsgEvent(uint WM_message, av_event_t func);
     void deleteMsgEvent(uint WM_message);
 
 protected:
@@ -716,6 +710,8 @@ protected:
     static VOID CALLBACK onLMBdownTimer(HWND hwnd, UINT message,
                                  UINT iTimerID, DWORD dwTime);
     virtual void generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam);
+    // for internal use (AvLib) only
+    void setMsgEvent(uint WM_message, av_event_t func, bool userDefined);
     void subclass();
     void unsubclass();
     void onLMBdown(WPARAM wParam, LPARAM lParam); // for all triple clicks

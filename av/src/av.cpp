@@ -1467,14 +1467,11 @@ uint AvWndWrap::getAllExStyles() const
     return GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
 }
 
-void AvWndWrap::setMsgEvent(uint WM_message, 
-                            av_event_t func,
-                            AvWndWrap* targetWnd,
-                            bool userDefined)
+// user version
+void AvWndWrap::setMsgEvent(uint WM_message, av_event_t func)
 {
     if(func)
-        events->emplace_back(MsgEvent(WM_message, func, 
-                                      targetWnd, userDefined));
+        events->emplace_back(MsgEvent(WM_message, func, true));
 }
 
 void AvWndWrap::deleteMsgEvent(uint WM_message)
@@ -1534,6 +1531,14 @@ void AvWndWrap::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
     }
 
     // and here will be stuff for all components without exceptions
+}
+
+// for internal use (AvLib) only
+void AvWndWrap::setMsgEvent(uint WM_message, av_event_t func, 
+                            bool userDefined)
+{
+    if(func)
+        events->emplace_back(MsgEvent(WM_message, func, userDefined));
 }
 
 void AvWndWrap::subclass()
