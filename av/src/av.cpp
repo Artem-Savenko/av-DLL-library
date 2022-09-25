@@ -1569,7 +1569,7 @@ void AvWndWrap::throwExcIfAlreadySubclassed() const
     static DWORD d{};
     if(GetWindowSubclass(hwnd, newWndProc, UINT_PTR(AvSubclassID), &d))
     {
-        av::msg(L"2 AvWndWraps to the same HWND detected!");
+        assert(false && "Subclassing window failed.");
         throw std::exception("Subclassing window failed.\n"
                              "It means, that you have 2 or more instances, "
                              "which is not allowed in AvLid.");
