@@ -147,7 +147,6 @@ namespace av
 
     enum class WinType
     {
-        Topmost = 0, // same as Existing
         Existing = 0,
         Parent,
         Child

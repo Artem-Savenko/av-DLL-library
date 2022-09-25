@@ -2234,9 +2234,8 @@ void AvListView::moveItem(int index, av::Direction dir)
         swapItems(index, index +1);
 }
 
-// if topmost is passed, then "wnd" is an existing Edit
 AvEdit::AvEdit(av::WinType type, HWND wnd, uint WS_additionalStyles)
-    :AvWndWrap(type == av::WinType::Topmost
+    :AvWndWrap(type == av::WinType::Existing
                ? wnd
                : CreateWindowExW(0, WC_EDITW, L"avEdit",
                     ES_LEFT | WS_CHILD | WS_additionalStyles,
