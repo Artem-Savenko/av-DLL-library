@@ -3,6 +3,7 @@
  * Created: 3/29/2021 4:38:45 PM */
 
 #pragma once
+#pragma warning( disable:4251 ) // to get rid of warning about "needs to have a DLL interface"
 
     // ##### macro definitions
 #if defined(AV_EXPORT)
