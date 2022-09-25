@@ -152,6 +152,24 @@ namespace av
         Child
     };
 
+    enum CreateFlag
+    {
+        none_           = 0,
+        class_          = 1 << 0,
+        text            = 1 << 1,
+        x               = 1 << 2,
+        y               = 1 << 3,
+        cx              = 1 << 4,
+        cy              = 1 << 5,
+        instance        = 1 << 6,
+        style           = 1 << 7,
+        exStyle         = 1 << 8,
+        menu            = 1 << 9,
+        createParams    = 1 << 10,
+        parent          = 1 << 11,
+        all             = 1 << 12,
+    };
+
         // #### booleans
     EXPORT bool isClassicThemeOn();
     EXPORT bool isCurrentThemeNameEmpty();
@@ -638,7 +656,7 @@ public:
     AvWndWrap(HWND hWnd);
     
     // rule of 5
-    ~AvWndWrap();
+    virtual ~AvWndWrap();
     // don't copy or move AvWndWrap, because it's dumb
     AvWndWrap(const AvWndWrap& other)      = delete;
     void operator=(const AvWndWrap& other) = delete;
@@ -727,6 +745,16 @@ protected:
     bool isTripleClick() const;
     // if you don't need the user to press in the same place 2nd time, pass zeros
     bool isRenameClick() const;
+};
+
+
+
+class AvWnd: public AvWndWrap
+{
+public:
+    AvWnd(const CREATESTRUCTW& params);
+    //virtual ~AvWnd();
+    //AvWnd(const AvWnd& o);
 };
 
 

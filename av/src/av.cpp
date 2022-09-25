@@ -2293,3 +2293,7 @@ void av::setWndText(HWND wnd, cwstr text)
     SetWindowTextW(wnd, text);
 }
 
+AvWnd::AvWnd(const CREATESTRUCTW&)
+    :AvWndWrap(0)
+{
+}
