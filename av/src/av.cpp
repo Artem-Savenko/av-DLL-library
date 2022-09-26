@@ -5,6 +5,7 @@
 
 #include <windowsx.h>
 #include <dwmapi.h>
+#include <ShlObj.h>
 #include <av.h>
 #include <exception>
 #include <assert.h>
@@ -66,6 +67,24 @@ std::wstring av::getExePath()
     wchar_t buffer[MAX_PATH];
     GetModuleFileNameW(0, buffer, MAX_PATH);
     return buffer;
+}
+
+cwstr av::getAbsPath(cwstr relPath)
+{
+    static WCHAR buff[2048]{0};
+    buff[0] = 0;
+    GetFullPathName(relPath, std::size(buff), buff, 0);
+
+    return {buff};
+}
+
+cwstr av::delFileName(cwstr pathWithFile)
+{
+    static WCHAR buff[MAX_PATH]{0};
+    lstrcpyW(buff, pathWithFile);
+    PathRemoveFileSpec(buff);
+    
+    return buff;
 }
 
 std::wstring av::getExeDir()
@@ -371,6 +390,14 @@ av::Modifier av::getModifiers()
     return (Modifier)pressedMods;
 }
 
+std::wstring av::getTempPath()
+{
+    static WCHAR buff[1024]{0};
+    buff[0] = 0;
+    GetTempPath(std::size(buff), buff);
+    return {buff};
+}
+
 void av::copyToClipboard(cwstr string)
 {
     int byteCount = (lstrlenW(string) +1) *sizeof(wchar_t); // +1 for "NULL"
@@ -389,6 +416,13 @@ void av::copyToClipboard(cwstr string)
     }
 
     CloseClipboard();
+}
+
+void av::createDir(cwstr path)
+{
+    assert (lstrlenW(path) < 248 
+            && "Can't create dir because path is too long!");
+    SHCreateDirectoryExW(0, path, 0);
 }
 
 void av::msg(cwstr text, HWND owner)
@@ -806,25 +840,6 @@ void av::setWndWidth(HWND hwnd, int width)
 void av::setWndHeight(HWND hwnd, int height)
 {
     SetWindowPos(hwnd, 0, 0, 0, getWndWidth(hwnd), height, SWP_NOZORDER | SWP_NOMOVE);
-}
-
-void av::tryToOpenCHM(const wchar_t *path, HWND hwnd)
-{
-    if(!PathFileExists(path))
-        MessageBox(hwnd, 
-                   (L"Oh no! Help file was not found!"
-                   "\nPlease ensure that file exists:\n"
-                   + std::wstring(path)).c_str(),
-                   L"File was not found", MB_OK | MB_ICONERROR);
-    else if(av::strContains(path, L'#') || av::strContains(path, L'%'))
-        MessageBox(hwnd, 
-                   L"Oh no! The path to this program has \'#\' "
-                   "or \'%\' character in it.\nPlease remove the characters "
-                   "or move this program with its files to another folder "
-                   "in order to view the help file.",
-                   L"File can not be opened!", MB_OK | MB_ICONINFORMATION);
-    else
-        HtmlHelpW(hwnd, path, HH_DISPLAY_TOPIC, 0);
 }
 
 void av::toggleFullScreen(HWND hwnd)
@@ -2296,4 +2311,33 @@ void av::setWndText(HWND wnd, cwstr text)
 AvWnd::AvWnd(const CREATESTRUCTW&)
     :AvWndWrap(0)
 {
+}
+
+AvChmFile::AvChmFile(cwstr path, cwstr nameWOspacesEtc)
+    :relPath(path),
+     robustName(nameWOspacesEtc)
+{
+    tempPathDir = {av::getTempPath() +L"AvApp\\"};
+    tempPath = tempPathDir + nameWOspacesEtc;
+}
+
+void AvChmFile::createInTemp()
+{
+    av::createDir(tempPathDir.c_str());
+    
+    CopyFile(av::getAbsPath(relPath.c_str()), tempPath.c_str(), true);
+}
+
+void AvChmFile::deleteFromTemp()
+{
+    DeleteFile(tempPath.c_str());
+    
+    if(PathIsDirectoryEmptyW(tempPathDir.c_str()))
+        RemoveDirectory(tempPathDir.c_str());
+}
+
+void AvChmFile::open(HWND owner)
+{
+    HtmlHelpW(owner, (tempPathDir + robustName).c_str(), 
+              HH_DISPLAY_TOPIC, 0);
 }

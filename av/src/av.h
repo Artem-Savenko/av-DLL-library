@@ -200,6 +200,8 @@ namespace av
     EXPORT SIZE getMinimizeBtnSize(HWND hwnd);
     EXPORT std::wstring getClassName(HWND hwnd);
     EXPORT std::wstring getExePath();
+    EXPORT cwstr getAbsPath(cwstr relPath);
+    EXPORT cwstr delFileName(cwstr pathWithFile);
     EXPORT std::wstring getExeDir();
     EXPORT std::wstring getEditText(HWND edit);     // limited to 2048 Tchars
     EXPORT void toggleFullScreen(HWND hwnd);
@@ -209,8 +211,8 @@ namespace av
     EXPORT void setWndPos(HWND hwnd, int left, int top);
     EXPORT void setWndWidth(HWND hwnd, int width);
     EXPORT void setWndHeight(HWND hwnd, int height);
-    EXPORT void tryToOpenCHM(const wchar_t *path, HWND hwnd);
     EXPORT void copyToClipboard(cwstr string);  // just copies string to clipboard
+    EXPORT void createDir(cwstr path);
 
     template <typename Type>
     std::wstring numToStr(Type number, int radix = 10) 
@@ -230,6 +232,7 @@ namespace av
 
     EXPORT void msg(cwstr text, HWND owner = 0);
     EXPORT Modifier getModifiers();
+    EXPORT std::wstring getTempPath();
 
     static cwstr endl = L"\n";
 
@@ -851,4 +854,19 @@ private:
     static void hideEdit(WPARAM wp, LPARAM lp, void* thisAvWndPtr);
     static VOID CALLBACK onLMBupTimer(HWND hwnd, UINT message,
                                         UINT iTimerID, DWORD dwTime);
+};
+
+class EXPORT AvChmFile
+{
+public:
+    AvChmFile(cwstr path, cwstr nameWOspacesEtc);
+
+    void createInTemp();    // copies the file from working dir into windows temp dir
+    void deleteFromTemp();  // deletes the file from windows temp dir
+    void open(HWND owner);  // opens the file from windows temp dir
+private:
+    std::wstring relPath;
+    std::wstring tempPath;     // path in windows temp dir
+    std::wstring tempPathDir;  // directory in windows temp dir
+    std::wstring robustName;   // name that doesn't have spaces, special symbols, etc.
 };
