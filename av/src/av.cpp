@@ -2308,9 +2308,26 @@ void av::setWndText(HWND wnd, cwstr text)
     SetWindowTextW(wnd, text);
 }
 
-AvWnd::AvWnd(const CREATESTRUCTW&)
-    :AvWndWrap(0)
+AvWnd::AvWnd(const CREATESTRUCTW& cs, av::CreateFlag flags)
+    :AvWndWrap(CreateWindowEx(
+        flags & av::exStyle      ? cs.dwExStyle      : 0,
+        flags & av::class_       ? cs.lpszClass      : WC_BUTTON,
+        flags & av::text         ? cs.lpszName       : L"",
+        flags & av::style        ? cs.style          : WS_VISIBLE,
+        flags & av::x_pos        ? cs.x              : 0,
+        flags & av::y_pos        ? cs.y              : 0,
+        flags & av::cx           ? cs.cx             : 100,
+        flags & av::cy           ? cs.cy             : 70,
+        flags & av::parent       ? cs.hwndParent     : NULL,
+        flags & av::menu         ? cs.hMenu          : 0,
+        flags & av::instance     ? cs.hInstance      : avInst,
+        flags & av::createParams ? cs.lpCreateParams : nullptr))
 {
+}
+
+AvWnd::~AvWnd()
+{
+    DestroyWindow(hwnd);
 }
 
 AvChmFile::AvChmFile(cwstr path, cwstr nameWOspacesEtc)

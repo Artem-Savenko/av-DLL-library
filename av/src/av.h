@@ -158,8 +158,8 @@ namespace av
         none_           = 0,
         class_          = 1 << 0,
         text            = 1 << 1,
-        x               = 1 << 2,
-        y               = 1 << 3,
+        x_pos           = 1 << 2,
+        y_pos           = 1 << 3,
         cx              = 1 << 4,
         cy              = 1 << 5,
         instance        = 1 << 6,
@@ -168,7 +168,8 @@ namespace av
         menu            = 1 << 9,
         createParams    = 1 << 10,
         parent          = 1 << 11,
-        all             = 1 << 12,
+        
+        ALL = none_||class_||x_pos||y_pos||cx||cy||instance||style||exStyle||menu||createParams||parent,
     };
 
         // #### booleans
@@ -753,12 +754,11 @@ protected:
 
 
 
-class AvWnd: public AvWndWrap
+class EXPORT AvWnd: public AvWndWrap
 {
 public:
-    AvWnd(const CREATESTRUCTW& params);
-    //virtual ~AvWnd();
-    //AvWnd(const AvWnd& o);
+    AvWnd(const CREATESTRUCTW& params, av::CreateFlag flags);
+    virtual ~AvWnd();
 };
 
 
