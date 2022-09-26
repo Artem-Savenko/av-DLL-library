@@ -68,7 +68,6 @@ const uint AVM_EDITCHARMSG = RegisterWindowMessageW(L"AVM_EDITCHARMSG");
 // (because standard LV jerk doesn't send one)
 const uint AVM_LV_LBUTTONUP = RegisterWindowMessageW(L"AVM_LV_LBUTTONUP");
 
-class EXPORT AvWndWrap; // forward decl. for MsgEvent
 struct MsgEvent
 {
     uint wm_message;
