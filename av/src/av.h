@@ -728,6 +728,7 @@ protected:
     const HWND hwnd;
     bool doubleClickHappened = false;
     bool tripleClickHappened = false;
+    LRESULT retValue{}; // used only in newWndProc;
     
     // user data
     std::vector<MsgEvent>* events;
@@ -739,6 +740,7 @@ protected:
                                  UINT iTimerID, DWORD dwTime);
     virtual void generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam);
     // for internal use (AvLib) only
+    bool handleUserEvents(UINT msg, WPARAM wParam, LPARAM lParam);
     void setMsgEvent(uint WM_message, av_event_t func, bool userDefined);
     void throwExcIfAlreadySubclassed() const;
     void subclass();

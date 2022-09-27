@@ -1505,17 +1505,8 @@ LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg,
     AvWndWrap* This = reinterpret_cast<AvWndWrap*>(data);
     assert(This);
     
-    // handle user set events
-    for(MsgEvent& ev : *This->events)
-        if(msg == ev.wm_message && ev.func)
-        {
-            bool shouldReturn{false};
-            LRESULT result {ev.func(This, wParam, lParam, &shouldReturn)};
-            if(shouldReturn)
-                return result;
-        }
-
-    // generate AVM_ messages
+    if(This->handleUserEvents(msg, wParam, lParam))
+        return This->retValue;
     This->generateAVMmsgs(msg, wParam, lParam);
 
     return DefSubclassProc(wnd, msg, wParam, lParam);
@@ -1569,6 +1560,19 @@ void AvWndWrap::setText(const std::wstring& text)
 void AvWndWrap::setText(cwstr text)
 {
     SetWindowText(hwnd, text);
+}
+
+bool AvWndWrap::handleUserEvents(UINT msg, WPARAM wParam, LPARAM lParam)
+{
+    for(MsgEvent& ev : *events)
+        if(msg == ev.wm_message && ev.func)
+        {
+            bool shouldReturn{false};
+            retValue = {ev.func(this, wParam, lParam, &shouldReturn)};
+            if(shouldReturn)
+                return true;
+        }
+    return false;
 }
 
 // for internal use (AvLib) only
