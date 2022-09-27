@@ -1562,6 +1562,14 @@ void AvWndWrap::setText(cwstr text)
     SetWindowText(hwnd, text);
 }
 
+void AvWndWrap::setDblClicks(bool enable)
+{
+    DWORD currStyle = GetClassLong(hwnd, GCL_STYLE);
+    currStyle = enable ? currStyle | CS_DBLCLKS
+                       : currStyle & ~CS_DBLCLKS;
+    SetClassLong(hwnd, GCL_STYLE, currStyle);
+}
+
 bool AvWndWrap::handleUserEvents(UINT msg, WPARAM wParam, LPARAM lParam)
 {
     for(MsgEvent& ev : *events)

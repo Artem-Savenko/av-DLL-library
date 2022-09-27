@@ -720,6 +720,7 @@ public:
     cwstr getText() const;
     void setText(const std::wstring& text);
     void setText(cwstr text);
+    void setDblClicks(bool enable);
 
 protected:
     static const int AvSubclassID = 1;
