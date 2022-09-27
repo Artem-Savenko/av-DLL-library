@@ -2106,33 +2106,6 @@ TableIndex AvListView::getItemIndexByCoords(int x, int y) const
     return itemIndex;
 }
 
-bool AvListView::isRenameClick(WPARAM, LPARAM) const
-{
-    bool isRenClick = false;
-    static const int dblClickTime = GetDoubleClickTime();
-    
-    static int click1 = 0;
-    int click2 = GetTickCount();
-
-    if (doubleClickHappened || tripleClickHappened)
-    {
-        click1 = 0;
-        isRenClick = false;
-    }
-    else if (click1 && click2 - click1 > dblClickTime) // it's a rename click!
-    {
-        click1 = 0;
-        isRenClick = true;
-    }
-    else
-    {
-        click1 = click2;
-        isRenClick = false;
-    }
-
-    return isRenClick;
-}
-
 bool AvListView::itemExists(const TableIndex& tableInd) const
 {
     return itemExists(tableInd.row, tableInd.col);

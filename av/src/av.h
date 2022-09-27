@@ -845,7 +845,6 @@ private:
     void initLV();
     void editItem(const TableIndex& index); // pops an edit box over the item
     void saveLMBupPos(LPARAM lParam);
-    bool isRenameClick(WPARAM wParam, LPARAM lParam) const;
     static LRESULT CALLBACK editWndProc(HWND wnd, UINT msg,
                                         WPARAM wParam, LPARAM lParam);
     static void onEditCharMsg(WPARAM vkCode, LPARAM msg, void* thisAvWndPtr);
