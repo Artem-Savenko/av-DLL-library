@@ -233,6 +233,7 @@ namespace av
     EXPORT void msg(cwstr text, HWND owner = 0);
     EXPORT Modifier getModifiers();
     EXPORT std::wstring getTempPath();
+    EXPORT HWND createWnd(const CREATESTRUCTW& cs, av::CreateFlag flags);
 
     static cwstr endl = L"\n";
 
@@ -754,7 +755,16 @@ protected:
     bool isRenameClick() const;
 };
 
+// default Avtem Edit control
+class EXPORT AvEditWrap: public AvWndWrap
+{
+public:
+    AvEditWrap(HWND existingWnd);
 
+    void selectAll();
+private:
+    void installTripleClick();
+};
 
 class EXPORT AvWnd: public AvWndWrap
 {
@@ -764,17 +774,18 @@ public:
 };
 
 
-class EXPORT AvEdit : public AvWndWrap
+class EXPORT AvEdit: public AvEditWrap
 {
 public:
-// classy stuff
-    AvEdit(av::WinType type, HWND parentOrExistingEdit, 
-           uint WS_additionalStyles = 0);
-
-    void selectAll();
+    AvEdit();
+    //AvEdit(const CREATESTRUCTW& Params, av::CreateFlag Flags);
+    virtual ~AvEdit();
 
 private:
-    static constexpr uint MAX_EDIT_LEN = 2048;
+    static const CREATESTRUCT createStruct;
+    static const av::CreateFlag flags;
+
+    static CREATESTRUCT getDefCreateStruct();
 };
 
 // fully stand-alone ListView window
