@@ -32,6 +32,9 @@ HDC  AvDoubleBuffer::mHdcDest{0};
 HDC  AvDoubleBuffer::mHdcMem{0};
 HBITMAP AvDoubleBuffer::mHBmp{0};
 HBRUSH AvDoubleBuffer::mBrush = CreateSolidBrush(av::pink);
+const CREATESTRUCTW AvEdit::defCreateStruct{AvEdit::getDefCreateStruct()};
+const av::CreateFlag AvEdit::defFlags {AvEdit::getDefCreateFlags()};
+HFONT defaultDialogFont{privFuncs::createDefaultFont()};
 
 // =====================================
 
@@ -398,6 +401,23 @@ std::wstring av::getTempPath()
     return {buff};
 }
 
+HWND av::createWnd(const CREATESTRUCTW& cs, av::CreateFlag defFlags)
+{
+    return CreateWindowEx(
+        defFlags & av::exStyle      ? cs.dwExStyle      : 0,
+        defFlags & av::class_       ? cs.lpszClass      : WC_BUTTON,
+        defFlags & av::text         ? cs.lpszName       : L"",
+        defFlags & av::style        ? cs.style          : WS_VISIBLE,
+        defFlags & av::x_pos        ? cs.x              : 0,
+        defFlags & av::y_pos        ? cs.y              : 0,
+        defFlags & av::cx           ? cs.cx             : 100,
+        defFlags & av::cy           ? cs.cy             : 70,
+        defFlags & av::parent       ? cs.hwndParent     : NULL,
+        defFlags & av::menu         ? cs.hMenu          : 0,
+        defFlags & av::instance     ? cs.hInstance      : avInst,
+        defFlags & av::createParams ? cs.lpCreateParams : nullptr);
+}
+
 void av::copyToClipboard(cwstr string)
 {
     int byteCount = (lstrlenW(string) +1) *sizeof(wchar_t); // +1 for "NULL"
@@ -435,6 +455,7 @@ void AvTitleBtn::onDllAttach()
     titleBtns = new std::vector <AvTitleBtn*> ();
     loadDefaultIcons();
     installHook();
+    CoInitialize(0); // for ctrl+backspace in edits
 
     trackMouseEvent.cbSize = sizeof(trackMouseEvent);
     trackMouseEvent.dwFlags = TME_LEAVE;
@@ -719,6 +740,7 @@ void AvTitleBtn::onDllDetach()
 
     unloadDefaultIcons();
     uninstallHook();
+    DeleteObject(defaultDialogFont);
 }
 
 AvTitleBtn::~AvTitleBtn()
@@ -1505,9 +1527,10 @@ LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg,
     AvWndWrap* This = reinterpret_cast<AvWndWrap*>(data);
     assert(This);
     
+    This->generateAVMmsgs(msg, wParam, lParam);
+
     if(This->handleUserEvents(msg, wParam, lParam))
         return This->retValue;
-    This->generateAVMmsgs(msg, wParam, lParam);
 
     return DefSubclassProc(wnd, msg, wParam, lParam);
 }
@@ -1729,7 +1752,7 @@ AvListView::AvListView()
     :AvWndWrap(CreateWindowExW(0, WC_LISTVIEWW, 0,
                 WS_VISIBLE | LVS_REPORT,
                 0, 0, 200, 50, 0, 0, avInst, 0)),
-     edit(av::WinType::Parent, hwnd)
+     edit()
 {
     addColumn(L"ITEM"); // we're adding one column because i always forget to do it
     
@@ -1738,7 +1761,7 @@ AvListView::AvListView()
 
 AvListView::AvListView(HWND existingListView)
     :AvWndWrap(existingListView),
-     edit(av::WinType::Parent, existingListView, WS_BORDER)
+     edit()
 {
     initLV();
 }
@@ -1749,6 +1772,11 @@ void AvListView::initLV()
     //SetPropW(hwnd, L"AvDataLV", HANDLE(this));
 
     initEdit();
+    //this->setMsgEvent(AVM_RENAME_CLICK, onRenameClick, nullptr, false);
+    //// we don't scroll ListView while editing items!
+    //this->setMsgEvent(WM_HSCROLL, hideEdit, nullptr, false);
+    //this->setMsgEvent(WM_VSCROLL, hideEdit, nullptr, false);
+    //this->setMsgEvent(WM_MOUSEWHEEL, hideEdit, nullptr, false);
     setExStyle(LVS_EX_DOUBLEBUFFER); // no flickering!
 }
 
@@ -1897,13 +1925,6 @@ void AvListView::deleteExStyle(uint exStyle)
 
 void AvListView::initEdit()
 {
-    //this->setMsgEvent(AVM_RENAME_CLICK, onRenameClick, nullptr, false);
-    //
-    //// we don't scroll ListView while editing items!
-    //this->setMsgEvent(WM_HSCROLL, hideEdit, nullptr, false);
-    //this->setMsgEvent(WM_VSCROLL, hideEdit, nullptr, false);
-    //this->setMsgEvent(WM_MOUSEWHEEL, hideEdit, nullptr, false);
-
     //edit.setWndProcedure(this->editWndProc);
     //this->setMsgEvent(AVM_EDITCHARMSG, onEditCharMsg);
 }
@@ -2234,21 +2255,25 @@ void AvListView::moveItem(int index, av::Direction dir)
         swapItems(index, index +1);
 }
 
-AvEdit::AvEdit(av::WinType type, HWND wnd, uint WS_additionalStyles)
-    :AvWndWrap(type == av::WinType::Existing
-               ? wnd
-               : CreateWindowExW(0, WC_EDITW, L"avEdit",
-                    ES_LEFT | WS_CHILD | WS_additionalStyles,
-                    0, 0, 100, 50, wnd, 0, avInst, 0))
-{
-    // come on, an edit with system font? Let's fix that!
-    if(type == av::WinType::Parent)
-        SetWindowFont(hwnd, GetWindowFont(wnd), true);
-}
-
-void AvEdit::selectAll()
+void AvEditWrap::selectAll()
 {
     Edit_SetSel(hwnd, 0, (LPARAM)-1);
+}
+
+
+void AvEditWrap::installTripleClick()
+{
+    setMsgEvent(WM_LBUTTONDOWN, []
+        (AvWndWrap* wnd, WPARAM, LPARAM, bool* shouldRet)
+        {
+            AvEditWrap* edit{reinterpret_cast<AvEditWrap*>(wnd)};
+            if(!edit->tripleClickHappened)
+                return LRESULT(0);
+
+            edit->selectAll();
+            *shouldRet = true;
+            return LRESULT(0); // prevent selecting on triple clicks!
+        });
 }
 
 // WND MUST HAVE SOME TEXT
@@ -2293,20 +2318,8 @@ void av::setWndText(HWND wnd, cwstr text)
     SetWindowTextW(wnd, text);
 }
 
-AvWnd::AvWnd(const CREATESTRUCTW& cs, av::CreateFlag flags)
-    :AvWndWrap(CreateWindowEx(
-        flags & av::exStyle      ? cs.dwExStyle      : 0,
-        flags & av::class_       ? cs.lpszClass      : WC_BUTTON,
-        flags & av::text         ? cs.lpszName       : L"",
-        flags & av::style        ? cs.style          : WS_VISIBLE,
-        flags & av::x_pos        ? cs.x              : 0,
-        flags & av::y_pos        ? cs.y              : 0,
-        flags & av::cx           ? cs.cx             : 100,
-        flags & av::cy           ? cs.cy             : 70,
-        flags & av::parent       ? cs.hwndParent     : NULL,
-        flags & av::menu         ? cs.hMenu          : 0,
-        flags & av::instance     ? cs.hInstance      : avInst,
-        flags & av::createParams ? cs.lpCreateParams : nullptr))
+AvWnd::AvWnd(const CREATESTRUCTW& cs, av::CreateFlag defFlags)
+    :AvWndWrap(av::createWnd(cs, defFlags))
 {
 }
 
@@ -2342,4 +2355,48 @@ void AvChmFile::open(HWND owner)
 {
     HtmlHelpW(owner, (tempPathDir + robustName).c_str(), 
               HH_DISPLAY_TOPIC, 0);
+}
+
+AvEditWrap::AvEditWrap(HWND existingWnd)
+    :AvWndWrap(existingWnd)
+{
+    installTripleClick();
+    SHAutoComplete(hwnd, SHACF_AUTOAPPEND_FORCE_OFF); // allow ctrl+backspace
+}
+
+HFONT font{};
+AvEdit::AvEdit()
+    :AvEditWrap(av::createWnd(defCreateStruct, defFlags))
+{
+    //come on, an edit with system font? Let's fix that!
+    SetWindowFont(hwnd, defaultDialogFont, true);
+}
+
+HFONT privFuncs::createDefaultFont()
+{
+    NONCLIENTMETRICS metrics{sizeof(metrics)};
+    SystemParametersInfoW(SPI_GETNONCLIENTMETRICS, 0, &metrics, 0);
+    metrics.lfMessageFont;
+    return CreateFontIndirect(&metrics.lfMessageFont);
+}
+
+AvEdit::~AvEdit()
+{
+    DestroyWindow(hwnd);
+}
+
+CREATESTRUCT AvEdit::getDefCreateStruct()
+{
+    CREATESTRUCT cs{};
+    cs.lpszClass = WC_EDIT;
+    cs.style = WS_VISIBLE | ES_LEFT;
+    cs.dwExStyle = WS_EX_CLIENTEDGE;
+
+    return cs;
+}
+
+// static
+av::CreateFlag AvEdit::getDefCreateFlags()
+{
+    return av::CreateFlag(av::style | av::class_ | av::exStyle);
 }

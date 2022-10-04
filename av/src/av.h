@@ -233,7 +233,7 @@ namespace av
     EXPORT void msg(cwstr text, HWND owner = 0);
     EXPORT Modifier getModifiers();
     EXPORT std::wstring getTempPath();
-    EXPORT HWND createWnd(const CREATESTRUCTW& cs, av::CreateFlag flags);
+    EXPORT HWND createWnd(const CREATESTRUCTW& cs, av::CreateFlag defFlags);
 
     static cwstr endl = L"\n";
 
@@ -244,6 +244,11 @@ namespace av
 
     EXPORT std::wstring getWndText(HWND wnd);
     EXPORT void setWndText(HWND wnd, cwstr text);
+}
+
+namespace privFuncs
+{
+    HFONT createDefaultFont();
 }
 
 class EXPORT AvPrint
@@ -769,7 +774,7 @@ private:
 class EXPORT AvWnd: public AvWndWrap
 {
 public:
-    AvWnd(const CREATESTRUCTW& params, av::CreateFlag flags);
+    AvWnd(const CREATESTRUCTW& params, av::CreateFlag defFlags);
     virtual ~AvWnd();
 };
 
@@ -782,10 +787,11 @@ public:
     virtual ~AvEdit();
 
 private:
-    static const CREATESTRUCT createStruct;
-    static const av::CreateFlag flags;
+    static const CREATESTRUCT defCreateStruct;
+    static const av::CreateFlag defFlags;
 
     static CREATESTRUCT getDefCreateStruct();
+    static av::CreateFlag getDefCreateFlags();
 };
 
 // fully stand-alone ListView window
