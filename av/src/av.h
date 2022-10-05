@@ -170,7 +170,7 @@ namespace av
         createParams    = 1 << 10,
         parent          = 1 << 11,
         
-        ALL = none_||class_||x_pos||y_pos||cx||cy||instance||style||exStyle||menu||createParams||parent,
+        ALL = class_|x_pos|y_pos|cx|cy|instance|style|exStyle|menu|createParams|parent,
     };
 
         // #### booleans
