@@ -29,6 +29,8 @@ template <typename T = int>
 class EXPORT AvPointT;
 template <typename T = int>
 class EXPORT AvRectT;
+class AvCreateOpts; // required for av::createWnd()
+class AvWndWrap;    // required for av_event_t
 
     // ##### 3rd party includes
 #include <Windows.h>
@@ -44,7 +46,7 @@ typedef unsigned int uint;
 typedef wchar_t * wstr;
 typedef const wchar_t * cwstr;
 typedef const char * cstr;
-class AvWndWrap;
+
 using av_event_t = LRESULT(*)(AvWndWrap*, WPARAM, LPARAM, bool* useRetValue);
 
     // ### AvApp window messages
