@@ -235,7 +235,7 @@ namespace av
     EXPORT void msg(cwstr text, HWND owner = 0);
     EXPORT Modifier getModifiers();
     EXPORT std::wstring getTempPath();
-    EXPORT HWND createWnd(const CREATESTRUCTW& cs, av::CreateFlag defFlags);
+    EXPORT HWND createWnd(AvCreateOpts options);
 
     static cwstr endl = L"\n";
 
@@ -252,6 +252,31 @@ namespace privFuncs
 {
     HFONT createDefaultFont();
 }
+
+class EXPORT AvCreateOpts
+{
+public:
+    static AvCreateOpts getAvWndDef();
+
+    AvCreateOpts& setCreateParams(LPVOID lpCreateParams);
+    AvCreateOpts& setInst(HINSTANCE hInstance);
+    AvCreateOpts& setMenu(HMENU hMenu);
+    AvCreateOpts& setParent(HWND hwndParent);
+    AvCreateOpts& setCY(int cy);
+    AvCreateOpts& setCX(int cx);
+    AvCreateOpts& setY(int y);
+    AvCreateOpts& setX(int x);
+    AvCreateOpts& setStyle(LONG style);
+    AvCreateOpts& setText(LPCWSTR lpszName);
+    AvCreateOpts& setClass(LPCWSTR lpszClass);
+    AvCreateOpts& setExStyle(DWORD dwExStyle);
+
+private:
+    friend HWND av::createWnd(AvCreateOpts options);
+
+    CREATESTRUCTW cs{};
+    av::CreateFlag flags{av::none_};
+};
 
 class EXPORT AvPrint
 {
@@ -773,27 +798,18 @@ private:
     void installTripleClick();
 };
 
-class EXPORT AvWnd: public AvWndWrap
-{
-public:
-    AvWnd(const CREATESTRUCTW& params, av::CreateFlag defFlags);
-    virtual ~AvWnd();
-};
-
 
 class EXPORT AvEdit: public AvEditWrap
 {
 public:
     AvEdit();
-    //AvEdit(const CREATESTRUCTW& Params, av::CreateFlag Flags);
+    AvEdit(AvCreateOpts options);
     virtual ~AvEdit();
 
+    // use this to create AvEdit with custom pos, text, etc.
+    static AvCreateOpts getDefaultOpts();
 private:
-    static const CREATESTRUCT defCreateStruct;
-    static const av::CreateFlag defFlags;
-
-    static CREATESTRUCT getDefCreateStruct();
-    static av::CreateFlag getDefCreateFlags();
+    void initDefaultStuff();
 };
 
 // fully stand-alone ListView window

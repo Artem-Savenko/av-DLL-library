@@ -32,8 +32,6 @@ HDC  AvDoubleBuffer::mHdcDest{0};
 HDC  AvDoubleBuffer::mHdcMem{0};
 HBITMAP AvDoubleBuffer::mHBmp{0};
 HBRUSH AvDoubleBuffer::mBrush = CreateSolidBrush(av::pink);
-const CREATESTRUCTW AvEdit::defCreateStruct{AvEdit::getDefCreateStruct()};
-const av::CreateFlag AvEdit::defFlags {AvEdit::getDefCreateFlags()};
 HFONT defaultDialogFont{privFuncs::createDefaultFont()};
 
 // =====================================
@@ -401,21 +399,13 @@ std::wstring av::getTempPath()
     return {buff};
 }
 
-HWND av::createWnd(const CREATESTRUCTW& cs, av::CreateFlag defFlags)
+HWND av::createWnd(AvCreateOpts opts)
 {
-    return CreateWindowEx(
-        defFlags & av::exStyle      ? cs.dwExStyle      : 0,
-        defFlags & av::class_       ? cs.lpszClass      : WC_BUTTON,
-        defFlags & av::text         ? cs.lpszName       : L"",
-        defFlags & av::style        ? cs.style          : WS_VISIBLE,
-        defFlags & av::x_pos        ? cs.x              : 0,
-        defFlags & av::y_pos        ? cs.y              : 0,
-        defFlags & av::cx           ? cs.cx             : 100,
-        defFlags & av::cy           ? cs.cy             : 70,
-        defFlags & av::parent       ? cs.hwndParent     : NULL,
-        defFlags & av::menu         ? cs.hMenu          : 0,
-        defFlags & av::instance     ? cs.hInstance      : avInst,
-        defFlags & av::createParams ? cs.lpCreateParams : nullptr);
+    return CreateWindowEx(opts.cs.dwExStyle, opts.cs.lpszClass,
+                          opts.cs.lpszName, opts.cs.style,
+                          opts.cs.x, opts.cs.y, opts.cs.cx, opts.cs.cy,
+                          opts.cs.hwndParent, opts.cs.hMenu, 
+                          opts.cs.hInstance, opts.cs.lpCreateParams);
 }
 
 void av::copyToClipboard(cwstr string)
@@ -2318,16 +2308,6 @@ void av::setWndText(HWND wnd, cwstr text)
     SetWindowTextW(wnd, text);
 }
 
-AvWnd::AvWnd(const CREATESTRUCTW& cs, av::CreateFlag defFlags)
-    :AvWndWrap(av::createWnd(cs, defFlags))
-{
-}
-
-AvWnd::~AvWnd()
-{
-    DestroyWindow(hwnd);
-}
-
 AvChmFile::AvChmFile(cwstr path, cwstr nameWOspacesEtc)
     :relPath(path),
      robustName(nameWOspacesEtc)
@@ -2364,12 +2344,21 @@ AvEditWrap::AvEditWrap(HWND existingWnd)
     SHAutoComplete(hwnd, SHACF_AUTOAPPEND_FORCE_OFF); // allow ctrl+backspace
 }
 
-HFONT font{};
 AvEdit::AvEdit()
-    :AvEditWrap(av::createWnd(defCreateStruct, defFlags))
+    :AvEditWrap(av::createWnd(AvEdit::getDefaultOpts()))
 {
-    //come on, an edit with system font? Let's fix that!
-    SetWindowFont(hwnd, defaultDialogFont, true);
+    initDefaultStuff();
+}
+
+AvEdit::AvEdit(AvCreateOpts options)
+    :AvEditWrap(av::createWnd(options))
+{
+    initDefaultStuff();
+}
+
+AvEdit::~AvEdit()
+{
+    DestroyWindow(hwnd);
 }
 
 HFONT privFuncs::createDefaultFont()
@@ -2380,23 +2369,109 @@ HFONT privFuncs::createDefaultFont()
     return CreateFontIndirect(&metrics.lfMessageFont);
 }
 
-AvEdit::~AvEdit()
+void AvEdit::initDefaultStuff()
 {
-    DestroyWindow(hwnd);
+    //come on, an edit with system font? Let's fix that!
+    SetWindowFont(hwnd, defaultDialogFont, true);
 }
 
-CREATESTRUCT AvEdit::getDefCreateStruct()
+AvCreateOpts AvEdit::getDefaultOpts()
 {
-    CREATESTRUCT cs{};
-    cs.lpszClass = WC_EDIT;
-    cs.style = WS_VISIBLE | ES_LEFT;
-    cs.dwExStyle = WS_EX_CLIENTEDGE;
-
-    return cs;
+    return AvCreateOpts::getAvWndDef().setClass(WC_EDIT)
+                                      .setExStyle(WS_EX_CLIENTEDGE);
 }
 
-// static
-av::CreateFlag AvEdit::getDefCreateFlags()
+
+AvCreateOpts AvCreateOpts::getAvWndDef()
 {
-    return av::CreateFlag(av::style | av::class_ | av::exStyle);
+    return AvCreateOpts().setClass(WC_BUTTON)
+                         .setCX(75)
+                         .setCY(25)
+                         .setInst(avInst)
+                         .setStyle(WS_VISIBLE);
+}
+
+AvCreateOpts& AvCreateOpts::setCreateParams(LPVOID lpCreateParams)
+{
+    cs.lpCreateParams = lpCreateParams;
+    flags = av::CreateFlag(flags | av::createParams);
+    return *this;
+}
+
+AvCreateOpts& AvCreateOpts::setInst(HINSTANCE hInstance)
+{
+    cs.hInstance = hInstance;
+    flags = av::CreateFlag(flags | av::instance);
+    return *this;
+}
+
+AvCreateOpts& AvCreateOpts::setMenu(HMENU hMenu)
+{
+    cs.hMenu = hMenu;
+    flags = av::CreateFlag(flags | av::menu);
+    return *this;
+}
+
+AvCreateOpts& AvCreateOpts::setParent(HWND hwndParent)
+{
+    cs.hwndParent = hwndParent;
+    flags = av::CreateFlag(flags | av::parent);
+    cs.style |= WS_CHILD; // must have
+    return *this;
+}
+
+AvCreateOpts& AvCreateOpts::setCY(int cy)
+{
+    cs.cy = cy;
+    flags = av::CreateFlag(flags | av::cy);
+    return *this;
+}
+
+AvCreateOpts& AvCreateOpts::setCX(int cx)
+{
+    cs.cx = cx;
+    flags = av::CreateFlag(flags | av::cx);
+    return *this;
+}
+
+AvCreateOpts& AvCreateOpts::setY(int y)
+{
+    cs.y = y;
+    flags = av::CreateFlag(flags | av::y_pos);
+    return *this;
+}
+
+AvCreateOpts& AvCreateOpts::setX(int x)
+{
+    cs.x = x;
+    flags = av::CreateFlag(flags | av::x_pos);
+    return *this;
+}
+
+AvCreateOpts& AvCreateOpts::setStyle(LONG style)
+{
+    cs.style = style;
+    flags = av::CreateFlag(flags | av::style);
+    return *this;
+}
+
+AvCreateOpts& AvCreateOpts::setText(LPCWSTR lpszName)
+{
+    cs.lpszName = lpszName;
+    flags = av::CreateFlag(flags | av::text);
+    return *this;
+}
+
+AvCreateOpts& AvCreateOpts::setClass(LPCWSTR lpszClass)
+{
+    cs.lpszClass = lpszClass;
+    flags = av::CreateFlag(flags | av::class_);
+    return *this;
+}
+
+AvCreateOpts& AvCreateOpts::setExStyle(DWORD dwExStyle)
+{
+    cs.dwExStyle = dwExStyle;
+    flags = av::CreateFlag(flags | av::exStyle);
+    return *this;
 }
