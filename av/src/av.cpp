@@ -1903,10 +1903,10 @@ void AvListViewWrap::deleteExStyle(uint exStyle)
     SendMessage(hwnd, LVM_SETEXTENDEDLISTVIEWSTYLE, exStyle, 0);
 }
 
-void AvListView::initEdit()
+void AvListViewWrap::initEdit()
 {
-    //edit.setWndProcedure(this->editWndProc);
-    //this->setMsgEvent(AVM_EDITCHARMSG, onEditCharMsg);
+    SetWindowSubclass(edit, this->editWndProc,
+                      UINT_PTR(AvSubclassEditForLV_ID), DWORD_PTR(this));
 }
 
 LRESULT CALLBACK AvListView::editWndProc(HWND wnd, UINT msg, 
@@ -2006,10 +2006,6 @@ void AvListView::hideEdit(WPARAM, LPARAM, void* thisAvWndPtr)
     AvListView* lv = static_cast<AvListView*>(thisAvWndPtr);
 
     lv->edit.setVisible(false);
-void AvListViewWrap::initEdit()
-{
-    SetWindowSubclass(edit, this->editWndProc,
-                      UINT_PTR(AvSubclassEditForLV_ID), DWORD_PTR(this));
 }
 
 void AvListViewWrap::onLMBdown(WPARAM wParam, LPARAM lParam)
