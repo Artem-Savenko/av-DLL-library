@@ -1754,6 +1754,7 @@ AvListView::AvListView(HWND existingListView)
      edit()
 {
     initLV();
+    initEdit();
 }
 
 void AvListView::initLV()
@@ -1761,7 +1762,6 @@ void AvListView::initLV()
     // save pointer to "this" as a AvListView object
     //SetPropW(hwnd, L"AvDataLV", HANDLE(this));
 
-    initEdit();
     //this->setMsgEvent(AVM_RENAME_CLICK, onRenameClick, nullptr, false);
     //// we don't scroll ListView while editing items!
     //this->setMsgEvent(WM_HSCROLL, hideEdit, nullptr, false);
@@ -1775,6 +1775,10 @@ AvEdit& AvListViewWrap::getEdit()
     return edit;
 }
 
+AvListViewWrap::~AvListViewWrap()
+{
+    RemoveWindowSubclass(edit, editWndProc, AvSubclassEditForLV_ID);
+}
 // -1 means "append"
 void AvListViewWrap::addColumn(cwstr text, int index)
 {
@@ -2016,6 +2020,10 @@ void AvListView::hideEdit(WPARAM, LPARAM, void* thisAvWndPtr)
     AvListView* lv = static_cast<AvListView*>(thisAvWndPtr);
 
     lv->edit.setVisible(false);
+void AvListViewWrap::initEdit()
+{
+    SetWindowSubclass(edit, this->editWndProc,
+                      UINT_PTR(AvSubclassEditForLV_ID), DWORD_PTR(this));
 }
 
 void AvListViewWrap::onLMBdown(WPARAM wParam, LPARAM lParam)

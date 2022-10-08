@@ -869,6 +869,7 @@ public:
     void onLMBup(WPARAM wParam, LPARAM lParam);
 private:
     static constexpr UINT itemStrBuffSize = 1024;
+    static const int AvSubclassEditForLV_ID = 2;
     AvEdit edit; // in-built edit for editing items
     TableIndex savedLMBupPos; // for editing items
     bool editableLabels = true;
@@ -881,13 +882,13 @@ private:
     void initLV();
     void editItem(const TableIndex& index); // pops an edit box over the item
     void saveLMBupPos(LPARAM lParam);
-    static LRESULT CALLBACK editWndProc(HWND wnd, UINT msg,
-                                        WPARAM wParam, LPARAM lParam);
     static void onEditCharMsg(WPARAM vkCode, LPARAM msg, void* thisAvWndPtr);
     static void onRenameClick(WPARAM wp, LPARAM lp, void* thisAvWndPtr);
     static void hideEdit(WPARAM wp, LPARAM lp, void* thisAvWndPtr);
     static VOID CALLBACK onLMBupTimer(HWND hwnd, UINT message,
                                     UINT_PTR iTimerID, DWORD dwTime);
+    static LRESULT CALLBACK editWndProc(HWND wnd, UINT msg,
+             WPARAM wParam, LPARAM lParam, UINT_PTR id, DWORD_PTR data);
 };
 
 class EXPORT AvChmFile
