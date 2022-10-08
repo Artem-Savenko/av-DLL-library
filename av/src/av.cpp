@@ -2000,11 +2000,12 @@ void AvListView::onEditCharMsg(WPARAM vkCode, LPARAM msg,
 }
 
 // static
-void AvListView::hideEdit(WPARAM, LPARAM, void* thisAvWndPtr)
+LRESULT AvListViewWrap::hideEdit(AvWndWrap* wnd, WPARAM, LPARAM, bool*)
 {
-    AvListView* lv = static_cast<AvListView*>(thisAvWndPtr);
-
+    AvListViewWrap* lv = reinterpret_cast<AvListViewWrap*>(wnd);
+    assert(lv);
     lv->edit.setVisible(false);
+    return 0;
 }
 
 void AvListViewWrap::onLMBdown(WPARAM wParam, LPARAM lParam)
