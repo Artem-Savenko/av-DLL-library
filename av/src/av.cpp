@@ -1745,16 +1745,14 @@ AvListViewWrap::AvListViewWrap(HWND existingListView)
     initEdit();
 }
 
-void AvListView::initLV()
+void AvListViewWrap::initLV()
 {
-    // save pointer to "this" as a AvListView object
-    //SetPropW(hwnd, L"AvDataLV", HANDLE(this));
-
-    //this->setMsgEvent(AVM_RENAME_CLICK, onRenameClick, nullptr, false);
-    //// we don't scroll ListView while editing items!
-    //this->setMsgEvent(WM_HSCROLL, hideEdit, nullptr, false);
-    //this->setMsgEvent(WM_VSCROLL, hideEdit, nullptr, false);
-    //this->setMsgEvent(WM_MOUSEWHEEL, hideEdit, nullptr, false);
+    this->setMsgEvent(AVM_EDITCHARMSG, onEditCharMsg, false);
+    this->setMsgEvent(AVM_RENAME_CLICK, onRenameClick, false);
+    // we don't scroll ListView while editing items!
+    this->setMsgEvent(WM_HSCROLL,    hideEdit, false);
+    this->setMsgEvent(WM_VSCROLL,    hideEdit, false);
+    this->setMsgEvent(WM_MOUSEWHEEL, hideEdit, false);
     setExStyle(LVS_EX_DOUBLEBUFFER); // no flickering!
 }
 
@@ -2044,20 +2042,18 @@ void AvListViewWrap::onLMBup(WPARAM, LPARAM lParam)
 VOID CALLBACK AvListViewWrap::onLMBupTimer(HWND Hwnd, UINT,
                                           UINT_PTR iTimerID, DWORD)
 {
-    (void) (Hwnd, iTimerID);
-    //AvListView *This = static_cast<AvListView*>
-    //                            (GetPropW(Hwnd, L"AvDataLV"));
+    AvListViewWrap* This = reinterpret_cast<AvListViewWrap*>(iTimerID);
 
-    //if(!This->lmbWasPressedDurTimer
-    //&& !This->doubleClickHappened) // it's a rename click!
-    //{
-    //    SendMessage(This->hwnd, AVM_RENAME_CLICK, 0, 0);
-    //}
+    if(!This->lmbWasPressedDurTimer
+    && !This->doubleClickHappened) // it's a rename click!
+    {
+        SendMessage(This->hwnd, AVM_RENAME_CLICK, 0, 0);
+    }
 
-    //This->lmbWasPressedDurTimer = false;
-    //This->timerRenameRunning = false;
-    //// make it one-time timer
-    //KillTimer(Hwnd, iTimerID);
+    This->lmbWasPressedDurTimer = false;
+    This->timerRenameRunning = false;
+    // make it one-time timer
+    KillTimer(Hwnd, iTimerID);
 }
 
 void AvListViewWrap::saveLMBupPos(LPARAM lParam)
