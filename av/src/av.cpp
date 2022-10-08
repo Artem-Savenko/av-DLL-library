@@ -1938,7 +1938,7 @@ LRESULT CALLBACK AvListViewWrap::editWndProc(HWND wnd, UINT msg,
 void AvListViewWrap::ensureItemVisibility(uint rowIndex)
 {
     if(!ListView_IsItemVisible(hwnd, rowIndex))
-        ListView_EnsureVisible(hwnd, rowIndex, false);  
+        ListView_EnsureVisible(hwnd, rowIndex, false);
 }
 
 void AvListViewWrap::editItem(const TableIndex& index)
