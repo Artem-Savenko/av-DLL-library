@@ -1909,14 +1909,13 @@ void AvListViewWrap::initEdit()
                       UINT_PTR(AvSubclassEditForLV_ID), DWORD_PTR(this));
 }
 
-LRESULT CALLBACK AvListView::editWndProc(HWND wnd, UINT msg, 
-                             WPARAM wParam, LPARAM lParam)
+LRESULT CALLBACK AvListViewWrap::editWndProc(HWND wnd, UINT msg,
+                                             WPARAM wParam, LPARAM lParam, UINT_PTR, DWORD_PTR data)
 {
-    AvEdit* This = static_cast<AvEdit*>(GetPropW(wnd, L"AvWndWrap_ptr"));
-    if(!This)
-        return 0;
+    // it's an edit procedure, but we receive avLV ptr because they're inseparable
+    AvListViewWrap* lvOwner = reinterpret_cast<AvListViewWrap*>(data);
+    assert(lvOwner);
 
-    // code
     switch(msg)
     {
         case WM_GETDLGCODE:         
@@ -1924,7 +1923,7 @@ LRESULT CALLBACK AvListView::editWndProc(HWND wnd, UINT msg,
         case WM_KILLFOCUS:
         case WM_CHAR:
         {
-            SendMessage(This->getParent(), AVM_EDITCHARMSG, wParam, msg);
+            SendMessage(*lvOwner, AVM_EDITCHARMSG, wParam, msg);
             
             if(msg == WM_CHAR 
             && ( wParam == '\r' || wParam == 0x1B || wParam == '\t') )
