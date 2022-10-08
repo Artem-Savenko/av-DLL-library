@@ -1737,19 +1737,7 @@ bool AvWndWrap::isRenameClick() const
 }
 
 
-
-AvListView::AvListView()
-    :AvWndWrap(CreateWindowExW(0, WC_LISTVIEWW, 0,
-                WS_VISIBLE | LVS_REPORT,
-                0, 0, 200, 50, 0, 0, avInst, 0)),
-     edit()
-{
-    addColumn(L"ITEM"); // we're adding one column because i always forget to do it
-    
-    initLV();
-}
-
-AvListView::AvListView(HWND existingListView)
+AvListViewWrap::AvListViewWrap(HWND existingListView)
     :AvWndWrap(existingListView),
      edit(getEditOptions(hwnd))
 {
