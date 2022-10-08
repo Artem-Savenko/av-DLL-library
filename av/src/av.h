@@ -812,12 +812,11 @@ private:
 };
 
 // fully stand-alone ListView window
-class EXPORT AvListView : public AvWndWrap
+class EXPORT AvListViewWrap : public AvWndWrap
 {
 public:
-    // classy stuff
-    AvListView();               // create HWND from scratch
-    AvListView(HWND existingListView);  // assign existing HWNDs
+    AvListViewWrap(HWND existingListView);  // assign existing HWNDs
+    ~AvListViewWrap();
 
     // allow play with it like a usual WinAPI window
     AvEdit& getEdit();

@@ -1525,7 +1525,7 @@ LRESULT CALLBACK AvWndWrap::newWndProc(HWND wnd, UINT msg,
     return DefSubclassProc(wnd, msg, wParam, lParam);
 }
 
-void AvListView::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
+void AvListViewWrap::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
 {
     // well, listviews are complicated, so they process messages differently
     switch(msg)
@@ -1770,13 +1770,13 @@ void AvListView::initLV()
     setExStyle(LVS_EX_DOUBLEBUFFER); // no flickering!
 }
 
-AvEdit& AvListView::getEdit()
+AvEdit& AvListViewWrap::getEdit()
 {
     return edit;
 }
 
 // -1 means "append"
-void AvListView::addColumn(cwstr text, int index)
+void AvListViewWrap::addColumn(cwstr text, int index)
 {
     if(index == -1)
         index = getColumnCount();
@@ -1792,28 +1792,28 @@ void AvListView::addColumn(cwstr text, int index)
     SendMessageW(hwnd, LVM_INSERTCOLUMNW, index, LPARAM(&col));
 }
 
-void AvListView::deleteColumn(int index)
+void AvListViewWrap::deleteColumn(int index)
 {
     ListView_DeleteColumn(hwnd, index);
 }
 
-uint AvListView::getColumnCount() const
+uint AvListViewWrap::getColumnCount() const
 {
     HWND headerWnd = (HWND)SendMessage(hwnd, LVM_GETHEADER, 0, 0);
     return SendMessage(headerWnd, HDM_GETITEMCOUNT, 0, 0);
 }
 
-uint AvListView::getColumnWidth(int index) const
+uint AvListViewWrap::getColumnWidth(int index) const
 {
     return ListView_GetColumnWidth(hwnd, index);
 }
 
-void AvListView::setColumnWidth(int index, int width)
+void AvListViewWrap::setColumnWidth(int index, int width)
 {
     ListView_SetColumnWidth(hwnd, index, width);
 }
 
-void AvListView::ensureColumnVisibility(uint colIndex)
+void AvListViewWrap::ensureColumnVisibility(uint colIndex)
 {
     // sanity check
     if(colIndex < 0 || colIndex >= getColumnCount())
@@ -1840,26 +1840,26 @@ void AvListView::ensureColumnVisibility(uint colIndex)
 }
 
 
-AvRect AvListView::getColumnRect(uint index) const
+AvRect AvListViewWrap::getColumnRect(uint index) const
 {
     RECT r{};
     Header_GetItemRect(ListView_GetHeader(hwnd), index, &r);
     return AvRect(r);
 }
 
-uint AvListView::getItemCount() const
+uint AvListViewWrap::getItemCount() const
 {
     return ListView_GetItemCount(hwnd);
 }
 
-int AvListView::getSelIndex() const
+int AvListViewWrap::getSelIndex() const
 {
     return ListView_GetNextItem(hwnd, -1, LVNI_SELECTED);
 }
 
 
 // -1 to deselect
-void AvListView::setSelIndex(int index)
+void AvListViewWrap::setSelIndex(int index)
 {
     if(av::liesBetween(index, -1, (int)getItemCount() -1))
     {
@@ -1869,7 +1869,7 @@ void AvListView::setSelIndex(int index)
     }
 }
 
-void AvListView::moveSelItem(av::Direction dir)
+void AvListViewWrap::moveSelItem(av::Direction dir)
 {
     int selIndex = getSelIndex();
     assert(dir == av::Up || dir == av::Down
@@ -1885,17 +1885,17 @@ void AvListView::moveSelItem(av::Direction dir)
         setSelIndex(selIndex + (dir == av::Down ? +1 : -1));
 }
 
-bool AvListView::isItemChecked(int index) const
+bool AvListViewWrap::isItemChecked(int index) const
 {
     return ListView_GetCheckState(hwnd, index);
 }
 
-void AvListView::setItemChecked(int index, bool check)
+void AvListViewWrap::setItemChecked(int index, bool check)
 {
     ListView_SetCheckState(hwnd, index, check);
 }
 
-void AvListView::setEditableLabels(bool editable)
+void AvListViewWrap::setEditableLabels(bool editable)
 {
     editableLabels = editable;
     
@@ -1903,12 +1903,12 @@ void AvListView::setEditableLabels(bool editable)
         edit.setVisible(false);
 }
 
-void AvListView::setExStyle(uint exStyle)
+void AvListViewWrap::setExStyle(uint exStyle)
 {
     SendMessage(hwnd, LVM_SETEXTENDEDLISTVIEWSTYLE, exStyle, exStyle);
 }
 
-void AvListView::deleteExStyle(uint exStyle)
+void AvListViewWrap::deleteExStyle(uint exStyle)
 {
     SendMessage(hwnd, LVM_SETEXTENDEDLISTVIEWSTYLE, exStyle, 0);
 }
@@ -1946,13 +1946,13 @@ LRESULT CALLBACK AvListView::editWndProc(HWND wnd, UINT msg,
     return DefSubclassProc(wnd, msg, wParam, lParam);
 }
 
-void AvListView::ensureItemVisibility(uint rowIndex)
+void AvListViewWrap::ensureItemVisibility(uint rowIndex)
 {
     if(!ListView_IsItemVisible(hwnd, rowIndex))
         ListView_EnsureVisible(hwnd, rowIndex, false);  
 }
 
-void AvListView::editItem(const TableIndex& index)
+void AvListViewWrap::editItem(const TableIndex& index)
 {
     // scroll the ListView if edit doens't fit
     ensureItemVisibility(index.row);
@@ -2018,7 +2018,7 @@ void AvListView::hideEdit(WPARAM, LPARAM, void* thisAvWndPtr)
     lv->edit.setVisible(false);
 }
 
-void AvListView::onLMBdown(WPARAM wParam, LPARAM lParam)
+void AvListViewWrap::onLMBdown(WPARAM wParam, LPARAM lParam)
 {
     // remember selected item index before lmb down
     selItemBeforeLMBdown = getSelIndex();
@@ -2030,7 +2030,7 @@ void AvListView::onLMBdown(WPARAM wParam, LPARAM lParam)
 }
 
 // overloading because ListView needs a different logic!
-void AvListView::onLMBup(WPARAM, LPARAM lParam)
+void AvListViewWrap::onLMBup(WPARAM, LPARAM lParam)
 {
     // hm, seems like it's going be a rename click!
         saveLMBupPos(lParam);
@@ -2064,7 +2064,7 @@ VOID CALLBACK AvListViewWrap::onLMBupTimer(HWND Hwnd, UINT,
     //KillTimer(Hwnd, iTimerID);
 }
 
-void AvListView::saveLMBupPos(LPARAM lParam)
+void AvListViewWrap::saveLMBupPos(LPARAM lParam)
 {
     // convert mouse coords to indexes
     AvPoint mousePos = {GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
@@ -2079,7 +2079,7 @@ void AvListView::onRenameClick(WPARAM, LPARAM, void* thisAvWndPtr)
     This->editItem(This->savedLMBupPos);
 }
 
-std::vector<uint> AvListView::getSelIndexes() const
+std::vector<uint> AvListViewWrap::getSelIndexes() const
 {
     std::vector<uint> indexes;
 
@@ -2094,7 +2094,7 @@ std::vector<uint> AvListView::getSelIndexes() const
 }
 
 // x is row, y is column
-TableIndex AvListView::getItemIndexByCoords(int x, int y) const
+TableIndex AvListViewWrap::getItemIndexByCoords(int x, int y) const
 {
     TableIndex itemIndex {-1,-1};
     if(!getItemCount())
@@ -2129,12 +2129,12 @@ TableIndex AvListView::getItemIndexByCoords(int x, int y) const
     return itemIndex;
 }
 
-bool AvListView::itemExists(const TableIndex& tableInd) const
+bool AvListViewWrap::itemExists(const TableIndex& tableInd) const
 {
     return itemExists(tableInd.row, tableInd.col);
 }
 
-bool AvListView::itemExists(int indexRow, int indexCol) const
+bool AvListViewWrap::itemExists(int indexRow, int indexCol) const
 {
     int itCount = getItemCount();
     int colCount = getColumnCount();
@@ -2143,7 +2143,7 @@ bool AvListView::itemExists(int indexRow, int indexCol) const
         && indexRow < itCount && indexCol < colCount;
 }
 
-AvRect AvListView::getItemRect(uint item0BI, int col0BI) const
+AvRect AvListViewWrap::getItemRect(uint item0BI, int col0BI) const
 {
     if(itemExists(item0BI, col0BI))
     {
@@ -2161,7 +2161,7 @@ AvRect AvListView::getItemRect(uint item0BI, int col0BI) const
 }
 
 // -1 means "append"
-void AvListView::addItem(cwstr text, int index)
+void AvListViewWrap::addItem(cwstr text, int index)
 {
     if(index == -1)
         index = getItemCount();
@@ -2174,22 +2174,22 @@ void AvListView::addItem(cwstr text, int index)
     ListView_InsertItem(hwnd, &item);
 }
 
-void AvListView::setItem(cwstr newText, int index, int col)
+void AvListViewWrap::setItem(cwstr newText, int index, int col)
 {
     ListView_SetItemText(hwnd, index, col, LPWSTR(newText));
 }
 
-void AvListView::deleteItem(int index)
+void AvListViewWrap::deleteItem(int index)
 {
     ListView_DeleteItem(hwnd, index);
 }
 
-void AvListView::clear()
+void AvListViewWrap::clear()
 {
     ListView_DeleteAllItems(hwnd);
 }
 
-cwstr AvListView::getItem(int index, int col) const
+cwstr AvListViewWrap::getItem(int index, int col) const
 {
     static WCHAR buff[itemStrBuffSize]{};
     ListView_GetItemText(hwnd, index, col, buff, itemStrBuffSize);
@@ -2198,7 +2198,7 @@ cwstr AvListView::getItem(int index, int col) const
 }
 
 // true if swap happened
-bool AvListView::swapItems(int index1, int index2)
+bool AvListViewWrap::swapItems(int index1, int index2)
 {
     const int itemCount = getItemCount();
 
@@ -2235,7 +2235,7 @@ bool AvListView::swapItems(int index1, int index2)
     return true;
 }
 
-void AvListView::moveItem(int index, av::Direction dir)
+void AvListViewWrap::moveItem(int index, av::Direction dir)
 {
     assert(dir == av::Up || dir == av::Down);
 
