@@ -709,7 +709,7 @@ public:
 
     HWND getHwnd() const;
     HWND getParent() const;
-    void setParent(HWND parent);
+    void setParent(HWND parent);    // automatically adds/removes WS_CHILD style
     bool isVisible() const;
     void setVisible(bool visible);
     int getWidth() const;
