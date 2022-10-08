@@ -1824,8 +1824,12 @@ void AvListViewWrap::ensureColumnVisibility(uint colIndex)
     }
     else if(pos +getWidth() < colRect.getR()) // right side isn't visible
     {
-        // move A BIT to the right to fit the entire edit
-        ListView_Scroll(hwnd, colRect.getR() -(pos +getWidth()) +4, 0);
+        // if it's too wide, just set pos to x of the column
+        if(colRect.width > getHeight()) 
+            ListView_Scroll(hwnd, colRect.x -pos, 0);
+        else
+            // move A BIT to the right to fit the entire edit
+            ListView_Scroll(hwnd, colRect.getR() -(pos +getWidth()) +4, 0);
     }
 }
 
