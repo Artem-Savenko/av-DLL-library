@@ -2040,13 +2040,13 @@ void AvListView::onLMBup(WPARAM, LPARAM lParam)
     {
         timerRenameRunning = true;
         saveLMBupPos(lParam);
-        SetTimer(hwnd, TIMER_AVLISTVIEW_LMB_UP, 
+        SetTimer(hwnd, UINT_PTR(this), 
                  GetDoubleClickTime(), onLMBupTimer);
     }
 }
 
-VOID CALLBACK AvListView::onLMBupTimer(HWND Hwnd, UINT,
-                                         UINT iTimerID, DWORD)
+VOID CALLBACK AvListViewWrap::onLMBupTimer(HWND Hwnd, UINT,
+                                          UINT_PTR iTimerID, DWORD)
 {
     (void) (Hwnd, iTimerID);
     //AvListView *This = static_cast<AvListView*>

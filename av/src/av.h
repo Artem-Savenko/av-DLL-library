@@ -758,7 +758,6 @@ public:
 protected:
     static const int AvSubclassID = 1;
     static const uint TIMER_AVWNDWRAP_LMB_DOWN = 1;
-    static const uint TIMER_AVLISTVIEW_LMB_UP = 2;
     const HWND hwnd;
     bool doubleClickHappened = false;
     bool tripleClickHappened = false;
@@ -889,7 +888,7 @@ private:
     static void onRenameClick(WPARAM wp, LPARAM lp, void* thisAvWndPtr);
     static void hideEdit(WPARAM wp, LPARAM lp, void* thisAvWndPtr);
     static VOID CALLBACK onLMBupTimer(HWND hwnd, UINT message,
-                                        UINT iTimerID, DWORD dwTime);
+                                    UINT_PTR iTimerID, DWORD dwTime);
 };
 
 class EXPORT AvChmFile
