@@ -883,9 +883,9 @@ private:
     void editItem(const TableIndex& index); // pops an edit box over the item
     void saveLMBupPos(LPARAM lParam);
     static void onEditCharMsg(WPARAM vkCode, LPARAM msg, void* thisAvWndPtr);
-    static void onRenameClick(WPARAM wp, LPARAM lp, void* thisAvWndPtr);
     static void hideEdit(WPARAM wp, LPARAM lp, void* thisAvWndPtr);
     static AvCreateOpts getEditOptions(HWND wnd);
+    static LRESULT onRenameClick(AvWndWrap* wnd, WPARAM wp, LPARAM lp,      bool* useReturn);
     static VOID CALLBACK onLMBupTimer(HWND hwnd, UINT message,
                                     UINT_PTR iTimerID, DWORD dwTime);
     static LRESULT CALLBACK editWndProc(HWND wnd, UINT msg,

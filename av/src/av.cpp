@@ -2080,11 +2080,12 @@ void AvListViewWrap::saveLMBupPos(LPARAM lParam)
 }
 
 // static
-void AvListView::onRenameClick(WPARAM, LPARAM, void* thisAvWndPtr)
+LRESULT AvListViewWrap::onRenameClick(AvWndWrap* wnd, WPARAM, LPARAM, bool*)
 {
-    AvListView* This = static_cast<AvListView*>(thisAvWndPtr);
-
+    AvListViewWrap* This = reinterpret_cast<AvListViewWrap*>(wnd);
+    assert(This);
     This->editItem(This->savedLMBupPos);
+    return 0;
 }
 
 std::vector<uint> AvListViewWrap::getSelIndexes() const
