@@ -1960,10 +1960,10 @@ void AvListViewWrap::editItem(const TableIndex& index)
     SetFocus(theEdit.getHwnd());
 }
 
-void AvListView::onEditCharMsg(WPARAM vkCode, LPARAM msg, 
-                               void* thisAvWndPtr)
+LRESULT AvListViewWrap::onEditCharMsg(AvWndWrap* wnd, WPARAM vkCode,
+                                      LPARAM msg, bool*)
 {
-    AvListView* This = static_cast<AvListView*>(thisAvWndPtr);
+    AvListViewWrap* This = reinterpret_cast<AvListViewWrap*>(wnd);
 
     // set text of the item
     if( (vkCode == VK_RETURN || msg == WM_KILLFOCUS)
@@ -1997,6 +1997,8 @@ void AvListView::onEditCharMsg(WPARAM vkCode, LPARAM msg,
             This->editItem(newInd);
         }
     }
+
+    return 0;
 }
 
 // static
