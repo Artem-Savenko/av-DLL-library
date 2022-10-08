@@ -885,6 +885,7 @@ private:
     static void onEditCharMsg(WPARAM vkCode, LPARAM msg, void* thisAvWndPtr);
     static void onRenameClick(WPARAM wp, LPARAM lp, void* thisAvWndPtr);
     static void hideEdit(WPARAM wp, LPARAM lp, void* thisAvWndPtr);
+    static AvCreateOpts getEditOptions(HWND wnd);
     static VOID CALLBACK onLMBupTimer(HWND hwnd, UINT message,
                                     UINT_PTR iTimerID, DWORD dwTime);
     static LRESULT CALLBACK editWndProc(HWND wnd, UINT msg,

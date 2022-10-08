@@ -1751,7 +1751,7 @@ AvListView::AvListView()
 
 AvListView::AvListView(HWND existingListView)
     :AvWndWrap(existingListView),
-     edit()
+     edit(getEditOptions(hwnd))
 {
     initLV();
     initEdit();
@@ -2482,4 +2482,11 @@ AvCreateOpts& AvCreateOpts::setExStyle(DWORD dwExStyle)
     cs.dwExStyle = dwExStyle;
     flags = av::CreateFlag(flags | av::exStyle);
     return *this;
+}
+
+AvCreateOpts AvListViewWrap::getEditOptions(HWND wnd)
+{
+    // set styles adequate for ListView
+    return AvCreateOpts().setStyle(WS_VISIBLE | ES_AUTOHSCROLL | WS_BORDER)
+        .setParent(wnd).setClass(WC_EDIT);
 }
