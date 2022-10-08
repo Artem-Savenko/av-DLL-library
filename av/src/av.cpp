@@ -1950,7 +1950,8 @@ void AvListViewWrap::editItem(const TableIndex& index)
     // adjust edit size
     AvRect size = getItemRect(index.row, index.col);
     size.inflate(1,1);  // +1 because getItemRect() DOES NOT use 1 off rule
-    
+    size.width = min(this->getWidth(), size.width); // don't allow be longer than LV!
+
     auto& theEdit = getEdit();
     theEdit.setPos({size.x, size.y});
     theEdit.setSize({size.width,size.height});
