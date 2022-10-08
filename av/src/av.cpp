@@ -1949,9 +1949,11 @@ void AvListViewWrap::editItem(const TableIndex& index)
 
     // adjust edit size
     AvRect size = getItemRect(index.row, index.col);
+    size.inflate(1,1);  // +1 because getItemRect() DOES NOT use 1 off rule
+    
     auto& theEdit = getEdit();
     theEdit.setPos({size.x, size.y});
-    theEdit.setSize({size.width +1, size.height +1}); // +1 because getItemRect() is DOES NOT use 1 off rule
+    theEdit.setSize({size.width,size.height});
 
     // initiate all the stuff...
     theEdit.setText(getItem(index.row, index.col));
