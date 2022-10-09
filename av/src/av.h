@@ -19,6 +19,23 @@
 #define AV_DLL_NAME L"av.dll"
 #endif
 
+#ifndef AV_EXPORT
+    #ifdef _WIN64
+        #ifdef _DEBUG
+            #pragma comment(lib, "avD64x")
+        #else   
+            #pragma comment(lib, "av64x")
+        #endif  
+    #else   // _WIN32
+        #ifdef _DEBUG
+            #pragma comment(lib, "avD")
+        #else   
+            #pragma comment(lib, "av")
+        #endif      
+    #endif
+#endif // AV_EXPORT
+
+
 #define AvPoint  AvPointT<int>
 #define AvPointF AvPointT<float>
 #define AvRect  AvRectT<int>
