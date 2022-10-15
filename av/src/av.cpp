@@ -894,56 +894,39 @@ std::wstring av::getClassName(HWND hwnd)
 
 AvVersionInfo::AvVersionInfo(const wchar_t *localeID)
 {
-    mCompanyName     = new std::wstring();
-    mProductName     = new std::wstring();
-    mFileVersion     = new std::wstring();
-    mProductVersion  = new std::wstring();
-    mOrigExeName     = new std::wstring();
-    mFileDescription = new std::wstring();
-
     byte *bytes = getVS_VersionInfo_f();
     fillAttributesFromBytes(bytes, localeID);
     delete [] bytes;
 }
 
-AvVersionInfo::~AvVersionInfo()
-{
-    delete mCompanyName;
-    delete mProductName;
-    delete mFileVersion;
-    delete mProductVersion;
-    delete mOrigExeName;
-    delete mFileDescription;
-}
-
 cwstr AvVersionInfo::companyName() const
 {
-    return mCompanyName->c_str();
+    return mCompanyName.c_str();
 }
 
 cwstr AvVersionInfo::productName() const
 {
-    return mProductName->c_str();
+    return mProductName.c_str();
 }
 
 cwstr AvVersionInfo::fileVersion() const
 {
-    return mFileVersion->c_str();
+    return mFileVersion.c_str();
 }
 
 cwstr AvVersionInfo::fileDescription() const
 {
-    return mFileDescription->c_str();
+    return mFileDescription.c_str();
 }
 
 cwstr AvVersionInfo::productVersion() const
 {
-    return mProductVersion->c_str();
+    return mProductVersion.c_str();
 }
 
 cwstr AvVersionInfo::origExeName() const
 {
-    return mOrigExeName->c_str();
+    return mOrigExeName.c_str();
 }
 
 byte *AvVersionInfo::getVS_VersionInfo_f()
@@ -980,12 +963,12 @@ void AvVersionInfo::fillAttributesFromBytes(const byte *bytes, const wchar_t *la
         
         switch(i)
         {
-            case 0:  *this->mCompanyName     = std::wstring(fieldValue);    break;
-            case 1:  *this->mProductName     = std::wstring(fieldValue);    break;
-            case 2:  *this->mFileVersion     = std::wstring(fieldValue);    break;
-            case 3:  *this->mProductVersion  = std::wstring(fieldValue);    break;
-            case 4:  *this->mOrigExeName     = std::wstring(fieldValue);    break;
-            case 5:  *this->mFileDescription = std::wstring(fieldValue);    break;
+            case 0:  this->mCompanyName     = std::wstring(fieldValue);    break;
+            case 1:  this->mProductName     = std::wstring(fieldValue);    break;
+            case 2:  this->mFileVersion     = std::wstring(fieldValue);    break;
+            case 3:  this->mProductVersion  = std::wstring(fieldValue);    break;
+            case 4:  this->mOrigExeName     = std::wstring(fieldValue);    break;
+            case 5:  this->mFileDescription = std::wstring(fieldValue);    break;
         }
     }
 }

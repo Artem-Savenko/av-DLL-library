@@ -409,7 +409,6 @@ class EXPORT AvVersionInfo // FIX ME - DON'T RETURN RVALUE!!!!!!
 {
 public:
     AvVersionInfo(const wchar_t *localeID = L"000904B0");   // 0x000904B0 is English
-    ~AvVersionInfo();
     
     cwstr companyName() const;   // DO NOT CHANGE THE ORDER OF ATTRIBUTES!
     cwstr productName() const;
@@ -419,12 +418,12 @@ public:
     cwstr origExeName() const;
 
 private:
-    std::wstring *mCompanyName;   // DO NOT CHANGE THE ORDER OF ATTRIBUTES!
-    std::wstring *mProductName;
-    std::wstring *mFileVersion;
-    std::wstring *mProductVersion;
-    std::wstring *mOrigExeName;
-    std::wstring *mFileDescription;
+    std::wstring mCompanyName{};   // DO NOT CHANGE THE ORDER OF ATTRIBUTES!
+    std::wstring mProductName{};
+    std::wstring mFileVersion{};
+    std::wstring mProductVersion{};
+    std::wstring mOrigExeName{};
+    std::wstring mFileDescription{};
 
     byte *getVS_VersionInfo_f();
     void fillAttributesFromBytes(const byte *bytes, const wchar_t *langID);
