@@ -408,7 +408,7 @@ public:
 class EXPORT AvVersionInfo
 {
 public:
-    AvVersionInfo(const wchar_t *localeID = L"000904B0");   // 0x000904B0 is English
+    AvVersionInfo(cwstr absModulePath = nullptr);
     
     const std::wstring& companyName() const;   // DO NOT CHANGE THE ORDER OF ATTRIBUTES!
     const std::wstring& productName() const;
@@ -425,7 +425,7 @@ private:
     std::wstring mOrigExeName{};
     std::wstring mFileDescription{};
 
-    byte *getVS_VersionInfo_f();
+    byte *getVS_VersionInfo_f(cwstr absModulePath);
     void fillAttributesFromBytes(const byte *bytes, const wchar_t *langID);
 };
 

@@ -892,10 +892,11 @@ std::wstring av::getClassName(HWND hwnd)
     return className;
 }
 
-AvVersionInfo::AvVersionInfo(const wchar_t *localeID)
+AvVersionInfo::AvVersionInfo(cwstr absModulePath)
 {
-    byte *bytes = getVS_VersionInfo_f();
-    fillAttributesFromBytes(bytes, localeID);
+    byte *bytes = getVS_VersionInfo_f(absModulePath);
+    // avTodo: support other languages
+    fillAttributesFromBytes(bytes, L"000904B0");
     delete [] bytes;
 }
 
@@ -929,9 +930,13 @@ const std::wstring& AvVersionInfo::origExeName() const
     return mOrigExeName;
 }
 
-byte *AvVersionInfo::getVS_VersionInfo_f()
+byte *AvVersionInfo::getVS_VersionInfo_f(cwstr absModulePath)
 {
-    const std::wstring exePath = av::getExePath();
+    std::wstring exePath {};
+    if(!absModulePath)  // user didn't pass a path. Get currExe path.
+        exePath = av::getExePath();
+    else
+        exePath = absModulePath;
 
     DWORD versionInfoSize = GetFileVersionInfoSizeW(exePath.c_str(), 0);
     assert(versionInfoSize);
