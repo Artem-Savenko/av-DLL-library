@@ -410,7 +410,6 @@ class EXPORT AvVersionInfo // FIX ME - DON'T RETURN RVALUE!!!!!!
 public:
     AvVersionInfo(const wchar_t *localeID = L"000904B0");   // 0x000904B0 is English
     ~AvVersionInfo();
-    //void getInfo(); // MUST BE CALLED. 
     
     cwstr companyName() const;   // DO NOT CHANGE THE ORDER OF ATTRIBUTES!
     cwstr productName() const;
