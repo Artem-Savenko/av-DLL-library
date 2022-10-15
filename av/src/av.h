@@ -405,17 +405,17 @@ public:
     static void onDllDetach();
 };
 
-class EXPORT AvVersionInfo // FIX ME - DON'T RETURN RVALUE!!!!!!
+class EXPORT AvVersionInfo
 {
 public:
     AvVersionInfo(const wchar_t *localeID = L"000904B0");   // 0x000904B0 is English
     
-    cwstr companyName() const;   // DO NOT CHANGE THE ORDER OF ATTRIBUTES!
-    cwstr productName() const;
-    cwstr fileVersion() const;
-    cwstr fileDescription() const;
-    cwstr productVersion() const;
-    cwstr origExeName() const;
+    const std::wstring& companyName() const;   // DO NOT CHANGE THE ORDER OF ATTRIBUTES!
+    const std::wstring& productName() const;
+    const std::wstring& fileVersion() const;
+    const std::wstring& fileDescription() const;
+    const std::wstring& productVersion() const;
+    const std::wstring& origExeName() const;
 
 private:
     std::wstring mCompanyName{};   // DO NOT CHANGE THE ORDER OF ATTRIBUTES!

@@ -899,34 +899,34 @@ AvVersionInfo::AvVersionInfo(const wchar_t *localeID)
     delete [] bytes;
 }
 
-cwstr AvVersionInfo::companyName() const
+const std::wstring& AvVersionInfo::companyName() const
 {
-    return mCompanyName.c_str();
+    return mCompanyName;
 }
 
-cwstr AvVersionInfo::productName() const
+const std::wstring& AvVersionInfo::productName() const
 {
-    return mProductName.c_str();
+    return mProductName;
 }
 
-cwstr AvVersionInfo::fileVersion() const
+const std::wstring& AvVersionInfo::fileVersion() const
 {
-    return mFileVersion.c_str();
+    return mFileVersion;
 }
 
-cwstr AvVersionInfo::fileDescription() const
+const std::wstring& AvVersionInfo::fileDescription() const
 {
-    return mFileDescription.c_str();
+    return mFileDescription;
 }
 
-cwstr AvVersionInfo::productVersion() const
+const std::wstring& AvVersionInfo::productVersion() const
 {
-    return mProductVersion.c_str();
+    return mProductVersion;
 }
 
-cwstr AvVersionInfo::origExeName() const
+const std::wstring& AvVersionInfo::origExeName() const
 {
-    return mOrigExeName.c_str();
+    return mOrigExeName;
 }
 
 byte *AvVersionInfo::getVS_VersionInfo_f()
@@ -1119,7 +1119,8 @@ void AvTrayIcon::createDefault(HWND owner)
 {
     AvVersionInfo versionInfo;
     
-    create(owner, versionInfo.productName(), av::getExeIcon(), DefaultMenu, NULL);
+    create(owner, versionInfo.productName().c_str(), av::getExeIcon(),
+                                                   DefaultMenu, NULL);
 }
 
 void AvTrayIcon::hide()
