@@ -1595,7 +1595,7 @@ void AvWndWrap::setMsgEvent(uint WM_message, av_event_t func,
 
 void AvWndWrap::throwExcIfAlreadySubclassed() const
 {
-    static DWORD d{};
+    static DWORD_PTR d{};
     if(GetWindowSubclass(hwnd, newWndProc, UINT_PTR(AvSubclassID), &d))
     {
         assert(false && "Subclassing window failed.");
@@ -1638,7 +1638,7 @@ void AvWndWrap::onLMBup(WPARAM, LPARAM) const
 }
 
 VOID CALLBACK AvWndWrap::onLMBdownTimer(HWND hwnd, UINT, 
-                           UINT iTimerID, DWORD) // for LV jerk butts
+                           UINT_PTR iTimerID, DWORD) // for LV jerk butts
 {
     // wait until the user releases the button anywhere...
     if(!(GetKeyState(VK_LBUTTON) < 0))

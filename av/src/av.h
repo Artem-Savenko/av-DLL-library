@@ -785,7 +785,7 @@ protected:
     static LRESULT CALLBACK newWndProc(HWND wnd, UINT msg,
             WPARAM wParam, LPARAM lParam, UINT_PTR id, DWORD_PTR data);
     static VOID CALLBACK onLMBdownTimer(HWND hwnd, UINT message,
-                                 UINT iTimerID, DWORD dwTime);
+                                    UINT_PTR iTimerID, DWORD dwTime);
     virtual void generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam);
     // for internal use (AvLib) only
     bool handleUserEvents(UINT msg, WPARAM wParam, LPARAM lParam);
