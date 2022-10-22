@@ -836,7 +836,7 @@ LRESULT CALLBACK AvTitleBtn::hookProc(int code, WPARAM wparam, LPARAM lparam)
 void AvTitleBtn::customizeClassAttributes()
 {
     SetClassLong(hwnd, GCL_STYLE, GetClassLong(hwnd, GCL_STYLE) & (~CS_DBLCLKS));
-    oldProc = (WNDPROC) SetWindowLongPtrW(hwnd, GWLP_WNDPROC, (LONG)titleBtnProc);
+    oldProc = (WNDPROC) SetWindowLongPtrW(hwnd, GWLP_WNDPROC, (LONG64)titleBtnProc);
     // store pointer to old procedure in extra WINDOW bytes
     SetWindowLongPtrW(hwnd, GWLP_USERDATA, (LONG_PTR)oldProc); 
 }
