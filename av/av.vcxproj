@@ -91,13 +91,13 @@
     <LinkIncremental>true</LinkIncremental>
     <OutDir>$(av)\</OutDir>
     <IntDir>$(av)\intermediates\$(ProjectName)\</IntDir>
-    <TargetName>$(ProjectName)D</TargetName>
+    <TargetName>avD64x</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>$(av)\</OutDir>
     <IntDir>$(av)\intermediates\$(ProjectName)\</IntDir>
-    <TargetName>$(ProjectName)</TargetName>
+    <TargetName>av64x</TargetName>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
