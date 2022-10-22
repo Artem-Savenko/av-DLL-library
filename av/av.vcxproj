@@ -117,6 +117,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
       <AdditionalDependencies>HTMLHELP.LIB;comctl32.lib;ShlwAPI.lib;Version.LIB;DwmApi.lib;UxTheme.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>$(OutDir)avD$(TargetExt)</OutputFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -142,6 +143,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
       <AdditionalDependencies>HTMLHELP.LIB;comctl32.lib;ShlwAPI.lib;Version.LIB;DwmApi.lib;UxTheme.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>$(OutDir)av$(TargetExt)</OutputFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -162,6 +164,8 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
       <AdditionalDependencies>HTMLHELP.LIB;comctl32.lib;ShlwAPI.lib;Version.LIB;DwmApi.lib;UxTheme.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>$(OutDir)avD64x$(TargetExt)</OutputFile>
+      <ImportLibrary>$(OutDir)avD64x.lib</ImportLibrary>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -187,6 +191,8 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
       <AdditionalDependencies>HTMLHELP.LIB;comctl32.lib;ShlwAPI.lib;Version.LIB;DwmApi.lib;UxTheme.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>$(OutDir)av64x$(TargetExt)</OutputFile>
+      <ImportLibrary>$(OutDir)av64x.lib</ImportLibrary>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
