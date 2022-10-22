@@ -50,6 +50,7 @@ class AvWndWrap;    // required for av_event_t
     // ##### 3rd party includes
 #include <Windows.h>
 #include <string>
+#include <string_view>
 #include <vector>
 #include <CommCtrl.h>
 
@@ -261,6 +262,10 @@ namespace av
 
     EXPORT std::wstring getWndText(HWND wnd);
     EXPORT void setWndText(HWND wnd, cwstr text);
+
+    EXPORT void assertAvDllVersion(std::wstring_view version);
+    EXPORT std::wstring getCurrAvDllName();
+    std::wstring getWrongAvDllMsg(std::wstring_view expectedVersion);
 }
 
 namespace privFuncs

@@ -2290,9 +2290,28 @@ std::wstring av::getWndText(HWND wnd)
     return {buff};
 }
 
+std::wstring av::getCurrAvDllName()
+{
+    std::wstring name {TEXT(AV_DLL_NAME)};
+    name += L".dll";
+    
+    return name;
+}
+
 void av::setWndText(HWND wnd, cwstr text)
 {
     SetWindowTextW(wnd, text);
+}
+
+void av::assertAvDllVersion(std::wstring_view expectedVersion)
+{
+    AvVersionInfo info((av::getExeDir() + L"/" +TEXT(AV_DLL_NAME)).c_str());
+    if(expectedVersion != info.productVersion())
+    {
+        MessageBoxW(0, getWrongAvDllMsg(expectedVersion).c_str(),
+                    L"Wrong version of library", MB_ICONERROR);
+        std::exit(0);
+    }
 }
 
 AvChmFile::AvChmFile(cwstr path, cwstr nameWOspacesEtc)
@@ -2301,6 +2320,14 @@ AvChmFile::AvChmFile(cwstr path, cwstr nameWOspacesEtc)
 {
     tempPathDir = {av::getTempPath() +L"AvApp\\"};
     tempPath = tempPathDir + nameWOspacesEtc;
+}
+
+std::wstring av::getWrongAvDllMsg(std::wstring_view expectedVersion)
+{
+    return { L"Oh no! Your " + getCurrAvDllName()
+        + L" is incompatible with this application!"
+        + L"\n\nPlease replace it with " + getCurrAvDllName()
+        + L" of version " + expectedVersion.data() + L"." };
 }
 
 void AvChmFile::createInTemp()
