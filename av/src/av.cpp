@@ -74,7 +74,7 @@ cwstr av::getAbsPath(cwstr relPath)
 {
     static WCHAR buff[2048]{0};
     buff[0] = 0;
-    GetFullPathName(relPath, std::size(buff), buff, 0);
+    GetFullPathName(relPath, DWORD(std::size(buff)), buff, 0);
 
     return {buff};
 }
@@ -283,7 +283,7 @@ AvPrint &AvPrint::operator<<(const RECT &rect)
 
 AvPrint &AvPrint::operator<<(const HWND &wnd)
 {
-    std::wstring str = av::numToStr((uint)wnd, 16);
+    std::wstring str = av::numToStr((ULONG64)wnd, 16);
     OutputDebugStringW(str.c_str());
     return *this;
 }
@@ -395,7 +395,7 @@ std::wstring av::getTempPath()
 {
     static WCHAR buff[1024]{0};
     buff[0] = 0;
-    GetTempPath(std::size(buff), buff);
+    GetTempPath(DWORD(std::size(buff)), buff);
     return {buff};
 }
 
@@ -472,8 +472,10 @@ void AvTitleBtn::setIcon(HICON Icon)
     if(icon == Icon)  // nothing changes
         return;
 
-    if(Icon && (uint)Icon <= DefIcons::Last) { // load default
-        int index = int(Icon) - DefIcons::First;
+    // load default
+    if(Icon && (UINT64)Icon <= DefIcons::Last)
+    {
+        int index = int(LONG64(Icon) - DefIcons::First);
         assert (index >= 0 && uint(index) <= defaultIcons->size());
         icon = defaultIcons->at(index);
     }
@@ -1494,7 +1496,7 @@ void AvWndWrap::setMsgEvent(uint WM_message, av_event_t func)
 
 void AvWndWrap::deleteMsgEvent(uint WM_message)
 {
-    for(int i=events->size() -1; i >= 0; --i)
+    for(int i= int(events->size()) -1; i >= 0; --i)
         if( ((*events)[i]).wm_message == WM_message
         &&  ((*events)[i]).userDefined )
             events->erase(events->begin() +i);
@@ -1550,7 +1552,7 @@ cwstr AvWndWrap::getText() const
 {
     static WCHAR buff[2048]{0};
     buff[0] = 0;
-    GetWindowText(hwnd, buff, std::size(buff));
+    GetWindowText(hwnd, buff, int(std::size(buff)));
     return buff;
 }
 
@@ -1779,7 +1781,7 @@ void AvListViewWrap::deleteColumn(int index)
 uint AvListViewWrap::getColumnCount() const
 {
     HWND headerWnd = (HWND)SendMessage(hwnd, LVM_GETHEADER, 0, 0);
-    return SendMessage(headerWnd, HDM_GETITEMCOUNT, 0, 0);
+    return uint(SendMessage(headerWnd, HDM_GETITEMCOUNT, 0, 0));
 }
 
 uint AvListViewWrap::getColumnWidth(int index) const
@@ -2261,7 +2263,7 @@ int av::getIdealWidth(HWND wnd)
 
     std::wstring str {getWndText(wnd)};
     SIZE size{};
-    GetTextExtentPoint32W(dc, str.c_str(), str.length(), &size);
+    GetTextExtentPoint32W(dc, str.c_str(), int(str.length()), &size);
 
     ReleaseDC(wnd, dc);
     return size.cx;
@@ -2285,7 +2287,7 @@ std::wstring av::getWndText(HWND wnd)
 {
     static WCHAR buff[1024]{};
     buff[0] = 0;
-    GetWindowTextW(wnd, buff, std::size(buff));
+    GetWindowTextW(wnd, buff, int(std::size(buff)));
     
     return {buff};
 }
