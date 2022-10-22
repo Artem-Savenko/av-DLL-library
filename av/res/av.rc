@@ -71,7 +71,7 @@ BEGIN
             VALUE "FileDescription", """av"" library. Library for Avtem's personal use"
             VALUE "FileVersion", "2.0.0.0"
             VALUE "InternalName", "av.dll"
-            VALUE "OriginalFilename", "av.dll"
+            VALUE "OriginalFilename", "av(Dx64).dll"
             VALUE "ProductName", "av"
             VALUE "ProductVersion", "2.0.0.0"
         END
