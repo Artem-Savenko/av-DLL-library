@@ -410,7 +410,7 @@ HWND av::createWnd(AvCreateOpts opts)
 
 void av::copyToClipboard(cwstr string)
 {
-    int byteCount = (lstrlenW(string) +1) *sizeof(wchar_t); // +1 for "NULL"
+    std::size_t byteCount = (std::size_t(lstrlenW(string)) +1) *sizeof(wchar_t); // +1 for "NULL"
     
     HGLOBAL hGlobal = GlobalAlloc(GMEM_MOVEABLE, byteCount);
     if(hGlobal) 
@@ -1479,12 +1479,14 @@ bool AvWndWrap::isExStyleOn(uint WS_EX_style) const
 
 uint AvWndWrap::getAllStyles() const
 {
-    return GetWindowLongPtrW(hwnd, GWL_STYLE);
+    // we're safe to truncate because all styles are of type "long"
+    return uint(GetWindowLongPtrW(hwnd, GWL_STYLE));
 }
 
 uint AvWndWrap::getAllExStyles() const
 {
-    return GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+    // we're safe to truncate because all ex styles are of type "long"
+    return uint(GetWindowLongPtrW(hwnd, GWL_EXSTYLE));
 }
 
 // user version
