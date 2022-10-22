@@ -13,28 +13,26 @@
 #endif
 
 #define avInst ::GetModuleHandle(0)
-#ifdef _DEBUG 
-#define AV_DLL_NAME L"avD.dll"
-#else
-#define AV_DLL_NAME L"av.dll"
+
+// AV_DLL_NAME
+#ifdef _WIN64
+    #ifdef _DEBUG
+        #define AV_DLL_NAME "avD64x"
+    #else   
+        #define AV_DLL_NAME "av64x"
+    #endif  
+#else   // _WIN32
+    #ifdef _DEBUG
+        #define AV_DLL_NAME "avD"
+    #else   
+        #define AV_DLL_NAME "av"
+    #endif      
 #endif
 
+// SET LIB NAME AUTOMATICALLY FOR USERS
 #ifndef AV_EXPORT
-    #ifdef _WIN64
-        #ifdef _DEBUG
-            #pragma comment(lib, "avD64x")
-        #else   
-            #pragma comment(lib, "av64x")
-        #endif  
-    #else   // _WIN32
-        #ifdef _DEBUG
-            #pragma comment(lib, "avD")
-        #else   
-            #pragma comment(lib, "av")
-        #endif      
-    #endif
-#endif // AV_EXPORT
-
+    #pragma comment(lib, AV_DLL_NAME)
+#endif
 
 #define AvPoint  AvPointT<int>
 #define AvPointF AvPointT<float>

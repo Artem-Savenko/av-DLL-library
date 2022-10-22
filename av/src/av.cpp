@@ -656,7 +656,7 @@ void AvTitleBtn::loadDefaultIcons()
 
     for(int i=0; i < Last - First +1; i++)
     {
-        defaultIcons->push_back((HICON) LoadImageW(GetModuleHandle(AV_DLL_NAME),
+        defaultIcons->push_back((HICON) LoadImageW(GetModuleHandleA(AV_DLL_NAME),
                             MAKEINTRESOURCE(First +i), IMAGE_ICON, 0, 0, LR_LOADTRANSPARENT));
     }
 }
@@ -1024,7 +1024,7 @@ void AvTrayIcon::restoreFromTray()
 
 void AvTrayIcon::processDefaultContextMenu(int menuID)
 {
-    if(mInstance != GetModuleHandleW(AV_DLL_NAME)) 
+    if(mInstance != GetModuleHandleA(AV_DLL_NAME)) 
         return; // caller specified their menu. Do not touch it.
      
     switch(menuID)
@@ -1056,7 +1056,7 @@ int AvTrayIcon::showPopup()
 {
     HMENU popup = LoadMenu(mInstance, MAKEINTRESOURCE(mContextMenuID));
     popup = GetSubMenu(popup, 0);
-    if(mInstance == GetModuleHandle(AV_DLL_NAME)) {
+    if(mInstance == GetModuleHandleA(AV_DLL_NAME)) {
         // change menu string for restoring from tray
         AvVersionInfo info;
         std::wstring str = L"Show " + std::wstring(info.productName());
@@ -1109,7 +1109,7 @@ void AvTrayIcon::create(HWND owner, const wchar_t *tooltipText, HICON icon,
                         uint contextMenuID, HINSTANCE moduleWithThisMenu)
 {
     this->mContextMenuID = contextMenuID;
-    this->mInstance = moduleWithThisMenu ? moduleWithThisMenu : GetModuleHandleW(AV_DLL_NAME);
+    this->mInstance = moduleWithThisMenu ? moduleWithThisMenu : GetModuleHandleA(AV_DLL_NAME);
     mIconData.hWnd = owner;
     mIconData.hIcon = icon;
     lstrcpyW(mIconData.szTip, tooltipText);
