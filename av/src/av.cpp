@@ -508,7 +508,7 @@ void AvTitleBtn::draw(av::BtnState btnState)
 
 bool AvTitleBtn::isDefaultToggleTopMost()
 {
-    return (int)onClickFunc == DefFunctions::ToggleTopmostFunc;
+    return ULONG_PTR (onClickFunc) == DefFunctions::ToggleTopmostFunc;
 }
 
 void AvTitleBtn::drawClassicBtn(HDC hdc, av::BtnState btnState)
@@ -773,7 +773,7 @@ LRESULT AvTitleBtn::titleBtnProc(HWND btn, UINT message, WPARAM wparam, LPARAM l
         case WM_LBUTTONUP:
             ReleaseCapture();
             if(av::isWndHovered(btn)) {
-                switch((int) thisBtn->onClickFunc)
+                switch((ULONG_PTR) thisBtn->onClickFunc)
                 {
                     case DefFunctions::ToggleTopmostFunc:  
                         thisBtn->toggleTopmostStyle();
@@ -836,7 +836,7 @@ void AvTitleBtn::customizeClassAttributes()
     SetClassLong(hwnd, GCL_STYLE, GetClassLong(hwnd, GCL_STYLE) & (~CS_DBLCLKS));
     oldProc = (WNDPROC) SetWindowLongPtrW(hwnd, GWLP_WNDPROC, (LONG)titleBtnProc);
     // store pointer to old procedure in extra WINDOW bytes
-    SetWindowLongPtrW(hwnd, GWLP_USERDATA, (LONG)oldProc); 
+    SetWindowLongPtrW(hwnd, GWLP_USERDATA, (LONG_PTR)oldProc); 
 }
 
 void av::setWndPos(HWND hwnd, int left, int top)
