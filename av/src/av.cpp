@@ -1576,6 +1576,16 @@ void AvWndWrap::setDblClicks(bool enable)
     SetClassLong(hwnd, GCL_STYLE, currStyle);
 }
 
+void AvWndWrap::setUserData(void* data)
+{
+    userData = data;
+}
+
+void* AvWndWrap::getUserData() const
+{
+    return userData;
+}
+
 bool AvWndWrap::handleUserEvents(UINT msg, WPARAM wParam, LPARAM lParam)
 {
     for(MsgEvent& ev : *events)

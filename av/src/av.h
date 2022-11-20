@@ -772,6 +772,11 @@ public:
     void setText(const std::wstring& text);
     void setText(cwstr text);
     void setDblClicks(bool enable);
+    
+    // simply stores "void*" value. If user uses some allocated memory,
+    // it's their responsibility to deallocate that memory
+    void setUserData(void* data);
+    void* getUserData() const; 
 
 protected:
     static const int AvSubclassID = 1;
@@ -780,8 +785,9 @@ protected:
     bool doubleClickHappened = false;
     bool tripleClickHappened = false;
     LRESULT retValue{}; // used only in newWndProc;
+    void* userData = 0; // here user puts their data for any purposes
     
-    // user data
+    // events set by user and AvWndWrap
     std::vector<MsgEvent>* events;
 
     // =============== mem.funcs
