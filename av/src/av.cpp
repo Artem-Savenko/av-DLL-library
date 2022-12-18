@@ -1586,6 +1586,8 @@ void* AvWndWrap::getUserData() const
     return userData;
 }
 
+// if user wants to return some value, we have to return here "true"
+// and set "retValue" member so it will be returned in newWndProc()
 bool AvWndWrap::handleUserEvents(UINT msg, WPARAM wParam, LPARAM lParam)
 {
     for(MsgEvent& ev : *events)
