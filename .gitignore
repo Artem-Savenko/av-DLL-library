@@ -364,3 +364,4 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 AVlib Tester/
+/av/ClassDiagram.cd
