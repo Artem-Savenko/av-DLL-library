@@ -1259,7 +1259,7 @@ AvTooltip::AvTooltip(HINSTANCE Instance, HWND Window, cwstr TooltipText)
 AvPoint AvWndLight::getClientSize() const
 {
     RECT rect{0};
-    GetClientRect(hwnd, &rect);
+    GetClientRect(m_wnd, &rect);
     return {rect.right -rect.left, rect.bottom -rect.top};
 }
 
@@ -1340,70 +1340,70 @@ void AvWndWrap::setParent(HWND parent)
 
 void AvWndWrap::unsubclass()
 {
-    RemoveWindowSubclass(hwnd, newWndProc, AvSubclassID);
+    RemoveWindowSubclass(m_wnd, newWndProc, AvSubclassID);
 }
 
 HWND AvWndWrap::getParent() const
 {
-    return GetParent(hwnd);
+    return GetParent(m_wnd);
 }
 
 bool AvWndWrap::isVisible() const
 {
-    return IsWindowVisible(hwnd);
+    return IsWindowVisible(m_wnd);
 }
 
 void AvWndWrap::setVisible(bool visible)
 {
-    visible ? ShowWindow(hwnd, SW_SHOW)
-            : ShowWindow(hwnd, SW_HIDE);
+    visible ? ShowWindow(m_wnd, SW_SHOW)
+            : ShowWindow(m_wnd, SW_HIDE);
 }
 
 int AvWndWrap::getWidth() const
 {
     RECT r;
-    GetWindowRect(hwnd, &r);
+    GetWindowRect(m_wnd, &r);
 
     return r.right - r.left;
 }
 
 void AvWndWrap::setWidth(uint width)
 {
-    SetWindowPos(hwnd, 0, 0, 0, width, getHeight(), 
+    SetWindowPos(m_wnd, 0, 0, 0, width, getHeight(),
                  SWP_NOZORDER | SWP_NOMOVE);
 }
 
 int AvWndWrap::getHeight() const
 {
     RECT r;
-    GetWindowRect(hwnd, &r);
+    GetWindowRect(m_wnd, &r);
 
     return r.bottom - r.top;
 }
 
 void AvWndWrap::setHeight(uint height)
 {
-    SetWindowPos(hwnd, 0, 0, 0, getWidth(), height,
+    SetWindowPos(m_wnd, 0, 0, 0, getWidth(), height,
                  SWP_NOZORDER | SWP_NOMOVE);
 }
 
 AvPoint AvWndWrap::getSize() const
 {
     RECT r;
-    GetWindowRect(hwnd, &r);
+    GetWindowRect(m_wnd, &r);
 
     return AvPoint({r.right -r.left, r.bottom -r.top});
 }
 
 void AvWndWrap::setSize(AvPoint size)
 {
-    SetWindowPos(hwnd, 0, 0, 0, size.x, size.y,
+    SetWindowPos(m_wnd, 0, 0, 0, size.x, size.y,
                  SWP_NOZORDER | SWP_NOMOVE);
 }
 
 HWND AvWndLight::getHwnd()
 {
-    return hwnd;
+    return m_wnd;
 }
 
 int AvWndWrap::getX() const
@@ -1413,7 +1413,7 @@ int AvWndWrap::getX() const
 
 void AvWndWrap::setX(int x)
 {
-    SetWindowPos(hwnd, NULL, x, getY(), 0, 0,
+    SetWindowPos(m_wnd, NULL, x, getY(), 0, 0,
                  SWP_NOSIZE | SWP_NOZORDER);
 }
 
@@ -1424,7 +1424,7 @@ int AvWndWrap::getY() const
 
 void AvWndWrap::setY(int y)
 {
-    SetWindowPos(hwnd, NULL, getX(), y, 0, 0,
+    SetWindowPos(m_wnd, NULL, getX(), y, 0, 0,
                  SWP_NOSIZE | SWP_NOZORDER);
 }
 
@@ -1436,14 +1436,14 @@ AvPoint AvWndWrap::getPos() const
 
 void AvWndWrap::setPos(AvPoint pos)
 {
-    SetWindowPos(hwnd, NULL, pos.x, pos.y, 0, 0,
+    SetWindowPos(m_wnd, NULL, pos.x, pos.y, 0, 0,
                  SWP_NOSIZE | SWP_NOZORDER);
 }
 
 AvRect AvWndWrap::getRect() const
 {
     RECT rect{ 0 };
-    GetWindowRect(hwnd, &rect);
+    GetWindowRect(m_wnd, &rect);
     MapWindowPoints(HWND_DESKTOP, getParent(), (POINT*) (&rect), 2);
 
     return AvRect::createByRect(rect.left, rect.top, 
@@ -1453,47 +1453,47 @@ AvRect AvWndWrap::getRect() const
 void AvWndWrap::setStyle(uint WS_style)
 {
     uint currStyle = getAllStyles();
-    SetWindowLongPtrW(hwnd, GWL_STYLE, currStyle | WS_style);
+    SetWindowLongPtrW(m_wnd, GWL_STYLE, currStyle | WS_style);
 }
 
 void AvWndWrap::setExStyle(uint WS_EX_style)
 {
     uint currStyle = getAllExStyles();
-    SetWindowLong(hwnd, GWL_EXSTYLE, currStyle | WS_EX_style);
+    SetWindowLong(m_wnd, GWL_EXSTYLE, currStyle | WS_EX_style);
 }
 
 void AvWndWrap::deleteStyle(uint WS_style)
 {
     uint currStyle = getAllStyles();
-    SetWindowLongPtrW(hwnd, GWL_STYLE, currStyle & ~WS_style);
+    SetWindowLongPtrW(m_wnd, GWL_STYLE, currStyle & ~WS_style);
 }
 
 void AvWndWrap::deleteExStyle(uint WS_EX_style)
 {
     uint currStyle = getAllExStyles();
-    SetWindowLongPtrW(hwnd, GWL_EXSTYLE, currStyle & ~WS_EX_style);
+    SetWindowLongPtrW(m_wnd, GWL_EXSTYLE, currStyle & ~WS_EX_style);
 }
 
 bool AvWndWrap::isStyleOn(uint WS_style) const
 {
-    return GetWindowLongPtrW(hwnd, GWL_STYLE) & WS_style;
+    return GetWindowLongPtrW(m_wnd, GWL_STYLE) & WS_style;
 }
 
 bool AvWndWrap::isExStyleOn(uint WS_EX_style) const
 {
-    return GetWindowLongPtrW(hwnd, GWL_EXSTYLE & WS_EX_style);
+    return GetWindowLongPtrW(m_wnd, GWL_EXSTYLE & WS_EX_style);
 }
 
 uint AvWndWrap::getAllStyles() const
 {
     // we're safe to truncate because all styles are of type "long"
-    return uint(GetWindowLongPtrW(hwnd, GWL_STYLE));
+    return uint(GetWindowLongPtrW(m_wnd, GWL_STYLE));
 }
 
 uint AvWndWrap::getAllExStyles() const
 {
     // we're safe to truncate because all ex styles are of type "long"
-    return uint(GetWindowLongPtrW(hwnd, GWL_EXSTYLE));
+    return uint(GetWindowLongPtrW(m_wnd, GWL_EXSTYLE));
 }
 
 // user version
@@ -1571,26 +1571,26 @@ cwstr AvWndLight::getText() const
 {
     static WCHAR buff[2048]{0};
     buff[0] = 0;
-    GetWindowText(hwnd, buff, int(std::size(buff)));
+    GetWindowText(m_wnd, buff, int(std::size(buff)));
     return buff;
 }
 
 void AvWndWrap::setText(const std::wstring& text)
 {
-    SetWindowText(hwnd, text.c_str());
+    SetWindowText(m_wnd, text.c_str());
 }
 
 void AvWndWrap::setText(cwstr text)
 {
-    SetWindowText(hwnd, text);
+    SetWindowText(m_wnd, text);
 }
 
 void AvWndWrap::setDblClicks(bool enable)
 {
-    DWORD currStyle = GetClassLong(hwnd, GCL_STYLE);
+    DWORD currStyle = GetClassLong(m_wnd, GCL_STYLE);
     currStyle = enable ? currStyle | CS_DBLCLKS
                        : currStyle & ~CS_DBLCLKS;
-    SetClassLong(hwnd, GCL_STYLE, currStyle);
+    SetClassLong(m_wnd, GCL_STYLE, currStyle);
 }
 
 void AvWndWrap::setUserData(void* data)
@@ -1629,7 +1629,7 @@ void AvWndWrap::setMsgEvent(uint WM_message, av_event_t func,
 void AvWndWrap::throwExcIfAlreadySubclassed() const
 {
     static DWORD_PTR d{};
-    if(GetWindowSubclass(hwnd, newWndProc, UINT_PTR(AvSubclassID), &d))
+    if(GetWindowSubclass(m_wnd, newWndProc, UINT_PTR(AvSubclassID), &d))
     {
         assert(false && "Subclassing window failed.");
         throw std::exception("Subclassing window failed.\n"
@@ -1648,26 +1648,26 @@ void AvWndWrap::copyMsgEvents(AvWndWrap* sourceWndWithEvents)
 
 void AvWndWrap::subclass()
 {
-    SetWindowSubclass(hwnd, newWndProc,
+    SetWindowSubclass(m_wnd, newWndProc,
                       UINT_PTR(AvSubclassID), DWORD_PTR(this));
 }
 
 void AvWndWrap::onLMBdown(WPARAM wParam, LPARAM lParam)
 {
     // timers' id is the hwnd!
-    SetTimer(hwnd, TIMER_AVWNDWRAP_LMB_DOWN, 30, onLMBdownTimer);
+    SetTimer(m_wnd, TIMER_AVWNDWRAP_LMB_DOWN, 30, onLMBdownTimer);
 
     doubleClickHappened = isDoubleClick();
 
     tripleClickHappened = isTripleClick();
     if(tripleClickHappened)
-        SendMessage(hwnd, AVM_TRIPLE_CLICK, wParam, lParam);
+        SendMessage(m_wnd, AVM_TRIPLE_CLICK, wParam, lParam);
 }
 
 void AvWndWrap::onLMBup(WPARAM, LPARAM) const
 {
     if (isRenameClick())   // rename click for other components
-        SendMessage(hwnd, AVM_RENAME_CLICK, 0, 0);    
+        SendMessage(m_wnd, AVM_RENAME_CLICK, 0, 0);
 }
 
 VOID CALLBACK AvWndWrap::onLMBdownTimer(HWND hwnd, UINT, 
@@ -1761,7 +1761,7 @@ bool AvWndWrap::isRenameClick() const
 
 AvListViewWrap::AvListViewWrap(HWND existingListView)
     :AvWndWrap(existingListView),
-     edit(getEditOptions(hwnd))
+     edit(getEditOptions(m_wnd))
 {
     initLV();
     initEdit();
@@ -1801,28 +1801,28 @@ void AvListViewWrap::addColumn(cwstr text, int index)
 
     col.pszText = LPWSTR(text);
 
-    SendMessageW(hwnd, LVM_INSERTCOLUMNW, index, LPARAM(&col));
+    SendMessageW(m_wnd, LVM_INSERTCOLUMNW, index, LPARAM(&col));
 }
 
 void AvListViewWrap::deleteColumn(int index)
 {
-    ListView_DeleteColumn(hwnd, index);
+    ListView_DeleteColumn(m_wnd, index);
 }
 
 uint AvListViewWrap::getColumnCount() const
 {
-    HWND headerWnd = (HWND)SendMessage(hwnd, LVM_GETHEADER, 0, 0);
+    HWND headerWnd = (HWND)SendMessage(m_wnd, LVM_GETHEADER, 0, 0);
     return uint(SendMessage(headerWnd, HDM_GETITEMCOUNT, 0, 0));
 }
 
 uint AvListViewWrap::getColumnWidth(int index) const
 {
-    return ListView_GetColumnWidth(hwnd, index);
+    return ListView_GetColumnWidth(m_wnd, index);
 }
 
 void AvListViewWrap::setColumnWidth(int index, int width)
 {
-    ListView_SetColumnWidth(hwnd, index, width);
+    ListView_SetColumnWidth(m_wnd, index, width);
 }
 
 void AvListViewWrap::ensureColumnVisibility(uint colIndex)
@@ -1835,23 +1835,23 @@ void AvListViewWrap::ensureColumnVisibility(uint colIndex)
     SCROLLINFO info{0};
     info.cbSize = sizeof(info);
     info.fMask = SIF_TRACKPOS | SIF_RANGE;
-    GetScrollInfo(hwnd, SB_HORZ, &info);
+    GetScrollInfo(m_wnd, SB_HORZ, &info);
     int& pos = info.nTrackPos;
 
     AvRect colRect = getColumnRect(colIndex);
     if(pos > colRect.getL())    // left side of edit isn't visible
     {
         // move left to show the left part of the edit
-        ListView_Scroll(hwnd, -(pos -colRect.getL()), 0);
+        ListView_Scroll(m_wnd, -(pos -colRect.getL()), 0);
     }
     else if(pos +getWidth() < colRect.getR()) // right side isn't visible
     {
         // if it's too wide, just set pos to x of the column
         if(colRect.width > getHeight()) 
-            ListView_Scroll(hwnd, colRect.x -pos, 0);
+            ListView_Scroll(m_wnd, colRect.x -pos, 0);
         else
             // move A BIT to the right to fit the entire edit
-            ListView_Scroll(hwnd, colRect.getR() -(pos +getWidth()) +4, 0);
+            ListView_Scroll(m_wnd, colRect.getR() -(pos +getWidth()) +4, 0);
     }
 }
 
@@ -1859,18 +1859,18 @@ void AvListViewWrap::ensureColumnVisibility(uint colIndex)
 AvRect AvListViewWrap::getColumnRect(uint index) const
 {
     RECT r{};
-    Header_GetItemRect(ListView_GetHeader(hwnd), index, &r);
+    Header_GetItemRect(ListView_GetHeader(m_wnd), index, &r);
     return AvRect(r);
 }
 
 uint AvListViewWrap::getItemCount() const
 {
-    return ListView_GetItemCount(hwnd);
+    return ListView_GetItemCount(m_wnd);
 }
 
 int AvListViewWrap::getSelIndex() const
 {
-    return ListView_GetNextItem(hwnd, -1, LVNI_SELECTED);
+    return ListView_GetNextItem(m_wnd, -1, LVNI_SELECTED);
 }
 
 
@@ -1879,9 +1879,9 @@ void AvListViewWrap::setSelIndex(int index)
 {
     if(av::liesBetween(index, -1, (int)getItemCount() -1))
     {
-        ListView_SetItemState(hwnd, index, LVIS_SELECTED | LVIS_FOCUSED,
+        ListView_SetItemState(m_wnd, index, LVIS_SELECTED | LVIS_FOCUSED,
                                            LVIS_SELECTED | LVIS_FOCUSED);
-        ListView_EnsureVisible(hwnd, index, false);
+        ListView_EnsureVisible(m_wnd, index, false);
     }
 }
 
@@ -1903,12 +1903,12 @@ void AvListViewWrap::moveSelItem(av::Direction dir)
 
 bool AvListViewWrap::isItemChecked(int index) const
 {
-    return ListView_GetCheckState(hwnd, index);
+    return ListView_GetCheckState(m_wnd, index);
 }
 
 void AvListViewWrap::setItemChecked(int index, bool check)
 {
-    ListView_SetCheckState(hwnd, index, check);
+    ListView_SetCheckState(m_wnd, index, check);
 }
 
 void AvListViewWrap::setEditableLabels(bool editable)
@@ -1921,12 +1921,12 @@ void AvListViewWrap::setEditableLabels(bool editable)
 
 void AvListViewWrap::setLVExStyle(uint exStyle)
 {
-    SendMessage(hwnd, LVM_SETEXTENDEDLISTVIEWSTYLE, exStyle, exStyle);
+    SendMessage(m_wnd, LVM_SETEXTENDEDLISTVIEWSTYLE, exStyle, exStyle);
 }
 
 void AvListViewWrap::deleteLVExStyle(uint exStyle)
 {
-    SendMessage(hwnd, LVM_SETEXTENDEDLISTVIEWSTYLE, exStyle, 0);
+    SendMessage(m_wnd, LVM_SETEXTENDEDLISTVIEWSTYLE, exStyle, 0);
 }
 
 void AvListViewWrap::initEdit()
@@ -1963,8 +1963,8 @@ LRESULT CALLBACK AvListViewWrap::editWndProc(HWND wnd, UINT msg,
 
 void AvListViewWrap::ensureItemVisibility(uint rowIndex)
 {
-    if(!ListView_IsItemVisible(hwnd, rowIndex))
-        ListView_EnsureVisible(hwnd, rowIndex, false);
+    if(!ListView_IsItemVisible(m_wnd, rowIndex))
+        ListView_EnsureVisible(m_wnd, rowIndex, false);
 }
 
 void AvListViewWrap::editItem(const TableIndex& index)
@@ -2061,7 +2061,7 @@ void AvListViewWrap::onLMBup(WPARAM, LPARAM lParam)
     {
         timerRenameRunning = true;
         saveLMBupPos(lParam);
-        SetTimer(hwnd, UINT_PTR(this), 
+        SetTimer(m_wnd, UINT_PTR(this),
                  GetDoubleClickTime(), onLMBupTimer);
     }
 }
@@ -2074,7 +2074,7 @@ VOID CALLBACK AvListViewWrap::onLMBupTimer(HWND Hwnd, UINT,
     if(!This->lmbWasPressedDurTimer
     && !This->doubleClickHappened) // it's a rename click!
     {
-        SendMessage(This->hwnd, AVM_RENAME_CLICK, 0, 0);
+        SendMessage(This->m_wnd, AVM_RENAME_CLICK, 0, 0);
     }
 
     This->lmbWasPressedDurTimer = false;
@@ -2103,11 +2103,11 @@ std::vector<uint> AvListViewWrap::getSelIndexes() const
 {
     std::vector<uint> indexes;
 
-    int pos = ListView_GetNextItem(hwnd, -1, LVNI_SELECTED);
+    int pos = ListView_GetNextItem(m_wnd, -1, LVNI_SELECTED);
     while(pos != -1)
     {
         indexes.push_back(pos);
-        pos = ListView_GetNextItem(hwnd, pos, LVNI_SELECTED);
+        pos = ListView_GetNextItem(m_wnd, pos, LVNI_SELECTED);
     }
 
     return indexes;
@@ -2168,7 +2168,7 @@ AvRect AvListViewWrap::getItemRect(uint item0BI, int col0BI) const
     if(itemExists(item0BI, col0BI))
     {
         RECT r{ -1,-1,-1,-1 };
-        ListView_GetSubItemRect(hwnd, item0BI, col0BI, LVIR_LABEL, &r);
+        ListView_GetSubItemRect(m_wnd, item0BI, col0BI, LVIR_LABEL, &r);
 
         AvRect avR = r;
         --avR.width;   // because 1 RB off rule
@@ -2191,28 +2191,28 @@ void AvListViewWrap::addItem(cwstr text, int index)
     item.iItem = index;
     item.pszText = LPWSTR(text);
 
-    ListView_InsertItem(hwnd, &item);
+    ListView_InsertItem(m_wnd, &item);
 }
 
 void AvListViewWrap::setItem(cwstr newText, int index, int col)
 {
-    ListView_SetItemText(hwnd, index, col, LPWSTR(newText));
+    ListView_SetItemText(m_wnd, index, col, LPWSTR(newText));
 }
 
 void AvListViewWrap::deleteItem(int index)
 {
-    ListView_DeleteItem(hwnd, index);
+    ListView_DeleteItem(m_wnd, index);
 }
 
 void AvListViewWrap::clear()
 {
-    ListView_DeleteAllItems(hwnd);
+    ListView_DeleteAllItems(m_wnd);
 }
 
 cwstr AvListViewWrap::getItem(int index, int col) const
 {
     static WCHAR buff[itemStrBuffSize]{};
-    ListView_GetItemText(hwnd, index, col, buff, itemStrBuffSize);
+    ListView_GetItemText(m_wnd, index, col, buff, itemStrBuffSize);
 
     return buff;
 }
@@ -2267,7 +2267,7 @@ void AvListViewWrap::moveItem(int index, av::Direction dir)
 
 void AvEditWrap::selectAll()
 {
-    Edit_SetSel(hwnd, 0, (LPARAM)-1);
+    Edit_SetSel(m_wnd, 0, (LPARAM)-1);
 }
 
 
@@ -2388,7 +2388,7 @@ AvEditWrap::AvEditWrap(HWND existingWnd)
     :AvWndWrap(existingWnd)
 {
     installTripleClick();
-    SHAutoComplete(hwnd, SHACF_AUTOAPPEND_FORCE_OFF); // allow ctrl+backspace
+    SHAutoComplete(m_wnd, SHACF_AUTOAPPEND_FORCE_OFF); // allow ctrl+backspace
 }
 
 AvEdit::AvEdit()
@@ -2405,7 +2405,7 @@ AvEdit::AvEdit(AvCreateOpts options)
 
 AvEdit::~AvEdit()
 {
-    DestroyWindow(hwnd);
+    DestroyWindow(m_wnd);
 }
 
 HFONT privFuncs::createDefaultFont()
@@ -2419,7 +2419,7 @@ HFONT privFuncs::createDefaultFont()
 void AvEdit::initDefaultStuff()
 {
     //come on, an edit with system font? Let's fix that!
-    SetWindowFont(hwnd, defaultDialogFont, true);
+    SetWindowFont(m_wnd, defaultDialogFont, true);
 }
 
 AvCreateOpts AvEdit::getDefaultOpts()

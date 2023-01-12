@@ -707,6 +707,8 @@ template class AvRectT<long>;
 // Just a wrapper for HWND. YOU CAN HAVE ONLY 1 ACTIVE WRAPPER PER HWND
 class EXPORT AvWndWrap
 {
+protected:
+    HWND m_wnd;
 public:
     AvWndWrap(HWND hWnd);
     
@@ -784,7 +786,6 @@ public:
     static const int AvSubclassID = 1; // DINT? i could pass 0 as ID, because newWndProc is already a good enough identifier?
 protected:
     static const uint TIMER_AVWNDWRAP_LMB_DOWN = 1;
-    const HWND hwnd;
     bool doubleClickHappened = false;
     bool tripleClickHappened = false;
     LRESULT retValue{}; // used only in newWndProc;
