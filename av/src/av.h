@@ -704,23 +704,15 @@ template class AvRectT<float>;
 template class AvRectT<double>;
 template class AvRectT<long>;
 
-// Just a wrapper for HWND. YOU CAN HAVE ONLY 1 ACTIVE WRAPPER PER HWND
-class EXPORT AvWndWrap
+// Just a wrapper for WinAPI window that makes calling functions on it
+// much easier
+class EXPORT AvWndLight
 {
 protected:
     HWND m_wnd;
 public:
-    AvWndWrap(HWND hWnd);
-    
-    // rule of 5
-    virtual ~AvWndWrap();
-    // don't copy or move AvWndWrap, because it's dumb
-    AvWndWrap(const AvWndWrap& other)      = delete;
-    void operator=(const AvWndWrap& other) = delete;
-    AvWndWrap(AvWndWrap&& other)           = delete;
-    void operator=(AvWndWrap&& other)      = delete;
-
-
+    AvWndLight(HWND wnd);
+    virtual ~AvWndLight() = default;
 
     // equality for all Av Windows means that they have the same HWND
     bool operator==(HWND rhs) const { return m_wnd == rhs; }
@@ -767,17 +759,35 @@ public:
     uint getAllStyles() const;
     uint getAllExStyles() const;
 
-    void setMsgEvent(uint WM_message, av_event_t func);
-    void copyMsgEvents(AvWndWrap* sourceWndWithEvents);
-    void deleteMsgEvent(uint WM_message);
-
     std::wstring getTextAsStr() const;
     cwstr getText() const;
     void setText(const std::wstring& text);
     void setText(cwstr text);
     bool getDblClicks() const; // returns "true" if double clicks are on
     void setDblClicks(bool enable);
+};
+
+
+// A more advanced wrapper for WinAPI window.
+// YOU CAN HAVE ONLY 1 AvWndWrap WRAPPER PER WinAPI window.
+class EXPORT AvWndWrap : public AvWndLight
+{
+public:
+    AvWndWrap(HWND hWnd);
     
+    // rule of 5
+    ~AvWndWrap() override;
+    // don't copy or move AvWndWrap, because it's dumb
+    AvWndWrap(const AvWndWrap& other)      = delete;
+    void operator=(const AvWndWrap& other) = delete;
+    AvWndWrap(AvWndWrap&& other)           = delete;
+    void operator=(AvWndWrap&& other)      = delete;
+
+    // message events
+    void setMsgEvent(uint WM_message, av_event_t func);
+    void copyMsgEvents(AvWndWrap* sourceWndWithEvents);
+    void deleteMsgEvent(uint WM_message);
+ 
     // simply stores "void*" value. If user uses some allocated memory,
     // it's their responsibility to deallocate that memory
     void setUserData(void* data);

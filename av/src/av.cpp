@@ -1263,12 +1263,12 @@ AvPoint AvWndLight::getClientSize() const
     return {rect.right -rect.left, rect.bottom -rect.top};
 }
 
-void AvWndWrap::moveX(int x) // move to the right x pixels
+void AvWndLight::moveX(int x) // move to the right x pixels
 {
     setX(getX() +x);
 }
 
-void AvWndWrap::moveY(int y) // move to the right x pixels
+void AvWndLight::moveY(int y) // move to the right x pixels
 {
     setY(getY() +y);
 }
@@ -1308,7 +1308,7 @@ std::wstring AvTooltip::getText() const
 }
 
 AvWndWrap::AvWndWrap(HWND hWnd)
-    :hwnd(hWnd)
+    :AvWndLight(hWnd)
 {
     throwExcIfAlreadySubclassed();
     subclass();
@@ -1321,7 +1321,7 @@ AvWndWrap::~AvWndWrap()
     delete events;
 }
 
-void AvWndWrap::setParent(HWND parent)
+void AvWndLight::setParent(HWND parent)
 {
     // we have to do some stuff manually (as from documention)
     if(parent)
@@ -1343,23 +1343,30 @@ void AvWndWrap::unsubclass()
     RemoveWindowSubclass(m_wnd, newWndProc, AvSubclassID);
 }
 
-HWND AvWndWrap::getParent() const
+
+
+AvWndLight::AvWndLight(HWND wnd)
+    :m_wnd(wnd)
+{
+}
+
+HWND AvWndLight::getParent() const
 {
     return GetParent(m_wnd);
 }
 
-bool AvWndWrap::isVisible() const
+bool AvWndLight::isVisible() const
 {
     return IsWindowVisible(m_wnd);
 }
 
-void AvWndWrap::setVisible(bool visible)
+void AvWndLight::setVisible(bool visible)
 {
     visible ? ShowWindow(m_wnd, SW_SHOW)
             : ShowWindow(m_wnd, SW_HIDE);
 }
 
-int AvWndWrap::getWidth() const
+int AvWndLight::getWidth() const
 {
     RECT r;
     GetWindowRect(m_wnd, &r);
@@ -1367,13 +1374,13 @@ int AvWndWrap::getWidth() const
     return r.right - r.left;
 }
 
-void AvWndWrap::setWidth(uint width)
+void AvWndLight::setWidth(uint width)
 {
     SetWindowPos(m_wnd, 0, 0, 0, width, getHeight(),
                  SWP_NOZORDER | SWP_NOMOVE);
 }
 
-int AvWndWrap::getHeight() const
+int AvWndLight::getHeight() const
 {
     RECT r;
     GetWindowRect(m_wnd, &r);
@@ -1381,13 +1388,13 @@ int AvWndWrap::getHeight() const
     return r.bottom - r.top;
 }
 
-void AvWndWrap::setHeight(uint height)
+void AvWndLight::setHeight(uint height)
 {
     SetWindowPos(m_wnd, 0, 0, 0, getWidth(), height,
                  SWP_NOZORDER | SWP_NOMOVE);
 }
 
-AvPoint AvWndWrap::getSize() const
+AvPoint AvWndLight::getSize() const
 {
     RECT r;
     GetWindowRect(m_wnd, &r);
@@ -1395,7 +1402,7 @@ AvPoint AvWndWrap::getSize() const
     return AvPoint({r.right -r.left, r.bottom -r.top});
 }
 
-void AvWndWrap::setSize(AvPoint size)
+void AvWndLight::setSize(AvPoint size)
 {
     SetWindowPos(m_wnd, 0, 0, 0, size.x, size.y,
                  SWP_NOZORDER | SWP_NOMOVE);
@@ -1406,41 +1413,41 @@ HWND AvWndLight::getHwnd()
     return m_wnd;
 }
 
-int AvWndWrap::getX() const
+int AvWndLight::getX() const
 {
     return getRect().x;
 }
 
-void AvWndWrap::setX(int x)
+void AvWndLight::setX(int x)
 {
     SetWindowPos(m_wnd, NULL, x, getY(), 0, 0,
                  SWP_NOSIZE | SWP_NOZORDER);
 }
 
-int AvWndWrap::getY() const
+int AvWndLight::getY() const
 {
     return getRect().y;
 }
 
-void AvWndWrap::setY(int y)
+void AvWndLight::setY(int y)
 {
     SetWindowPos(m_wnd, NULL, getX(), y, 0, 0,
                  SWP_NOSIZE | SWP_NOZORDER);
 }
 
-AvPoint AvWndWrap::getPos() const
+AvPoint AvWndLight::getPos() const
 {
     AvRect r = getRect();
     return AvPoint({r.x, r.y});
 }
 
-void AvWndWrap::setPos(AvPoint pos)
+void AvWndLight::setPos(AvPoint pos)
 {
     SetWindowPos(m_wnd, NULL, pos.x, pos.y, 0, 0,
                  SWP_NOSIZE | SWP_NOZORDER);
 }
 
-AvRect AvWndWrap::getRect() const
+AvRect AvWndLight::getRect() const
 {
     RECT rect{ 0 };
     GetWindowRect(m_wnd, &rect);
@@ -1450,47 +1457,47 @@ AvRect AvWndWrap::getRect() const
                                 rect.right, rect.bottom);
 }
 
-void AvWndWrap::setStyle(uint WS_style)
+void AvWndLight::setStyle(uint WS_style)
 {
     uint currStyle = getAllStyles();
     SetWindowLongPtrW(m_wnd, GWL_STYLE, currStyle | WS_style);
 }
 
-void AvWndWrap::setExStyle(uint WS_EX_style)
+void AvWndLight::setExStyle(uint WS_EX_style)
 {
     uint currStyle = getAllExStyles();
     SetWindowLong(m_wnd, GWL_EXSTYLE, currStyle | WS_EX_style);
 }
 
-void AvWndWrap::deleteStyle(uint WS_style)
+void AvWndLight::deleteStyle(uint WS_style)
 {
     uint currStyle = getAllStyles();
     SetWindowLongPtrW(m_wnd, GWL_STYLE, currStyle & ~WS_style);
 }
 
-void AvWndWrap::deleteExStyle(uint WS_EX_style)
+void AvWndLight::deleteExStyle(uint WS_EX_style)
 {
     uint currStyle = getAllExStyles();
     SetWindowLongPtrW(m_wnd, GWL_EXSTYLE, currStyle & ~WS_EX_style);
 }
 
-bool AvWndWrap::isStyleOn(uint WS_style) const
+bool AvWndLight::isStyleOn(uint WS_style) const
 {
     return GetWindowLongPtrW(m_wnd, GWL_STYLE) & WS_style;
 }
 
-bool AvWndWrap::isExStyleOn(uint WS_EX_style) const
+bool AvWndLight::isExStyleOn(uint WS_EX_style) const
 {
     return GetWindowLongPtrW(m_wnd, GWL_EXSTYLE & WS_EX_style);
 }
 
-uint AvWndWrap::getAllStyles() const
+uint AvWndLight::getAllStyles() const
 {
     // we're safe to truncate because all styles are of type "long"
     return uint(GetWindowLongPtrW(m_wnd, GWL_STYLE));
 }
 
-uint AvWndWrap::getAllExStyles() const
+uint AvWndLight::getAllExStyles() const
 {
     // we're safe to truncate because all ex styles are of type "long"
     return uint(GetWindowLongPtrW(m_wnd, GWL_EXSTYLE));
@@ -1575,17 +1582,17 @@ cwstr AvWndLight::getText() const
     return buff;
 }
 
-void AvWndWrap::setText(const std::wstring& text)
+void AvWndLight::setText(const std::wstring& text)
 {
     SetWindowText(m_wnd, text.c_str());
 }
 
-void AvWndWrap::setText(cwstr text)
+void AvWndLight::setText(cwstr text)
 {
     SetWindowText(m_wnd, text);
 }
 
-void AvWndWrap::setDblClicks(bool enable)
+void AvWndLight::setDblClicks(bool enable)
 {
     DWORD currStyle = GetClassLong(m_wnd, GCL_STYLE);
     currStyle = enable ? currStyle | CS_DBLCLKS
