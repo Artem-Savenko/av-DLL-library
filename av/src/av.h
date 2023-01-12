@@ -771,6 +771,7 @@ public:
     cwstr getText() const;
     void setText(const std::wstring& text);
     void setText(cwstr text);
+    bool getDblClicks() const; // returns "true" if double clicks are on
     void setDblClicks(bool enable);
     
     // simply stores "void*" value. If user uses some allocated memory,

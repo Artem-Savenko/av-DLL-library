@@ -2519,3 +2519,8 @@ AvCreateOpts AvListViewWrap::getEditOptions(HWND wnd)
     return AvCreateOpts().setStyle(WS_VISIBLE | ES_AUTOHSCROLL | WS_BORDER)
         .setParent(wnd).setClass(WC_EDIT);
 }
+
+bool AvWndLight::getDblClicks() const
+{
+    return GetClassLong(m_wnd, GCL_STYLE) & CS_DBLCLKS;
+}
