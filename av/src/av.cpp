@@ -1323,12 +1323,19 @@ AvWndWrap::~AvWndWrap()
 
 void AvWndWrap::setParent(HWND parent)
 {
+    // we have to do some stuff manually (as from documention)
     if(parent)
+    {
+        deleteStyle(WS_POPUP);     // DO NOT CHANGE THE ORDER OF THESE 3 CALLS
         setStyle(WS_CHILD);
+        SetParent(m_wnd, parent);
+    }
     else
+    {
+        SetParent(m_wnd, parent);  // DO NOT CHANGE THE ORDER OF THESE 3 CALLS
         deleteStyle(WS_CHILD);
-
-    SetParent(hwnd, parent);
+        setStyle(WS_POPUP);
+    }
 }
 
 void AvWndWrap::unsubclass()
