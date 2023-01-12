@@ -719,13 +719,14 @@ public:
     void operator=(AvWndWrap&& other)      = delete;
 
 
-    operator HWND() {return hwnd;}
 
     // equality for all Av Windows means that they have the same HWND
     bool operator==(HWND rhs) const { return m_wnd == rhs; }
     bool operator!=(HWND rhs) const { return m_wnd != rhs; }
 
     HWND getHwnd() const;
+    operator HWND() const;
+    operator HWND();
     HWND getParent() const;
     void setParent(HWND parent);    // automatically adds/removes WS_CHILD style
     bool isVisible() const;

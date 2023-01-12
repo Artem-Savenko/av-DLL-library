@@ -1558,6 +1558,16 @@ std::wstring AvWndWrap::getTextStr() const
 }
 
 cwstr AvWndWrap::getText() const
+AvWndLight::operator HWND() const
+{
+    return m_wnd;
+}
+
+AvWndLight::operator HWND()
+{
+    return m_wnd;
+}
+
 {
     static WCHAR buff[2048]{0};
     buff[0] = 0;
