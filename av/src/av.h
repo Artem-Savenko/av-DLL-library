@@ -722,8 +722,8 @@ public:
     operator HWND() {return hwnd;}
 
     // equality for all Av Windows means that they have the same HWND
-    bool operator==(const AvWndWrap& rhs) const { return hwnd == rhs.hwnd; }
-    bool operator!=(const AvWndWrap& rhs) const { return !(*this == rhs); }
+    bool operator==(HWND rhs) const { return m_wnd == rhs; }
+    bool operator!=(HWND rhs) const { return m_wnd != rhs; }
 
     HWND getHwnd() const;
     HWND getParent() const;
