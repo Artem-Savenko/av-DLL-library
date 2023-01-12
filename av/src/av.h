@@ -778,8 +778,8 @@ public:
     void setUserData(void* data);
     void* getUserData() const; 
 
+    static const int AvSubclassID = 1; // DINT? i could pass 0 as ID, because newWndProc is already a good enough identifier?
 protected:
-    static const int AvSubclassID = 1;
     static const uint TIMER_AVWNDWRAP_LMB_DOWN = 1;
     const HWND hwnd;
     bool doubleClickHappened = false;
