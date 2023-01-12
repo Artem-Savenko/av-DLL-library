@@ -1758,7 +1758,7 @@ void AvListViewWrap::initLV()
     this->setMsgEvent(WM_HSCROLL,    hideEdit, false);
     this->setMsgEvent(WM_VSCROLL,    hideEdit, false);
     this->setMsgEvent(WM_MOUSEWHEEL, hideEdit, false);
-    setExStyle(LVS_EX_DOUBLEBUFFER); // no flickering!
+    setLVExStyle(LVS_EX_DOUBLEBUFFER); // no flickering!
 }
 
 AvEdit& AvListViewWrap::getEdit()
@@ -1902,12 +1902,12 @@ void AvListViewWrap::setEditableLabels(bool editable)
         edit.setVisible(false);
 }
 
-void AvListViewWrap::setExStyle(uint exStyle)
+void AvListViewWrap::setLVExStyle(uint exStyle)
 {
     SendMessage(hwnd, LVM_SETEXTENDEDLISTVIEWSTYLE, exStyle, exStyle);
 }
 
-void AvListViewWrap::deleteExStyle(uint exStyle)
+void AvListViewWrap::deleteLVExStyle(uint exStyle)
 {
     SendMessage(hwnd, LVM_SETEXTENDEDLISTVIEWSTYLE, exStyle, 0);
 }

@@ -879,8 +879,8 @@ public:
     void setEditableLabels(bool editable);  // entire LV ability to edit labels
 
     // Extended List-View Styles (you can type words to left to find them all)
-    void setExStyle(uint LVS_exStyle);
-    void deleteExStyle(uint LVS_exStyle);
+    void setLVExStyle(uint LVS_exStyle);
+    void deleteLVExStyle(uint LVS_exStyle);
 
     AvRect getItemRect(uint item0BI, int col0BI) const; // pass -1 for col0BI to get rect for all columns
     
