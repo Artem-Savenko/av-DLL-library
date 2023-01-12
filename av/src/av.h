@@ -724,9 +724,10 @@ public:
     bool operator==(HWND rhs) const { return m_wnd == rhs; }
     bool operator!=(HWND rhs) const { return m_wnd != rhs; }
 
-    HWND getHwnd() const;
     operator HWND() const;
     operator HWND();
+
+    HWND getHwnd();
     HWND getParent() const;
     void setParent(HWND parent);    // automatically adds/removes WS_CHILD style
     bool isVisible() const;
@@ -752,7 +753,7 @@ public:
     AvPoint getPos() const;
     void setPos(AvPoint pos);
     AvRect getRect() const;
-    AvPoint getClientSize();
+    AvPoint getClientSize() const;
 
     // styles
     void setStyle(uint WS_style);
@@ -768,7 +769,7 @@ public:
     void copyMsgEvents(AvWndWrap* sourceWndWithEvents);
     void deleteMsgEvent(uint WM_message);
 
-    std::wstring getTextStr() const;
+    std::wstring getTextAsStr() const;
     cwstr getText() const;
     void setText(const std::wstring& text);
     void setText(cwstr text);

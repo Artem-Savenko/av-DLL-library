@@ -1256,7 +1256,7 @@ AvTooltip::AvTooltip(HINSTANCE Instance, HWND Window, cwstr TooltipText)
     addWindow(Window, TooltipText);
 }
 
-AvPoint AvWndWrap::getClientSize()
+AvPoint AvWndLight::getClientSize() const
 {
     RECT rect{0};
     GetClientRect(hwnd, &rect);
@@ -1401,7 +1401,7 @@ void AvWndWrap::setSize(AvPoint size)
                  SWP_NOZORDER | SWP_NOMOVE);
 }
 
-HWND AvWndWrap::getHwnd() const
+HWND AvWndLight::getHwnd()
 {
     return hwnd;
 }
@@ -1552,12 +1552,11 @@ void AvWndWrap::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
     }
 }
 
-std::wstring AvWndWrap::getTextStr() const
+std::wstring AvWndLight::getTextAsStr() const
 {
     return { getText() };
 }
 
-cwstr AvWndWrap::getText() const
 AvWndLight::operator HWND() const
 {
     return m_wnd;
@@ -1568,6 +1567,7 @@ AvWndLight::operator HWND()
     return m_wnd;
 }
 
+cwstr AvWndLight::getText() const
 {
     static WCHAR buff[2048]{0};
     buff[0] = 0;
