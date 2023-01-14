@@ -10,6 +10,8 @@
 #include <exception>
 #include <assert.h>
 #include <vsstyle.h>
+#include <assert.h>
+#include <string>
 #include <Shlwapi.h>
 #include <CommCtrl.h>
 #include <HtmlHelp.h>
@@ -1348,6 +1350,20 @@ void AvWndWrap::unsubclass()
 AvWndLight::AvWndLight(HWND wnd)
     :m_wnd(wnd)
 {
+    if(wnd == 0)
+    {
+#ifdef _DEBUG
+        // to allow programmer to trace the bug
+        assert(0 && "NULL was passed to AvWndLight constructor, which is illegal."); 
+#else
+        MessageBoxA(0, "NULL was passed to AvWndLight constructor, "
+                       "which is illegal.\nProgram will be terminated.", 
+                    "Critical error", MB_ICONERROR);
+        // Running program is too dangerous for user from this point. 
+        // That's why we exit
+        std::exit(EXIT_FAILURE);
+#endif
+    }
 }
 
 HWND AvWndLight::getParent() const
@@ -1559,7 +1575,7 @@ void AvWndWrap::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
     }
 }
 
-std::wstring AvWndLight::getTextAsStr() const
+std::wstring AvWndLight::getTextCppStr() const
 {
     return { getText() };
 }

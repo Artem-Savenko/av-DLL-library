@@ -704,12 +704,13 @@ template class AvRectT<float>;
 template class AvRectT<double>;
 template class AvRectT<long>;
 
-// Just a wrapper for WinAPI window that makes calling functions on it
-// much easier
+// Just a wrapper for WinAPI window that makes calling functions on it much easier
 class EXPORT AvWndLight
 {
 protected:
-    HWND m_wnd;
+    // if you want to change HWND, create new AvWndLight object.
+    const HWND m_wnd;
+
 public:
     AvWndLight(HWND wnd);
     virtual ~AvWndLight() = default;
@@ -723,7 +724,7 @@ public:
 
     HWND getHwnd();
     HWND getParent() const;
-    void setParent(HWND parent);    // automatically adds/removes WS_CHILD style
+    void setParent(HWND parent);    // automatically adds/removes WS_CHILD and WS_POPUP style
     bool isVisible() const;
     void setVisible(bool visible);
     int getWidth() const;
@@ -732,10 +733,13 @@ public:
     void setHeight(uint height);
     AvPoint getSize() const;
     void setSize(AvPoint size);
+    
     // x and y can be in different coordinate systems.
     // it depends on the following:
+    //
     // If window is top-most - it returns in Screen coordinates
     // If window is a child - it returns relative to parent
+    //
     // THAT'S IT. If you wanna different behaviour, do it YOURSELF
     // edit: use AvPoint::relativeToParent(HWND parent)
     int getX() const;   
@@ -759,7 +763,9 @@ public:
     uint getAllStyles() const;
     uint getAllExStyles() const;
 
-    std::wstring getTextAsStr() const;
+    std::wstring getTextCppStr() const;
+    // Warning: use return result immediately! Any further call from
+    // your entire program can invalidate it.
     cwstr getText() const;
     void setText(const std::wstring& text);
     void setText(cwstr text);
