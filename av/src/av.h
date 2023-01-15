@@ -82,7 +82,8 @@ const uint AVM_TRIPLE_CLICK = RegisterWindowMessageW(L"AVM_TRIPLE_CLICK");
 // LPARAM is UINT message (i.e. WM_CHAR or WM_KILLFOCUS)
 const uint AVM_EDITCHARMSG = RegisterWindowMessageW(L"AVM_EDITCHARMSG");
 
-// sent when user releases l button inside a lv
+// Message dedicated for AvListView's.
+// It is sent when user releases l button inside the window (list view)
 // (because standard LV jerk doesn't send one)
 const uint AVM_LV_LBUTTONUP = RegisterWindowMessageW(L"AVM_LV_LBUTTONUP");
 
@@ -719,8 +720,8 @@ public:
     bool operator==(HWND rhs) const { return m_wnd == rhs; }
     bool operator!=(HWND rhs) const { return m_wnd != rhs; }
 
-    operator HWND() const;
-    operator HWND();
+    explicit operator HWND() const;
+    explicit operator HWND();
 
     HWND getHwnd();
     HWND getParent() const;
@@ -775,11 +776,12 @@ public:
 
 
 // A more advanced wrapper for WinAPI window.
-// YOU CAN HAVE ONLY 1 AvWndWrap WRAPPER PER WinAPI window.
+// YOU MUST DESTROY AvWndWrap OBJECT BEFORE WinAPI window!
+// YOU CAN HAVE ONLY 1 AvWndWrap OBJECT PER WinAPI window!
 class EXPORT AvWndWrap : public AvWndLight
 {
 public:
-    AvWndWrap(HWND hWnd);
+    explicit AvWndWrap(HWND hWnd);
     
     // rule of 5
     ~AvWndWrap() override;
@@ -792,16 +794,20 @@ public:
     // message events
     void setMsgEvent(uint WM_message, av_event_t func);
     void copyMsgEvents(AvWndWrap* sourceWndWithEvents);
+    // this function is for users only
     void deleteMsgEvent(uint WM_message);
  
     // simply stores "void*" value. If user uses some allocated memory,
     // it's their responsibility to deallocate that memory
     void setUserData(void* data);
     void* getUserData() const; 
-
-    static const int AvSubclassID = 1; // DINT? i could pass 0 as ID, because newWndProc is already a good enough identifier?
+    
 protected:
-    static const uint TIMER_AVWNDWRAP_LMB_DOWN = 1;
+    // What if user sets their own timer for this window??
+    // AvWndWrap's timer must not conflict with it!
+    // That's why we assign a big random value to avoid possible collision
+    // STUFF BELOW WEREN'T CHECKED.
+    static constexpr uint TIMER_AVWNDWRAP_LMB_DOWN = 1'091'561;
     bool doubleClickHappened = false;
     bool tripleClickHappened = false;
     LRESULT retValue{}; // used only in newWndProc;
@@ -820,13 +826,13 @@ protected:
     bool handleUserEvents(UINT msg, WPARAM wParam, LPARAM lParam);
     void setMsgEvent(uint WM_message, av_event_t func, bool userDefined);
     void throwExcIfAlreadySubclassed() const;
+    void installDestroyGuard();
     void subclass();
     void unsubclass();
-    void onLMBdown(WPARAM wParam, LPARAM lParam); // for all triple clicks
+    void onLMBdown(WPARAM wParam, LPARAM lParam); // for all double-triple clicks, etc.
     void onLMBup(WPARAM wParam, LPARAM lParam) const; // for all rename clicks
     bool isDoubleClick() const;
     bool isTripleClick() const;
-    // if you don't need the user to press in the same place 2nd time, pass zeros
     bool isRenameClick() const;
 };
 

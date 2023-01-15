@@ -1313,14 +1313,26 @@ AvWndWrap::AvWndWrap(HWND hWnd)
     :AvWndLight(hWnd)
 {
     throwExcIfAlreadySubclassed();
-    subclass();
     events = new std::vector<MsgEvent>();
+    subclass();
+    installDestroyGuard();
+}
+
+void AvWndWrap::installDestroyGuard()
+{
+    setMsgEvent(WM_DESTROY, [](AvWndWrap*, WPARAM, LPARAM, bool*) 
+        {
+            assert(0 && "Oh no! AvWndWrap was destroyed before HWND, "
+                   "which is a deadly sin!");
+            return LRESULT(0);
+        });
 }
 
 AvWndWrap::~AvWndWrap()
 {
     unsubclass();
     delete events;
+    KillTimer(m_wnd, TIMER_AVWNDWRAP_LMB_DOWN);
 }
 
 void AvWndLight::setParent(HWND parent)
@@ -1342,7 +1354,9 @@ void AvWndLight::setParent(HWND parent)
 
 void AvWndWrap::unsubclass()
 {
-    RemoveWindowSubclass(m_wnd, newWndProc, AvSubclassID);
+    // we can safely use "0" as last arg., because newWndProc alone
+    // is a good identifier
+    RemoveWindowSubclass(m_wnd, newWndProc, 0);
 }
 
 
@@ -1522,8 +1536,8 @@ uint AvWndLight::getAllExStyles() const
 // user version
 void AvWndWrap::setMsgEvent(uint WM_message, av_event_t func)
 {
-    if(func)
-        events->emplace_back(MsgEvent(WM_message, func, true));
+    assert(func);
+    events->emplace_back(MsgEvent(WM_message, func, true));
 }
 
 void AvWndWrap::deleteMsgEvent(uint WM_message)
@@ -1652,27 +1666,27 @@ void AvWndWrap::setMsgEvent(uint WM_message, av_event_t func,
 void AvWndWrap::throwExcIfAlreadySubclassed() const
 {
     static DWORD_PTR d{};
-    if(GetWindowSubclass(m_wnd, newWndProc, UINT_PTR(AvSubclassID), &d))
+    // we can safely use "0" as last arg., because newWndProc alone
+    // is a good identifier
+    if(GetWindowSubclass(m_wnd, newWndProc, 0, &d))
     {
         assert(false && "Subclassing window failed.");
         throw std::exception("Subclassing window failed.\n"
-                             "It means, that you have 2 or more instances, "
-                             "which is not allowed in AvLid.");
+                             "Because you have 2 AvWndWrap objects that "
+                             "operate on the same HWND.");
     }
 }
 
 void AvWndWrap::copyMsgEvents(AvWndWrap* sourceWndWithEvents)
 {
-    delete events;
-
-    events = new std::vector<MsgEvent>();
     *events = *sourceWndWithEvents->events;
 }
 
 void AvWndWrap::subclass()
 {
-    SetWindowSubclass(m_wnd, newWndProc,
-                      UINT_PTR(AvSubclassID), DWORD_PTR(this));
+    // we can safely use "0" as last arg., because newWndProc alone
+    // is a good identifier
+    SetWindowSubclass(m_wnd, newWndProc, 0, DWORD_PTR(this));
 }
 
 void AvWndWrap::onLMBdown(WPARAM wParam, LPARAM lParam)
@@ -1694,7 +1708,7 @@ void AvWndWrap::onLMBup(WPARAM, LPARAM) const
 }
 
 VOID CALLBACK AvWndWrap::onLMBdownTimer(HWND hwnd, UINT, 
-                           UINT_PTR iTimerID, DWORD) // for LV jerk butts
+                           UINT_PTR iTimerID, DWORD)
 {
     // wait until the user releases the button anywhere...
     if(!(GetKeyState(VK_LBUTTON) < 0))
@@ -1808,7 +1822,7 @@ AvEdit& AvListViewWrap::getEdit()
 
 AvListViewWrap::~AvListViewWrap()
 {
-    RemoveWindowSubclass(edit, editWndProc, AvSubclassEditForLV_ID);
+    RemoveWindowSubclass(HWND(edit), editWndProc, AvSubclassEditForLV_ID);
 }
 // -1 means "append"
 void AvListViewWrap::addColumn(cwstr text, int index)
@@ -1954,7 +1968,7 @@ void AvListViewWrap::deleteLVExStyle(uint exStyle)
 
 void AvListViewWrap::initEdit()
 {
-    SetWindowSubclass(edit, this->editWndProc,
+    SetWindowSubclass(HWND(edit), this->editWndProc,
                       UINT_PTR(AvSubclassEditForLV_ID), DWORD_PTR(this));
 }
 
@@ -1972,7 +1986,7 @@ LRESULT CALLBACK AvListViewWrap::editWndProc(HWND wnd, UINT msg,
         case WM_KILLFOCUS:
         case WM_CHAR:
         {
-            SendMessage(*lvOwner, AVM_EDITCHARMSG, wParam, msg);
+            SendMessage(HWND(*lvOwner), AVM_EDITCHARMSG, wParam, msg);
             
             if(msg == WM_CHAR 
             && ( wParam == '\r' || wParam == 0x1B || wParam == '\t') )
