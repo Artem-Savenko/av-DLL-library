@@ -1312,7 +1312,7 @@ AvWndWrap::AvWndWrap(HWND hWnd)
     :AvWndLight(hWnd)
 {
     haltIfAlreadySubclassed();
-    events = new std::vector<MsgEvent>();
+    events = std::make_unique<std::vector<MsgEvent>>();
     subclass();
     installDestroyGuard();
 }
@@ -1334,9 +1334,7 @@ void AvWndWrap::installDestroyGuard()
 
 AvWndWrap::~AvWndWrap()
 {
-    unsubclass();
-    delete events;
-    KillTimer(m_wnd, TIMER_AVWNDWRAP_LMB_DOWN);
+    destroyAvWndWrap();
 }
 
 void AvWndLight::setParent(HWND parent)
@@ -1363,7 +1361,12 @@ void AvWndWrap::unsubclass()
     RemoveWindowSubclass(m_wnd, newWndProc, 0);
 }
 
-
+void AvWndWrap::destroyAvWndWrap()
+{
+    unsubclass();
+    events.reset();
+    KillTimer(m_wnd, TIMER_AVWNDWRAP_LMB_DOWN);
+}
 
 AvWndLight::AvWndLight(HWND wnd)
     :m_wnd(wnd)
@@ -2578,4 +2581,17 @@ AvCreateOpts AvListViewWrap::getEditOptions(HWND wnd)
 bool AvWndLight::getDblClicks() const
 {
     return GetClassLong(m_wnd, GCL_STYLE) & CS_DBLCLKS;
+}
+
+AvWnd::AvWnd(HWND wnd)
+    :AvWndWrap(wnd)
+{
+}
+
+AvWnd::~AvWnd()
+{
+    HWND wnd {m_wnd};
+    // here we're breaking inheritance destroy order!
+    this->destroyAvWndWrap();
+    DestroyWindow(wnd);
 }

@@ -52,6 +52,7 @@ class AvWndWrap;    // required for av_event_t
 #include <string>
 #include <string_view>
 #include <vector>
+#include <memory>
 #include <CommCtrl.h>
 
     // ##### Avtem includes
@@ -814,7 +815,7 @@ protected:
     void* userData = 0; // here user puts their data for any purposes
     
     // events set by user and AvWndWrap
-    std::vector<MsgEvent>* events;
+    std::unique_ptr<std::vector<MsgEvent>> events;
 
     // =============== mem.funcs
     static LRESULT CALLBACK newWndProc(HWND wnd, UINT msg,
@@ -824,6 +825,9 @@ protected:
     virtual void generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam);
     // for internal use (AvLib) only
     bool handleUserEvents(UINT msg, WPARAM wParam, LPARAM lParam);
+    // deletes this object (required to break inheritance destroy order)
+    // use it ONLY in ~AvWnd()
+    void destroyAvWndWrap();
     void setMsgEvent(uint WM_message, av_event_t func, bool userDefined);
     void haltIfAlreadySubclassed() const;
     void installDestroyGuard();
@@ -834,6 +838,13 @@ protected:
     bool isDoubleClick() const;
     bool isTripleClick() const;
     bool isRenameClick() const;
+};
+
+class EXPORT AvWnd : public AvWndWrap
+{
+public:
+    AvWnd(HWND wnd);
+    ~AvWnd() override;
 };
 
 // default Avtem Edit control
