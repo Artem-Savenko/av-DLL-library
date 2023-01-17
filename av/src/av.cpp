@@ -10,7 +10,6 @@
 #include <exception>
 #include <assert.h>
 #include <vsstyle.h>
-#include <assert.h>
 #include <string>
 #include <Shlwapi.h>
 #include <CommCtrl.h>
@@ -1324,6 +1323,11 @@ void AvWndWrap::installDestroyGuard()
         {
             assert(0 && "Oh no! AvWndWrap was destroyed before HWND, "
                    "which is a deadly sin!");
+#ifndef _DEBUG
+            MessageBox(0, L"Oh no! AvWndWrap was destroyed before HWND, "
+                       "which is a deadly sin!",
+                       L"Critical error", MB_ICONERROR);
+#endif
             return LRESULT(0);
         });
 }
