@@ -825,7 +825,7 @@ protected:
     // for internal use (AvLib) only
     bool handleUserEvents(UINT msg, WPARAM wParam, LPARAM lParam);
     void setMsgEvent(uint WM_message, av_event_t func, bool userDefined);
-    void throwExcIfAlreadySubclassed() const;
+    void haltIfAlreadySubclassed() const;
     void installDestroyGuard();
     void subclass();
     void unsubclass();

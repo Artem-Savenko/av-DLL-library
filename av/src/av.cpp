@@ -1312,7 +1312,7 @@ std::wstring AvTooltip::getText() const
 AvWndWrap::AvWndWrap(HWND hWnd)
     :AvWndLight(hWnd)
 {
-    throwExcIfAlreadySubclassed();
+    haltIfAlreadySubclassed();
     events = new std::vector<MsgEvent>();
     subclass();
     installDestroyGuard();
@@ -1663,17 +1663,21 @@ void AvWndWrap::setMsgEvent(uint WM_message, av_event_t func,
         events->emplace_back(MsgEvent(WM_message, func, userDefined));
 }
 
-void AvWndWrap::throwExcIfAlreadySubclassed() const
+void AvWndWrap::haltIfAlreadySubclassed() const
 {
     static DWORD_PTR d{};
     // we can safely use "0" as last arg., because newWndProc alone
     // is a good identifier
     if(GetWindowSubclass(m_wnd, newWndProc, 0, &d))
-    {
-        assert(false && "Subclassing window failed.");
-        throw std::exception("Subclassing window failed.\n"
-                             "Because you have 2 AvWndWrap objects that "
-                             "operate on the same HWND.");
+    { 
+        assert(false && "Subclassing window failed because you have"
+          "2 AvWndWrap objects that operate on the same HWND.");
+
+#ifndef _DEBUG
+        MessageBox(0, L"Subclassing window failed because you have"
+          "2 AvWndWrap objects that operate on the same HWND.", 
+          L"Critical error", MB_ICONERROR);
+#endif
     }
 }
 
