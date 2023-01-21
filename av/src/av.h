@@ -723,6 +723,8 @@ public:
 
     explicit operator HWND() const;
     explicit operator HWND();
+    // Casting doesn't work because of jerks from microsoft...
+    // use getHwnd() instead
 
     HWND getHwnd();
     HWND getParent() const;
@@ -779,10 +781,10 @@ public:
 // A more advanced wrapper for WinAPI window.
 // YOU MUST DESTROY AvWndWrap OBJECT BEFORE WinAPI window!
 // YOU CAN HAVE ONLY 1 AvWndWrap OBJECT PER WinAPI window!
-class EXPORT AvWndWrap : public AvWndLight
+class EXPORT AvWndWrap: virtual public AvWndLight
 {
 public:
-    explicit AvWndWrap(HWND hWnd);
+    AvWndWrap(HWND hWnd);
     
     // rule of 5
     ~AvWndWrap() override;
@@ -853,14 +855,23 @@ public:
     ~AvWnd() override;
 };
 
+class EXPORT AvEditLight: virtual public AvWndLight
+{
+public:
+    AvEditLight(HWND wnd);
+    virtual ~AvEditLight() = default;
+
+    void selectAll();
+    void enable_CtrlBackspaceShortcut();
+};
+
 // default Avtem Edit control
-class EXPORT AvEditWrap: public AvWndWrap
+class EXPORT AvEditWrap: public AvWndWrap, public AvEditLight
 {
 public:
     AvEditWrap(HWND existingWnd);
 
-    void selectAll();
-private:
+protected:
     void installTripleClick();
 };
 
@@ -883,7 +894,7 @@ class EXPORT AvListViewWrap : public AvWndWrap
 {
 public:
     AvListViewWrap(HWND existingListView);  // assign existing HWNDs
-    ~AvListViewWrap();
+    ~AvListViewWrap() override;
 
     // allow play with it like a usual WinAPI window
     AvEdit& getEdit();

@@ -1808,7 +1808,8 @@ bool AvWndWrap::isRenameClick() const
 
 
 AvListViewWrap::AvListViewWrap(HWND existingListView)
-    :AvWndWrap(existingListView),
+    :AvWndLight(existingListView), // this line always executes first!
+     AvWndWrap(existingListView),
      edit(getEditOptions(m_wnd))
 {
     initLV();
@@ -1833,7 +1834,7 @@ AvEdit& AvListViewWrap::getEdit()
 
 AvListViewWrap::~AvListViewWrap()
 {
-    RemoveWindowSubclass(HWND(edit), editWndProc, AvSubclassEditForLV_ID);
+    RemoveWindowSubclass(edit.getHwnd(), editWndProc, AvSubclassEditForLV_ID);
 }
 // -1 means "append"
 void AvListViewWrap::addColumn(cwstr text, int index)
@@ -1979,7 +1980,7 @@ void AvListViewWrap::deleteLVExStyle(uint exStyle)
 
 void AvListViewWrap::initEdit()
 {
-    SetWindowSubclass(HWND(edit), this->editWndProc,
+    SetWindowSubclass(edit.getHwnd(), this->editWndProc,
                       UINT_PTR(AvSubclassEditForLV_ID), DWORD_PTR(this));
 }
 
@@ -1997,7 +1998,7 @@ LRESULT CALLBACK AvListViewWrap::editWndProc(HWND wnd, UINT msg,
         case WM_KILLFOCUS:
         case WM_CHAR:
         {
-            SendMessage(HWND(*lvOwner), AVM_EDITCHARMSG, wParam, msg);
+            SendMessage(lvOwner->getHwnd(), AVM_EDITCHARMSG, wParam, msg);
             
             if(msg == WM_CHAR 
             && ( wParam == '\r' || wParam == 0x1B || wParam == '\t') )
@@ -2313,11 +2314,6 @@ void AvListViewWrap::moveItem(int index, av::Direction dir)
         swapItems(index, index +1);
 }
 
-void AvEditWrap::selectAll()
-{
-    Edit_SetSel(m_wnd, 0, (LPARAM)-1);
-}
-
 
 void AvEditWrap::installTripleClick()
 {
@@ -2433,20 +2429,24 @@ void AvChmFile::open(HWND owner)
 }
 
 AvEditWrap::AvEditWrap(HWND existingWnd)
-    :AvWndWrap(existingWnd)
+    :AvWndLight(existingWnd), // this line always executes first!
+     AvEditLight(existingWnd),
+     AvWndWrap(existingWnd)
 {
     installTripleClick();
-    SHAutoComplete(m_wnd, SHACF_AUTOAPPEND_FORCE_OFF); // allow ctrl+backspace
+    enable_CtrlBackspaceShortcut();
 }
 
 AvEdit::AvEdit()
-    :AvEditWrap(av::createWnd(AvEdit::getDefaultOpts()))
+    :AvWndLight(av::createWnd(AvEdit::getDefaultOpts())), // this line always executes first!
+     AvEditWrap(m_wnd)
 {
     initDefaultStuff();
 }
 
 AvEdit::AvEdit(AvCreateOpts options)
-    :AvEditWrap(av::createWnd(options))
+    :AvWndLight(av::createWnd(options)), // this line always executes first!
+     AvEditWrap(m_wnd)
 {
     initDefaultStuff();
 }
@@ -2584,13 +2584,14 @@ bool AvWndLight::getDblClicks() const
 }
 
 AvWnd::AvWnd(HWND wnd)
-    :AvWndWrap(wnd)
+    :AvWndLight(wnd), // this line always executes first!
+     AvWndWrap(wnd)
 {
 }
 
 void AvWndWrap::destroyAvWnd()
 {
-    HWND wnd{*this};
+    HWND wnd{this->getHwnd()};
     // here we must break inheritance destroy order!
     this->destroyAvWndWrap();
     DestroyWindow(wnd);
@@ -2599,4 +2600,19 @@ void AvWndWrap::destroyAvWnd()
 AvWnd::~AvWnd()
 {
     destroyAvWnd();
+}
+
+AvEditLight::AvEditLight(HWND wnd)
+    : AvWndLight(wnd)
+{
+}
+
+void AvEditLight::selectAll()
+{
+    Edit_SetSel(m_wnd, 0, LPARAM(-1));
+}
+
+void AvEditLight::enable_CtrlBackspaceShortcut()
+{
+    SHAutoComplete(m_wnd, SHACF_AUTOAPPEND_FORCE_OFF);
 }
