@@ -2453,7 +2453,7 @@ AvEdit::AvEdit(AvCreateOpts options)
 
 AvEdit::~AvEdit()
 {
-    DestroyWindow(m_wnd);
+    destroyAvWnd();
 }
 
 HFONT privFuncs::createDefaultFont()
@@ -2588,10 +2588,15 @@ AvWnd::AvWnd(HWND wnd)
 {
 }
 
-AvWnd::~AvWnd()
+void AvWndWrap::destroyAvWnd()
 {
-    HWND wnd {m_wnd};
-    // here we're breaking inheritance destroy order!
+    HWND wnd{*this};
+    // here we must break inheritance destroy order!
     this->destroyAvWndWrap();
     DestroyWindow(wnd);
+}
+
+AvWnd::~AvWnd()
+{
+    destroyAvWnd();
 }

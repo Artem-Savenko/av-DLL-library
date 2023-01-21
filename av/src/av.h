@@ -825,9 +825,10 @@ protected:
     virtual void generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam);
     // for internal use (AvLib) only
     bool handleUserEvents(UINT msg, WPARAM wParam, LPARAM lParam);
-    // deletes this object (required to break inheritance destroy order)
-    // use it ONLY in ~AvWnd()
-    void destroyAvWndWrap();
+    // All classes that implement RAII for WinAPI windows
+    // must call this function in their destructors
+    // in order to properly destroy the object.
+    void destroyAvWnd();
     void setMsgEvent(uint WM_message, av_event_t func, bool userDefined);
     void haltIfAlreadySubclassed() const;
     void installDestroyGuard();
@@ -838,6 +839,11 @@ protected:
     bool isDoubleClick() const;
     bool isTripleClick() const;
     bool isRenameClick() const;
+
+private:
+    // deletes this object (required to break inheritance destroy order)
+    // use it ONLY in ~AvWnd()
+    void destroyAvWndWrap();
 };
 
 class EXPORT AvWnd : public AvWndWrap
@@ -864,7 +870,7 @@ class EXPORT AvEdit: public AvEditWrap
 public:
     AvEdit();
     AvEdit(AvCreateOpts options);
-    virtual ~AvEdit();
+    ~AvEdit() override;
 
     // use this to create AvEdit with custom pos, text, etc.
     static AvCreateOpts getDefaultOpts();
