@@ -939,8 +939,8 @@ public:
     AvListViewWrap(HWND existingWnd);
     ~AvListViewWrap() override;
     // allow play with it like a usual WinAPI window
-AvEdit& getEdit();
-void setEditableLabels(bool editable);  // entire LV ability to edit labels
+    AvEdit& getEdit();
+    void setEditableLabels(bool editable);  // entire LV ability to edit labels
 
 public:
     bool tabbable = true;    // allows user to quick-edit labels with TAB

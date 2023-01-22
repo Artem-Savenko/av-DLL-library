@@ -1816,7 +1816,7 @@ AvListViewWrap::AvListViewWrap(HWND existingListView)
     :AvWndLight(existingListView), // this line always executes first!
      AvListViewLight(existingListView),
      AvWndWrap(existingListView),
-     edit(getEditOptions(m_wnd))
+     edit(getEditOptions(existingListView))
 {
     initLV();
     initEdit();
@@ -2573,7 +2573,7 @@ AvCreateOpts AvListViewWrap::getEditOptions(HWND wnd)
 {
     // set styles adequate for ListView
     return AvCreateOpts(false).setParent(wnd).setClass(WC_EDIT)
-        .setStyle(WS_VISIBLE | ES_AUTOHSCROLL | WS_BORDER);
+        .setStyle(WS_VISIBLE | ES_AUTOHSCROLL | WS_BORDER | WS_CHILD);
 }
 
 bool AvWndLight::getDblClicks() const
