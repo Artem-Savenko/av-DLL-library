@@ -2444,9 +2444,9 @@ AvEditWrap::AvEditWrap(HWND existingWnd)
     enable_CtrlBackspaceShortcut();
 }
 
-AvEdit::AvEdit()
-    :AvWndLight(av::createWnd(AvEdit::getDefaultOpts())), // this line always executes first!
-     AvEditWrap(m_wnd)
+AvEdit::AvEdit(HWND existingEditWnd)
+    :AvWndLight(existingEditWnd), // this line always executes first!
+     AvEditWrap(existingEditWnd)
 {
     initDefaultStuff();
 }

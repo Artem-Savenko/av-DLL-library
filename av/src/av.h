@@ -862,11 +862,18 @@ protected:
     void installTripleClick();
 };
 
-
+// Creates an Edit object with all AvWrapper functionality.
+// You can use it in the following ways:
+// 1) Just pass an existing HWND
+// 2) Create edit from scratch using AvCreateOpts and
+//    setting every single create parameter manually
+// 3) Using AvEdit(AvCreateOpts options) constructor pass
+//    AvEdit::getDefaultOpts() which will initiate some create
+//    parameters for you
 class EXPORT AvEdit: public AvEditWrap
 {
 public:
-    AvEdit();
+    AvEdit(HWND existingEditWnd);
     AvEdit(AvCreateOpts options);
     ~AvEdit() override;
 
