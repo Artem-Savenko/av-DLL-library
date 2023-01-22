@@ -889,15 +889,13 @@ private:
     void initDefaultStuff();
 };
 
-// fully stand-alone ListView window
-class EXPORT AvListViewWrap : public AvWndWrap
+
+
+// For easier function calls on WinAPI ListView
+class EXPORT AvListViewLight : virtual public AvWndLight
 {
 public:
-    AvListViewWrap(HWND existingListView);  // assign existing HWNDs
-    ~AvListViewWrap() override;
-
-    // allow play with it like a usual WinAPI window
-    AvEdit& getEdit();
+    AvListViewLight(HWND existingListView);  // assign existing HWNDs
 
     // column stuff. Everything is 0BI (0 based index)
     void addColumn(cwstr text, int index = -1); // -1 means "append"
@@ -930,23 +928,33 @@ public:
     bool isItemChecked(int index) const;
     void setItemChecked(int index, bool check);
 
-    void setEditableLabels(bool editable);  // entire LV ability to edit labels
-
     // Extended List-View Styles (you can type words to left to find them all)
     void setLVExStyle(uint LVS_exStyle);
     void deleteLVExStyle(uint LVS_exStyle);
 
     AvRect getItemRect(uint item0BI, int col0BI) const; // pass -1 for col0BI to get rect for all columns
     
+private:
+    static constexpr UINT itemStrBuffSize = 1024;
+};
+
+// Advanced ListView wrapper
+class EXPORT AvListViewWrap: public AvListViewLight, AvWndWrap
+{
+public:
+    AvListViewWrap(HWND existingWnd);
+    ~AvListViewWrap() override;
+    // allow play with it like a usual WinAPI window
+AvEdit& getEdit();
+void setEditableLabels(bool editable);  // entire LV ability to edit labels
+
 public:
     bool tabbable = true;    // allows user to quick-edit labels with TAB
 
 public:
     // overriden stuff
-    void onLMBdown(WPARAM wParam, LPARAM lParam); 
+    void onLMBdown(WPARAM wParam, LPARAM lParam);
     void onLMBup(WPARAM wParam, LPARAM lParam);
-private:
-    static constexpr UINT itemStrBuffSize = 1024;
     static const int AvSubclassEditForLV_ID = 2;
     AvEdit edit; // in-built edit for editing items
     TableIndex savedLMBupPos; // for editing items
@@ -962,13 +970,14 @@ private:
     void saveLMBupPos(LPARAM lParam);
     static AvCreateOpts getEditOptions(HWND wnd);
     static LRESULT onEditCharMsg(AvWndWrap* wnd, WPARAM vkCode, LPARAM msg, bool* useReturn);
-    static LRESULT onRenameClick(AvWndWrap* wnd, WPARAM wp, LPARAM lp,      bool* useReturn);
-    static LRESULT hideEdit     (AvWndWrap* wnd, WPARAM wp, LPARAM lp,      bool* useReturn);
+    static LRESULT onRenameClick(AvWndWrap* wnd, WPARAM wp, LPARAM lp, bool* useReturn);
+    static LRESULT hideEdit     (AvWndWrap* wnd, WPARAM wp, LPARAM lp, bool* useReturn);
     static VOID CALLBACK onLMBupTimer(HWND hwnd, UINT message,
-                                    UINT_PTR iTimerID, DWORD dwTime);
+                                      UINT_PTR iTimerID, DWORD dwTime);
     static LRESULT CALLBACK editWndProc(HWND wnd, UINT msg,
-             WPARAM wParam, LPARAM lParam, UINT_PTR id, DWORD_PTR data);
+                                        WPARAM wParam, LPARAM lParam, UINT_PTR id, DWORD_PTR data);
 };
+
 
 class EXPORT AvChmFile
 {
