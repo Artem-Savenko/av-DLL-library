@@ -837,7 +837,8 @@ private:
 class EXPORT AvWnd : public AvWndWrap
 {
 public:
-    AvWnd(HWND wnd);
+    AvWnd(HWND existingWnd);
+    AvWnd(const AvCreateOpts& options);
     ~AvWnd() override;
 };
 

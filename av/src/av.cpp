@@ -2587,6 +2587,12 @@ AvWnd::AvWnd(HWND wnd)
 {
 }
 
+AvWnd::AvWnd(const AvCreateOpts& options)
+    :AvWndLight(av::createWnd(options)), // this line always executes first!
+     AvWndWrap(m_wnd)
+{
+}
+
 void AvWndWrap::destroyAvWnd()
 {
     HWND wnd{this->getHwnd()};
