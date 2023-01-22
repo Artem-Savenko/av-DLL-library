@@ -400,7 +400,7 @@ std::wstring av::getTempPath()
     return {buff};
 }
 
-HWND av::createWnd(AvCreateOpts opts)
+HWND av::createWnd(const AvCreateOpts& opts)
 {
     return CreateWindowEx(opts.cs.dwExStyle, opts.cs.lpszClass,
                           opts.cs.lpszName, opts.cs.style,
@@ -2479,45 +2479,44 @@ void AvEdit::initDefaultStuff()
 
 AvCreateOpts AvEdit::getDefaultOpts()
 {
-    return AvCreateOpts::getAvWndDef().setClass(WC_EDIT)
-                                      .setExStyle(WS_EX_CLIENTEDGE);
+    return AvCreateOpts(true).setClass(WC_EDIT)
+                             .setExStyle(WS_EX_CLIENTEDGE);
 }
 
-
-AvCreateOpts AvCreateOpts::getAvWndDef()
+AvCreateOpts::AvCreateOpts(bool initializeDefaultAvWnd)
 {
-    return AvCreateOpts().setClass(WC_BUTTON)
-                         .setCX(75)
-                         .setCY(25)
-                         .setInst(avInst)
-                         .setStyle(WS_VISIBLE);
+    if(initializeDefaultAvWnd)
+    {
+        this->setClass(WC_BUTTON)
+            .setCX(75)
+            .setCY(25)
+            .setInst(avInst)
+            .setStyle(WS_VISIBLE);
+    }
 }
+
 
 AvCreateOpts& AvCreateOpts::setCreateParams(LPVOID lpCreateParams)
 {
     cs.lpCreateParams = lpCreateParams;
-    flags = av::CreateFlag(flags | av::createParams);
     return *this;
 }
 
 AvCreateOpts& AvCreateOpts::setInst(HINSTANCE hInstance)
 {
     cs.hInstance = hInstance;
-    flags = av::CreateFlag(flags | av::instance);
     return *this;
 }
 
 AvCreateOpts& AvCreateOpts::setMenu(HMENU hMenu)
 {
     cs.hMenu = hMenu;
-    flags = av::CreateFlag(flags | av::menu);
     return *this;
 }
 
 AvCreateOpts& AvCreateOpts::setParent(HWND hwndParent)
 {
     cs.hwndParent = hwndParent;
-    flags = av::CreateFlag(flags | av::parent);
     cs.style |= WS_CHILD; // must have
     return *this;
 }
@@ -2525,64 +2524,56 @@ AvCreateOpts& AvCreateOpts::setParent(HWND hwndParent)
 AvCreateOpts& AvCreateOpts::setCY(int cy)
 {
     cs.cy = cy;
-    flags = av::CreateFlag(flags | av::cy);
     return *this;
 }
 
 AvCreateOpts& AvCreateOpts::setCX(int cx)
 {
     cs.cx = cx;
-    flags = av::CreateFlag(flags | av::cx);
     return *this;
 }
 
 AvCreateOpts& AvCreateOpts::setY(int y)
 {
     cs.y = y;
-    flags = av::CreateFlag(flags | av::y_pos);
     return *this;
 }
 
 AvCreateOpts& AvCreateOpts::setX(int x)
 {
     cs.x = x;
-    flags = av::CreateFlag(flags | av::x_pos);
     return *this;
 }
 
 AvCreateOpts& AvCreateOpts::setStyle(LONG style)
 {
     cs.style = style;
-    flags = av::CreateFlag(flags | av::style);
     return *this;
 }
 
 AvCreateOpts& AvCreateOpts::setText(LPCWSTR lpszName)
 {
     cs.lpszName = lpszName;
-    flags = av::CreateFlag(flags | av::text);
     return *this;
 }
 
 AvCreateOpts& AvCreateOpts::setClass(LPCWSTR lpszClass)
 {
     cs.lpszClass = lpszClass;
-    flags = av::CreateFlag(flags | av::class_);
     return *this;
 }
 
 AvCreateOpts& AvCreateOpts::setExStyle(DWORD dwExStyle)
 {
     cs.dwExStyle = dwExStyle;
-    flags = av::CreateFlag(flags | av::exStyle);
     return *this;
 }
 
 AvCreateOpts AvListViewWrap::getEditOptions(HWND wnd)
 {
     // set styles adequate for ListView
-    return AvCreateOpts().setStyle(WS_VISIBLE | ES_AUTOHSCROLL | WS_BORDER)
-        .setParent(wnd).setClass(WC_EDIT);
+    return AvCreateOpts(false).setParent(wnd).setClass(WC_EDIT)
+        .setStyle(WS_VISIBLE | ES_AUTOHSCROLL | WS_BORDER);
 }
 
 bool AvWndLight::getDblClicks() const

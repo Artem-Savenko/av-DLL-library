@@ -172,25 +172,6 @@ namespace av
         Child
     };
 
-    enum CreateFlag
-    {
-        none_           = 0,
-        class_          = 1 << 0,
-        text            = 1 << 1,
-        x_pos           = 1 << 2,
-        y_pos           = 1 << 3,
-        cx              = 1 << 4,
-        cy              = 1 << 5,
-        instance        = 1 << 6,
-        style           = 1 << 7,
-        exStyle         = 1 << 8,
-        menu            = 1 << 9,
-        createParams    = 1 << 10,
-        parent          = 1 << 11,
-        
-        ALL = class_|x_pos|y_pos|cx|cy|instance|style|exStyle|menu|createParams|parent,
-    };
-
         // #### booleans
     EXPORT bool isClassicThemeOn();
     EXPORT bool isCurrentThemeNameEmpty();
@@ -253,7 +234,7 @@ namespace av
     EXPORT void msg(cwstr text, HWND owner = 0);
     EXPORT Modifier getModifiers();
     EXPORT std::wstring getTempPath();
-    EXPORT HWND createWnd(AvCreateOpts options);
+    EXPORT HWND createWnd(const AvCreateOpts& options);
 
     static cwstr endl = L"\n";
 
@@ -275,10 +256,16 @@ namespace privFuncs
     HFONT createDefaultFont();
 }
 
+// Create options that allow you to easily create a new HWND.
+// You can use it in the following ways:
+// 1) Use constructor with initializeDefaultAvWnd set to "true",
+//    which will set default values for a generic window.
+// 2) Use constructor with initializeDefaultAvWnd set to "false",
+//    and initialize every single parameter yourself.
 class EXPORT AvCreateOpts
 {
 public:
-    static AvCreateOpts getAvWndDef();
+    AvCreateOpts(bool initializeDefaultAvWnd);
 
     AvCreateOpts& setCreateParams(LPVOID lpCreateParams);
     AvCreateOpts& setInst(HINSTANCE hInstance);
@@ -294,10 +281,9 @@ public:
     AvCreateOpts& setExStyle(DWORD dwExStyle);
 
 private:
-    friend HWND av::createWnd(AvCreateOpts options);
+    friend HWND av::createWnd(const AvCreateOpts& options);
 
     CREATESTRUCTW cs{};
-    av::CreateFlag flags{av::none_};
 };
 
 class EXPORT AvPrint
