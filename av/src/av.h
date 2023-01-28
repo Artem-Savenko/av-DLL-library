@@ -862,14 +862,15 @@ protected:
     void installTripleClick();
 };
 
-// Creates an Edit object with all AvWrapper functionality.
+// Creates a WinAPI Edit and adds AvWndWrapper functionality to it.
+// Manages the window lifetime (RAII).
+//
 // You can use it in the following ways:
 // 1) Just pass an existing HWND
 // 2) Create edit from scratch using AvCreateOpts and
-//    setting every single create parameter manually
-// 3) Using AvEdit(AvCreateOpts options) constructor pass
-//    AvEdit::getDefaultOpts() which will initiate some create
-//    parameters for you
+//    setting every single create parameter manually.
+//    Hint: Use AvEdit::getDefaultOpts() to initiate some default AvEdit options
+
 class EXPORT AvEdit: public AvEditWrap
 {
 public:
@@ -877,7 +878,7 @@ public:
     AvEdit(AvCreateOpts options);
     ~AvEdit() override;
 
-    // use this to create AvEdit with custom pos, text, etc.
+    // Default options for AvEdit created from scratch
     static AvCreateOpts getDefaultOpts();
 private:
     void initDefaultStuff();
@@ -933,7 +934,7 @@ private:
 };
 
 // Advanced ListView wrapper
-class EXPORT AvListViewWrap: public AvListViewLight, AvWndWrap
+class EXPORT AvListViewWrap: public AvListViewLight, public AvWndWrap
 {
 public:
     AvListViewWrap(HWND existingWnd);
