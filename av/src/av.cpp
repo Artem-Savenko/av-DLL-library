@@ -1366,6 +1366,7 @@ void AvWndWrap::destroyAvWndWrap()
     unsubclass();
     events.reset();
     KillTimer(m_wnd, TIMER_AVWNDWRAP_LMB_DOWN);
+    const_cast<HWND&>(m_wnd) = 0;
 }
 
 AvWndLight::AvWndLight(HWND wnd)
@@ -1816,7 +1817,7 @@ AvListViewWrap::AvListViewWrap(HWND existingListView)
     :AvWndLight(existingListView), // this line always executes first!
      AvListViewLight(existingListView),
      AvWndWrap(existingListView),
-     edit(getEditOptions(existingListView))
+     edit(std::make_unique<AvEdit>(getEditOptions(existingListView)))
 {
     initLV();
     initEdit();
@@ -1835,12 +1836,13 @@ void AvListViewWrap::initLV()
 
 AvEdit& AvListViewWrap::getEdit()
 {
-    return edit;
+    return *edit;
 }
 
 AvListViewWrap::~AvListViewWrap()
 {
-    RemoveWindowSubclass(edit.getHwnd(), editWndProc, AvSubclassEditForLV_ID);
+    // make sure all LV children are destroyed!
+    edit.reset();
 }
 
 // -1 means "append"
@@ -1972,7 +1974,7 @@ void AvListViewWrap::setEditableLabels(bool editable)
     editableLabels = editable;
     
     if(!editable)
-        edit.setVisible(false);
+        edit->setVisible(false);
 }
 
 void AvListViewLight::setLVExStyle(uint exStyle)
@@ -1987,7 +1989,7 @@ void AvListViewLight::deleteLVExStyle(uint exStyle)
 
 void AvListViewWrap::initEdit()
 {
-    SetWindowSubclass(edit.getHwnd(), this->editWndProc,
+    SetWindowSubclass(edit->getHwnd(), this->editWndProc,
                       UINT_PTR(AvSubclassEditForLV_ID), DWORD_PTR(this));
 }
 
@@ -2052,9 +2054,9 @@ LRESULT AvListViewWrap::onEditCharMsg(AvWndWrap* wnd, WPARAM vkCode,
 
     // set text of the item
     if( (vkCode == VK_RETURN || msg == WM_KILLFOCUS)
-    &&  This->edit.isVisible())
+    &&  This->edit->isVisible())
     {
-        This->setItem(This->edit.getText(),
+        This->setItem(This->edit->getText(),
                       This->savedLMBupPos.row, This->savedLMBupPos.col);
     }
 
@@ -2062,7 +2064,7 @@ LRESULT AvListViewWrap::onEditCharMsg(AvWndWrap* wnd, WPARAM vkCode,
     if(vkCode == VK_ESCAPE || vkCode == VK_RETURN
     || msg == WM_KILLFOCUS)
     {
-        This->edit.setVisible(false);
+        This->edit->setVisible(false);
     }
 
     // edit next/prev item
@@ -2075,7 +2077,7 @@ LRESULT AvListViewWrap::onEditCharMsg(AvWndWrap* wnd, WPARAM vkCode,
         if(This->itemExists(newInd))
         {
             // apply current edit text
-            This->setItem(This->edit.getText(),
+            This->setItem(This->edit->getText(),
                      This->savedLMBupPos.row, This->savedLMBupPos.col);
 
             This->savedLMBupPos = newInd;
@@ -2091,7 +2093,7 @@ LRESULT AvListViewWrap::hideEdit(AvWndWrap* wnd, WPARAM, LPARAM, bool*)
 {
     AvListViewWrap* lv = reinterpret_cast<AvListViewWrap*>(wnd);
     assert(lv);
-    lv->edit.setVisible(false);
+    lv->edit->setVisible(false);
     return 0;
 }
 

@@ -947,17 +947,17 @@ public:
     bool tabbable = true;    // allows user to quick-edit labels with TAB
 
 public:
-    // overriden stuff
-    void onLMBdown(WPARAM wParam, LPARAM lParam);
-    void onLMBup(WPARAM wParam, LPARAM lParam);
-    static const int AvSubclassEditForLV_ID = 2;
-    AvEdit edit; // in-built edit for editing items
+    std::unique_ptr<AvEdit> edit; // in-built edit for editing items
     TableIndex savedLMBupPos; // for editing items
     bool editableLabels = true;
     bool lmbWasPressedDurTimer = false;
     bool timerRenameRunning = false;
     int selItemBeforeLMBdown = -1;
-
+    static const int AvSubclassEditForLV_ID = 2;
+    
+    // overriden stuff
+    void onLMBdown(WPARAM wParam, LPARAM lParam);
+    void onLMBup(WPARAM wParam, LPARAM lParam);
     virtual void generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam);
     void initEdit();
     void initLV();
