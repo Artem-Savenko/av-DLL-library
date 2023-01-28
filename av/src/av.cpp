@@ -1321,10 +1321,10 @@ void AvWndWrap::installDestroyGuard()
 {
     setMsgEvent(WM_DESTROY, [](AvWndWrap*, WPARAM, LPARAM, bool*) 
         {
-            assert(0 && "Oh no! AvWndWrap was destroyed before HWND, "
+            assert(0 && "Oh no! AvWndWrap was destroyed after HWND, "
                    "which is a deadly sin!");
 #ifndef _DEBUG
-            MessageBox(0, L"Oh no! AvWndWrap was destroyed before HWND, "
+            MessageBox(0, L"Oh no! AvWndWrap was destroyed after HWND, "
                        "which is a deadly sin!",
                        L"Critical error", MB_ICONERROR);
 #endif
