@@ -2622,3 +2622,29 @@ void AvEditLight::enable_CtrlBackspaceShortcut()
 {
     SHAutoComplete(m_wnd, SHACF_AUTOAPPEND_FORCE_OFF);
 }
+
+AvListView::AvListView(HWND existingEditWnd)
+    :AvWndLight(existingEditWnd), // this will execute first
+     AvListViewWrap(existingEditWnd)
+{
+}
+
+AvListView::AvListView(AvCreateOpts options)
+    :AvWndLight(av::createWnd(options)), // this will execute first
+     AvListViewWrap(m_wnd)
+{
+}
+
+AvListView::~AvListView()
+{
+    // destroying all children
+    edit.reset();
+
+    // destroying the lv itself
+    this->destroyAvWnd();
+}
+
+AvCreateOpts AvListView::getDefaultOpts()
+{
+    return AvCreateOpts(true).setClass(WC_LISTVIEWW);
+}

@@ -973,6 +973,26 @@ public:
                                         WPARAM wParam, LPARAM lParam, UINT_PTR id, DWORD_PTR data);
 };
 
+// Creates a WinAPI ListView and adds AvWndWrapper functionality to it.
+// Manages the window lifetime (RAII).
+//
+// You can use it in the following ways:
+// 1) Just pass an existing HWND
+// 2) Create ListView from scratch using AvCreateOpts and
+//    setting every single create parameter manually.
+//    Hint: Use AvListView::getDefaultOpts() to initiate
+//    some default AvListView options.
+
+class EXPORT AvListView: public AvListViewWrap
+{
+public:
+    AvListView(HWND existingEditWnd);
+    AvListView(AvCreateOpts options);
+    ~AvListView() override;
+
+    // Default options for AvListView created from scratch
+    static AvCreateOpts getDefaultOpts();
+};
 
 class EXPORT AvChmFile
 {
