@@ -1145,12 +1145,12 @@ void AvTrayIcon::show()
 
 AvIni::AvIni(cwstr fileName, bool CreateFileIfDoesNotExist)
 {
-    mFileName = new std::wstring();
-    mIniAbsPath = new std::wstring();
+    mFileName = new std::wstring(fileName);
+    mIniAbsPath = new std::wstring(fileName);
 
-    *mFileName = fileName;
-
-    *mIniAbsPath = av::getExeDir() + L"\\" + fileName;
+    // if path is relative, convert it to an absolute path
+    if(PathIsRelativeW(fileName))
+        *mIniAbsPath = av::getExeDir() + L"\\" + fileName;
 
     if(CreateFileIfDoesNotExist)
         createFileIfNotExists();
@@ -1233,10 +1233,16 @@ void AvIni::createFileIfNotExists()
     if(PathFileExistsW(mIniAbsPath->c_str()))
        return;
 
+    // First create directory if doesn't exist
+    wchar_t* buff = new wchar_t [mIniAbsPath->size() +1];
+    StrCpyW(buff, mIniAbsPath->c_str());
+    PathRemoveFileSpecW(buff);
+    av::createDir(buff);
+    delete [] buff;
+    
     typedef unsigned char uchar;
     const uchar BOM[2] = { uchar(0xFF), uchar(0xFE) }; // UTF16-LE BOM
     DWORD bytesWritten;
-
     HANDLE file = CreateFileW(mIniAbsPath->c_str(), GENERIC_WRITE, 0, 0, CREATE_NEW,
                               FILE_ATTRIBUTE_NORMAL, 0);
     WriteFile(file, &BOM, sizeof(BOM), &bytesWritten, 0);

@@ -461,6 +461,7 @@ private:
 class EXPORT AvIni
 {
 public:
+    // iniFileName can be a relative or an absolute path. Use \\ backslashes only.
     AvIni(cwstr iniFileName, bool CreateFileIfDoesNotExist = true);
     ~AvIni();
 
