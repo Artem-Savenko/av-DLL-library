@@ -1172,6 +1172,22 @@ std::wstring AvIni::loadString(cwstr keyName, cwstr defaultValue, cwstr section)
     return buffer;
 }
 
+std::vector<std::wstring> AvIni::enumerateSections() const
+{
+    static wchar_t buff[10'000]{};
+    // sizeof(buff) -1*2 because func.below needs amount of chars without NULL
+    GetPrivateProfileSectionNamesW(buff, sizeof(buff) -1*2, mIniAbsPath->c_str());
+    
+    std::vector<std::wstring> vec;
+    wchar_t* buffPtr = buff;
+    while(*buffPtr)
+    {
+        vec.push_back(buffPtr);
+        buffPtr += lstrlenW(buffPtr) +1; // +1 to skip the NULL termin.char
+    }
+    return vec;
+}
+
 bool AvIni::loadBoolean(cwstr keyName, bool defaultValue, cwstr section)
 {
     std::wstring str = loadString(keyName, L"", section);
