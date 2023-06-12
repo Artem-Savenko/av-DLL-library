@@ -461,6 +461,13 @@ private:
     int showPopup();  // returns menu ID that user selected, NULL otherwise
 };
 
+template <typename T1, typename T2>
+struct EXPORT AvKeyValueStr
+{
+    T1 key;
+    T2 value;
+};
+
 class EXPORT AvIni
 {
 public:
@@ -475,6 +482,7 @@ public:
     bool loadBoolean(cwstr keyName, bool defaultValue, cwstr section = L"Settings");       
     std::wstring loadString(cwstr keyName, cwstr defaultValue, cwstr section = L"Settings");   // 1024 bytes max
     std::vector<std::wstring> enumerateSections() const;
+    std::vector<AvKeyValueStr<std::wstring, std::wstring>> enumerateKeysAndValues(cwstr section) const;
 
     void saveBinary(cwstr keyName, void * data, int dataSize, cwstr section = L"Settings");    // 1024 bytes max
     void saveString(cwstr keyName, cwstr value, cwstr section = L"Settings");                        // 1024 bytes max

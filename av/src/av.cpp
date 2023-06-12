@@ -1181,6 +1181,25 @@ std::vector<std::wstring> AvIni::enumerateSections() const
     return av::doubleNullTermStrToVec(buff);
 }
 
+std::vector<AvKeyValueStr<std::wstring, std::wstring>> 
+                AvIni::enumerateKeysAndValues(cwstr section) const
+{
+    static constexpr int MAX_PROFILE_SECTION_SIZE = 32'767;
+    WCHAR buff[MAX_PROFILE_SECTION_SIZE]{0};
+    GetPrivateProfileSectionW(section, buff, (sizeof(buff) -1) /2, mIniAbsPath->c_str());
+    
+    auto vec = av::doubleNullTermStrToVec(buff);
+    
+    std::vector<AvKeyValueStr<std::wstring, std::wstring>> resVec;
+    // now we have to parse the section lines we acquired...
+    for(const std::wstring& line: vec)
+    {
+        size_t pos = line.find_first_of('=');
+        resVec.push_back({line.substr(0, pos), line.substr(pos +1)});
+    }
+    return resVec;
+}
+
 bool AvIni::loadBoolean(cwstr keyName, bool defaultValue, cwstr section)
 {
     std::wstring str = loadString(keyName, L"", section);
