@@ -249,6 +249,9 @@ namespace av
     EXPORT void assertAvDllVersion(std::wstring_view version);
     EXPORT std::wstring getCurrAvDllName();
     std::wstring getWrongAvDllMsg(std::wstring_view expectedVersion);
+    // This function converts a double-null-terminated string that has values separated by NULL character
+    // which can be encountered in several WinAPI functions like GetPrivateProfileSectionNamesW()
+    EXPORT std::vector<std::wstring> doubleNullTermStrToVec(cwstr str);
 }
 
 namespace privFuncs

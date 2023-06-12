@@ -1175,17 +1175,10 @@ std::wstring AvIni::loadString(cwstr keyName, cwstr defaultValue, cwstr section)
 std::vector<std::wstring> AvIni::enumerateSections() const
 {
     static wchar_t buff[10'000]{};
-    // sizeof(buff) -1*2 because func.below needs amount of chars without NULL
-    GetPrivateProfileSectionNamesW(buff, sizeof(buff) -1*2, mIniAbsPath->c_str());
+    // (sizeof(buff)/2) -1 because GetPrivateProfileSectionNamesW needs amount of characters
+    GetPrivateProfileSectionNamesW(buff, (sizeof(buff)/2) -1, mIniAbsPath->c_str());
     
-    std::vector<std::wstring> vec;
-    wchar_t* buffPtr = buff;
-    while(*buffPtr)
-    {
-        vec.push_back(buffPtr);
-        buffPtr += lstrlenW(buffPtr) +1; // +1 to skip the NULL termin.char
-    }
-    return vec;
+    return av::doubleNullTermStrToVec(buff);
 }
 
 bool AvIni::loadBoolean(cwstr keyName, bool defaultValue, cwstr section)
@@ -2436,6 +2429,18 @@ std::wstring av::getWrongAvDllMsg(std::wstring_view expectedVersion)
         + L" is incompatible with this application!"
         + L"\n\nPlease replace it with " + getCurrAvDllName()
         + L" of version " + expectedVersion.data() + L"." };
+}
+
+std::vector<std::wstring> av::doubleNullTermStrToVec(cwstr str)
+{    
+    std::vector<std::wstring> vec;
+
+    while(*str)
+    {
+        vec.push_back(str);
+        str += lstrlenW(str) +1; // +1 to skip the NULL termin.char
+    }
+    return vec;
 }
 
 void AvChmFile::createInTemp()
