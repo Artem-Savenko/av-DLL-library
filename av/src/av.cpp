@@ -2462,6 +2462,19 @@ std::vector<std::wstring> av::doubleNullTermStrToVec(cwstr str)
     return vec;
 }
 
+std::wstring av::trimStr(const std::wstring& str)
+{
+    std::wstring::const_iterator it = str.begin();
+    while (it != str.end() && isspace(*it))
+        it++;
+
+    std::wstring::const_reverse_iterator rit = str.rbegin();
+    while (rit.base() != it && isspace(*rit))
+        rit++;
+
+    return std::wstring(it, rit.base());
+}
+
 void AvChmFile::createInTemp()
 {
     av::createDir(tempPathDir.c_str());

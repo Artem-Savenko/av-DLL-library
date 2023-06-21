@@ -257,6 +257,8 @@ namespace av
     // This function converts a double-null-terminated string that has values separated by NULL character
     // which can be encountered in several WinAPI functions like GetPrivateProfileSectionNamesW()
     EXPORT std::vector<std::wstring> doubleNullTermStrToVec(cwstr str);
+    // trims whitespaces from left and right
+    EXPORT std::wstring trimStr(const std::wstring& str);
 }
 
 namespace privFuncs
