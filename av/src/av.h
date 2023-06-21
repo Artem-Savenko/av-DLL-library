@@ -187,6 +187,11 @@ namespace av
                          : value > start && value < end;
     }
 
+    template <typename T = int>
+    T constrain(T value, T minValue, T maxValue)
+    {
+        return max(minValue, min(maxValue, value));
+    }
 
         // #### getters
     EXPORT std::wstring getCurrentThemeName();
