@@ -525,7 +525,7 @@ class EXPORT AvTooltip // You MUST specify ComCtl ver.6 in YOUR manifest
 public:
     AvTooltip() = delete;
     AvTooltip(const AvTooltip& src) = delete;
-    AvTooltip(HINSTANCE Instance, HWND Window, cwstr TooltipText);
+    AvTooltip(HWND Window, cwstr TooltipText);
     ~AvTooltip();
     
     AvTooltip& operator=(const AvTooltip& src) = delete;
@@ -534,7 +534,6 @@ public:
     std::wstring getText() const;
 
 private:
-    HINSTANCE hInst;
     HWND tool;
     HWND tooltip;
     TOOLINFOW tInfo;

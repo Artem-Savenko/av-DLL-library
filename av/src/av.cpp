@@ -1277,15 +1277,14 @@ void AvIni::createFileIfNotExists()
     CloseHandle(file);
 }
 
-AvTooltip::AvTooltip(HINSTANCE Instance, HWND Window, cwstr TooltipText)
+AvTooltip::AvTooltip(HWND Window, cwstr TooltipText)
 {
     text = new std::wstring(TooltipText);
 
-    hInst = Instance;
     tooltip = CreateWindowEx(WS_EX_TOPMOST, TOOLTIPS_CLASS, L"AVTIP",
-                             WS_CHILD | WS_POPUP | TTS_ALWAYSTIP,
-                 50, 50, 200, 200,
-                 GetParent(Window), 0, Instance, 0);
+            WS_CHILD | WS_POPUP | TTS_ALWAYSTIP,
+            50, 50, 200, 200,
+            GetParent(Window), 0, (HINSTANCE)GetWindowLongW(Window, GWL_HINSTANCE), 0);
     assert(tooltip);
 
     addWindow(Window, TooltipText);
