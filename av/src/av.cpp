@@ -1359,7 +1359,8 @@ void AvTooltip::setDelayTime(UINT TTDT_enum, int milliseconds)
 }
 
 AvWndWrap::AvWndWrap(HWND hWnd)
-    :AvWndLight(hWnd)
+    :AvWndLight(hWnd),
+     m_tooltip(hWnd, L"")
 {
     haltIfAlreadySubclassed();
     events = std::make_unique<std::vector<MsgEvent>>();
@@ -1696,6 +1697,21 @@ void AvWndWrap::setUserData(void* data)
 void* AvWndWrap::getUserData() const
 {
     return userData;
+}
+
+std::wstring AvWndWrap::getTooltipText() const
+{
+    return m_tooltip.getText();
+}
+
+void AvWndWrap::setTooltipText(cwstr text)
+{
+    m_tooltip.setText(text);
+}
+
+AvTooltip& AvWndWrap::getTooltip()
+{
+    return m_tooltip;
 }
 
 // if user wants to return some value, we have to return here "true"

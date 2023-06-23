@@ -813,7 +813,10 @@ public:
     // simply stores "void*" value. If user uses some allocated memory,
     // it's their responsibility to deallocate that memory
     void setUserData(void* data);
-    void* getUserData() const; 
+    void* getUserData() const;
+    std::wstring getTooltipText() const;
+    void setTooltipText(cwstr text);
+    AvTooltip& getTooltip();
     
 protected:
     // What if user sets their own timer for this window??
@@ -825,6 +828,7 @@ protected:
     bool tripleClickHappened = false;
     LRESULT retValue{}; // used only in newWndProc;
     void* userData = 0; // here user puts their data for any purposes
+    AvTooltip m_tooltip;
     
     // events set by user and AvWndWrap
     std::unique_ptr<std::vector<MsgEvent>> events;
