@@ -534,7 +534,7 @@ public:
     AvTooltip& operator=(const AvTooltip& src) = delete;
 
     void setText(cwstr Text);
-    std::wstring getText();
+    std::wstring getText() const;
     HWND getTooltipHWND() const;
     int getDelayTime(UINT TTDT_enum) const; // returns delay time in Milliseconds
     void setDelayTime(UINT TTDT_enum, int milliseconds); // set milliseconds to -1, in order to reset to default value

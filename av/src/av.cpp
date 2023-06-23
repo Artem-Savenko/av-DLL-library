@@ -1331,12 +1331,13 @@ void AvTooltip::setText(cwstr Text)
     SendMessage(tooltip, TTM_UPDATETIPTEXTW, 0, LPARAM(&tInfo));
 }
 
-std::wstring AvTooltip::getText()
+std::wstring AvTooltip::getText() const
 {
     // all AvTooltip's will share the same buffer for getting text
-    static WCHAR buff[65'565]{0};
+    static WCHAR buff[1'024]{0};
     buff[0] = 0; // reset the buffer
-    tInfo.lpszText = buff;
+    TTTOOLINFOW infoCopy {tInfo};
+    infoCopy.lpszText = buff;
 
     SendMessage(tooltip, TTM_GETTEXTW, 0, LPARAM(&tInfo));
     return buff;
