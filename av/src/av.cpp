@@ -1347,6 +1347,16 @@ HWND AvTooltip::getTooltipHWND() const
     return tooltip;
 }
 
+int AvTooltip::getDelayTime(UINT TTDT_enum) const
+{
+    return SendMessage(tooltip, TTM_GETDELAYTIME, TTDT_enum, 0);
+}
+
+void AvTooltip::setDelayTime(UINT TTDT_enum, int milliseconds)
+{
+    SendMessage(tooltip, TTM_SETDELAYTIME, TTDT_enum, milliseconds);
+}
+
 AvWndWrap::AvWndWrap(HWND hWnd)
     :AvWndLight(hWnd)
 {
