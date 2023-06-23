@@ -1279,8 +1279,6 @@ void AvIni::createFileIfNotExists()
 
 AvTooltip::AvTooltip(HWND Window, cwstr TooltipText)
 {
-    text = new std::wstring(TooltipText);
-
     tooltip = CreateWindowEx(WS_EX_TOPMOST, TOOLTIPS_CLASS, L"AVTIP",
             WS_CHILD | WS_POPUP | TTS_ALWAYSTIP,
             50, 50, 200, 200,
@@ -1329,15 +1327,19 @@ void AvTooltip::addWindow(HWND Window, cwstr TooltipText)
 
 void AvTooltip::setText(cwstr Text)
 {
-    *this->text = Text;
-
     tInfo.lpszText = LPWSTR(Text);
     SendMessage(tooltip, TTM_UPDATETIPTEXTW, 0, LPARAM(&tInfo));
 }
 
-std::wstring AvTooltip::getText() const
+std::wstring AvTooltip::getText()
 {
-    return *text;
+    // all AvTooltip's will share the same buffer for getting text
+    static WCHAR buff[65'565]{0};
+    buff[0] = 0; // reset the buffer
+    tInfo.lpszText = buff;
+
+    SendMessage(tooltip, TTM_GETTEXTW, 0, LPARAM(&tInfo));
+    return buff;
 }
 
 HWND AvTooltip::getTooltipHWND() const

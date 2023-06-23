@@ -534,7 +534,7 @@ public:
     AvTooltip& operator=(const AvTooltip& src) = delete;
 
     void setText(cwstr Text);
-    std::wstring getText() const;
+    std::wstring getText();
     HWND getTooltipHWND() const;
     int getDelayTime(UINT TTDT_enum) const; // returns delay time in Milliseconds
     void setDelayTime(UINT TTDT_enum, int milliseconds); // set milliseconds to -1, in order to reset to default value
@@ -543,7 +543,6 @@ private:
     HWND tool;      // The window for which tooltip is created
     HWND tooltip;   // The tooltip window itself because it's a separate window
     TOOLINFOW tInfo;
-    std::wstring *text = nullptr;
     
     // METHODS
     void addWindow(HWND Window, cwstr TooltipText);
