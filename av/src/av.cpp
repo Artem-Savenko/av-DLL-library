@@ -1286,6 +1286,7 @@ AvTooltip::AvTooltip(HWND Window, cwstr TooltipText)
             50, 50, 200, 200,
             GetParent(Window), 0, (HINSTANCE)GetWindowLongW(Window, GWL_HINSTANCE), 0);
     assert(tooltip);
+    SendMessage(tooltip, TTM_SETMAXTIPWIDTH, 0, MAXINT); // Make the tooltip multilinable
 
     addWindow(Window, TooltipText);
 }
@@ -1339,6 +1340,11 @@ void AvTooltip::setText(cwstr Text)
 std::wstring AvTooltip::getText() const
 {
     return *text;
+}
+
+HWND AvTooltip::getTooltipHWND() const
+{
+    return tooltip;
 }
 
 AvWndWrap::AvWndWrap(HWND hWnd)

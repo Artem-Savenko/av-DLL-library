@@ -520,7 +520,10 @@ private:
     static HBITMAP mHBmp;
 };
 
-class EXPORT AvTooltip // You MUST specify ComCtl ver.6 in YOUR manifest
+// DEPENDENCY: ComCtl ver.6 in YOUR manifest
+// AvTooltips are multi-line by default (use \n).
+// Notice - in Windows, tooltips are separate undependent windows
+class EXPORT AvTooltip
 {
 public:
     AvTooltip() = delete;
@@ -532,10 +535,11 @@ public:
 
     void setText(cwstr Text);
     std::wstring getText() const;
+    HWND getTooltipHWND() const;
 
 private:
-    HWND tool;
-    HWND tooltip;
+    HWND tool;      // The window for which tooltip is created
+    HWND tooltip;   // The tooltip window itself because it's a separate window
     TOOLINFOW tInfo;
     std::wstring *text = nullptr;
     
