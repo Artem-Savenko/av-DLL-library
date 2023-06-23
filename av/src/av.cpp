@@ -1291,6 +1291,11 @@ AvTooltip::AvTooltip(HWND Window, cwstr TooltipText)
     addWindow(Window, TooltipText);
 }
 
+AvTooltip::~AvTooltip()
+{
+    DestroyWindow(tooltip);
+}
+
 AvPoint AvWndLight::getClientSize() const
 {
     RECT rect{0};
@@ -1307,13 +1312,6 @@ void AvWndLight::moveY(int y) // move to the right x pixels
 {
     setY(getY() +y);
 }
-
-AvTooltip::~AvTooltip()
-{
-    delete text;
-    text = nullptr;
-}
-
 
 void AvTooltip::addWindow(HWND Window, cwstr TooltipText)
 {
