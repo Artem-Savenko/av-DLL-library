@@ -1277,7 +1277,7 @@ void AvIni::createFileIfNotExists()
     CloseHandle(file);
 }
 
-AvTooltip::AvTooltip(HWND Window, cwstr TooltipText)
+AvTooltip::AvTooltip(HWND Window, cwstr TooltipText, bool manual /* = false */)
 {
     tooltip = CreateWindowEx(WS_EX_TOPMOST, TOOLTIPS_CLASS, L"AVTIP",
             WS_CHILD | WS_POPUP | TTS_ALWAYSTIP,
@@ -1286,7 +1286,8 @@ AvTooltip::AvTooltip(HWND Window, cwstr TooltipText)
     assert(tooltip);
     SendMessage(tooltip, TTM_SETMAXTIPWIDTH, 0, MAXINT); // Make the tooltip multilinable
 
-    addWindow(Window, TooltipText);
+    AvWndLight(tooltip).setUserData(this);
+    addWindow(Window, TooltipText, manual);
 }
 
 AvTooltip::~AvTooltip()
@@ -1311,18 +1312,25 @@ void AvWndLight::moveY(int y) // move to the right x pixels
     setY(getY() +y);
 }
 
-void AvTooltip::addWindow(HWND Window, cwstr TooltipText)
+void AvTooltip::addWindow(HWND Window, cwstr TooltipText, bool manual)
 {
     tool = Window; 
     
     memset(&tInfo, 0, sizeof(tInfo));
     tInfo.cbSize = sizeof(tInfo);
-    tInfo.uFlags = TTF_IDISHWND | TTF_SUBCLASS;
+    tInfo.uFlags = TTF_IDISHWND;
+    tInfo.uFlags |= manual ? TTF_TRACK : TTF_SUBCLASS;
     tInfo.hwnd = GetParent(Window);
     tInfo.uId = UINT_PTR(Window);
     tInfo.lpszText = LPWSTR(TooltipText);
 
     SendMessage(tooltip, TTM_ADDTOOL, 0, LPARAM(&tInfo));
+}
+
+void AvTooltip::onTimer(HWND tooltipWnd, UINT, UINT_PTR, DWORD)
+{
+    AvTooltip& tt = *(AvTooltip*)(AvWndLight(tooltipWnd).getUserData());
+    tt.hide();
 }
 
 void AvTooltip::setText(cwstr Text)
@@ -1356,6 +1364,25 @@ int AvTooltip::getDelayTime(UINT TTDT_enum) const
 void AvTooltip::setDelayTime(UINT TTDT_enum, int milliseconds)
 {
     SendMessage(tooltip, TTM_SETDELAYTIME, TTDT_enum, milliseconds);
+}
+
+void AvTooltip::show()
+{
+    SendMessage(tooltip, TTM_TRACKACTIVATE, true, (LPARAM)&tInfo);
+    SendMessage(tooltip, TTM_TRACKPOSITION, 0, MAKELONG(av::getWndRect(tool).left, 
+                                                        av::getWndRect(tool).top));
+}
+
+void AvTooltip::showFor(int millisecondCount)
+{
+    show();
+    SetTimer(tooltip, TIMER_ID, millisecondCount, (TIMERPROC)onTimer);
+}
+
+void AvTooltip::hide()
+{
+    SendMessage(tooltip, TTM_TRACKACTIVATE, false, (LPARAM)&tInfo);
+    KillTimer(tooltip, TIMER_ID);
 }
 
 AvWndWrap::AvWndWrap(HWND hWnd)

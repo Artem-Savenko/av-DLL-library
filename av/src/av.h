@@ -528,7 +528,7 @@ class EXPORT AvTooltip
 public:
     AvTooltip() = delete;
     AvTooltip(const AvTooltip& src) = delete;
-    AvTooltip(HWND Window, cwstr TooltipText);
+    AvTooltip(HWND Window, cwstr TooltipText, bool manual = false);
     ~AvTooltip();
     
     AvTooltip& operator=(const AvTooltip& src) = delete;
@@ -537,15 +537,22 @@ public:
     std::wstring getText() const;
     HWND getTooltipHWND() const;
     int getDelayTime(UINT TTDT_enum) const; // returns delay time in Milliseconds
-    void setDelayTime(UINT TTDT_enum, int milliseconds); // set milliseconds to -1, in order to reset to default value
+    // Set parameter milliseconds to -1, in order to reset to default value.
+    // Maximum allowed value 32'767 (ask microsoft why)
+    void setDelayTime(UINT TTDT_enum, int milliseconds);
+    void show(); // works only for AvTooltip that is "Manual"
+    void showFor(int millisecondCount); // works only for AvTooltip that is "Manual"
+    void hide(); // works only for AvTooltip that is "Manual"
 
 private:
     HWND tool;      // The window for which tooltip is created
     HWND tooltip;   // The tooltip window itself because it's a separate window
     TOOLINFOW tInfo;
+    const int TIMER_ID {0x123};
     
     // METHODS
-    void addWindow(HWND Window, cwstr TooltipText);
+    void addWindow(HWND Window, cwstr TooltipText, bool manual);
+    static void onTimer(HWND tooltipWnd, UINT, UINT_PTR timerId, DWORD);
 };
 
 class EXPORT AvVersChecker
