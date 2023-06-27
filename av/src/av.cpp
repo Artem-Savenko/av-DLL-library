@@ -1689,6 +1689,16 @@ void AvWndLight::setDblClicks(bool enable)
     SetClassLong(m_wnd, GCL_STYLE, currStyle);
 }
 
+void AvWndLight::setUserData(void* data)
+{
+    SetWindowLongPtrW(m_wnd, GWLP_USERDATA, (LONG)data);
+}
+
+void* AvWndLight::getUserData() const
+{
+    return (void*)GetWindowLongPtrW(m_wnd, GWLP_USERDATA);
+}
+
 void AvWndWrap::setUserData(void* data)
 {
     userData = data;

@@ -785,6 +785,9 @@ public:
     void setText(cwstr text);
     bool getDblClicks() const; // returns "true" if double clicks are on
     void setDblClicks(bool enable);
+
+    void setUserData(void* data);
+    void* getUserData() const;
 };
 
 
