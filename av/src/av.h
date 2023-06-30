@@ -922,7 +922,21 @@ private:
     void initDefaultStuff();
 };
 
+class EXPORT AvComboBoxLight: public AvWndLight
+{
+public:
+    AvComboBoxLight(HWND existingWnd);
 
+    std::wstring getText() const;
+
+    // Inserts a string at index. If index is -1, item is added to the end of the list
+    void insertItem(const std::wstring& str, int index = -1);
+    // Passing unexisting oldStr will do nothing
+    void editItem(const std::wstring& oldStr, const std::wstring& newStr);
+    // Sets the current selection to "str" IF it exists
+    // in the listbox. Passing unexisting str will do nothing
+    void selectString(const std::wstring& str);
+};
 
 // For easier function calls on WinAPI ListView
 class EXPORT AvListViewLight : virtual public AvWndLight

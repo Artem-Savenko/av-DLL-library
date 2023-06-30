@@ -2776,3 +2776,40 @@ AvCreateOpts AvListView::getDefaultOpts()
 {
     return AvCreateOpts(true).setClass(WC_LISTVIEWW);
 }
+
+AvComboBoxLight::AvComboBoxLight(HWND existingWnd)
+    :AvWndLight(existingWnd)
+{
+}
+
+void AvComboBoxLight::insertItem(const std::wstring& str, int index)
+{
+    ComboBox_InsertString(m_wnd, index, str.c_str());
+}
+
+// passing unexisting oldStr will do nothing
+void AvComboBoxLight::editItem(const std::wstring& oldStr, const std::wstring& newStr)
+{
+    int index = ComboBox_FindString(m_wnd, -1, oldStr.c_str());
+    if(index == CB_ERR)
+        return;
+    ComboBox_DeleteString(m_wnd, index);
+    ComboBox_InsertString(m_wnd, index, newStr.c_str());
+    selectString(newStr);
+}
+
+std::wstring AvComboBoxLight::getText() const
+{
+    ComboBox_GetCurSel(m_wnd);
+    WCHAR buff[2048]{0};
+    ComboBox_GetText(m_wnd, buff, sizeof(buff) /sizeof(WCHAR));
+    return buff;
+}
+
+void AvComboBoxLight::selectString(const std::wstring& str)
+{
+    int index = ComboBox_FindString(m_wnd, -1, str.c_str());
+    if(index == CB_ERR)
+        return;
+    ComboBox_SetCurSel(m_wnd, index);
+}
