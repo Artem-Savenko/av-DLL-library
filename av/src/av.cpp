@@ -2748,7 +2748,8 @@ void AvEditLight::selectAll()
 
 void AvEditLight::enable_CtrlBackspaceShortcut()
 {
-    SHAutoComplete(m_wnd, SHACF_AUTOAPPEND_FORCE_OFF);
+    SHAutoComplete(m_wnd, SHACF_AUTOAPPEND_FORCE_OFF | SHACF_AUTOSUGGEST_FORCE_OFF |
+                   SHACF_FILESYSTEM | SHACF_URLALL);
 }
 
 AvListView::AvListView(HWND existingEditWnd)
