@@ -218,7 +218,7 @@ namespace av
     EXPORT void setWndWidth(HWND hwnd, int width);
     EXPORT void setWndHeight(HWND hwnd, int height);
     EXPORT void copyToClipboard(cwstr string);  // just copies string to clipboard
-    EXPORT void createDir(cwstr path);
+    EXPORT void createDir(cwstr absolutePath);
 
     template <typename Type>
     std::wstring numToStr(Type number, int radix = 10) 
@@ -824,9 +824,14 @@ public:
     // it's their responsibility to deallocate that memory
     void setUserData(void* data);
     void* getUserData() const;
+
+    // AvTooltip is an optional feature of AvWndWrap.
+    // If you want to use the tooltip, you have to create it by calling "setTooltipTxt()"
+    // with the text that the tooltip will display.
+    // If tooltip wasn't created, the behavior of getTooltip() and getTooltipText() is undefined
+    AvTooltip& getTooltip();
     std::wstring getTooltipText() const;
     void setTooltipText(cwstr text);
-    AvTooltip& getTooltip();
     
 protected:
     // What if user sets their own timer for this window??
@@ -838,7 +843,7 @@ protected:
     bool tripleClickHappened = false;
     LRESULT retValue{}; // used only in newWndProc;
     void* userData = 0; // here user puts their data for any purposes
-    AvTooltip m_tooltip;
+    std::unique_ptr<AvTooltip> m_tooltip{nullptr};
     
     // events set by user and AvWndWrap
     std::unique_ptr<std::vector<MsgEvent>> events;

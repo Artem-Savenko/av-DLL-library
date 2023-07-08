@@ -1386,8 +1386,7 @@ void AvTooltip::hide()
 }
 
 AvWndWrap::AvWndWrap(HWND hWnd)
-    :AvWndLight(hWnd),
-     m_tooltip(hWnd, L"")
+    :AvWndLight(hWnd)
 {
     haltIfAlreadySubclassed();
     events = std::make_unique<std::vector<MsgEvent>>();
@@ -1738,17 +1737,19 @@ void* AvWndWrap::getUserData() const
 
 std::wstring AvWndWrap::getTooltipText() const
 {
-    return m_tooltip.getText();
+    return m_tooltip->getText();
 }
 
 void AvWndWrap::setTooltipText(cwstr text)
 {
-    m_tooltip.setText(text);
+    if(!m_tooltip) // AvTooltip wasn't created yet!
+        m_tooltip = std::make_unique<AvTooltip>(m_wnd, text);
+    m_tooltip->setText(text);
 }
 
 AvTooltip& AvWndWrap::getTooltip()
 {
-    return m_tooltip;
+    return *m_tooltip;
 }
 
 // if user wants to return some value, we have to return here "true"
