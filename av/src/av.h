@@ -808,11 +808,13 @@ public:
     
     // rule of 5
     ~AvWndWrap() override;
-    // don't copy or move AvWndWrap, because it's dumb
+    // don't copy AvWndWrap, because it's dumb
     AvWndWrap(const AvWndWrap& other)      = delete;
     void operator=(const AvWndWrap& other) = delete;
-    AvWndWrap(AvWndWrap&& other)           = delete;
-    void operator=(AvWndWrap&& other)      = delete;
+
+    // Allow moving
+    AvWndWrap(AvWndWrap&& other)            = default;
+    AvWndWrap& operator=(AvWndWrap&& other) = default;
 
     // message events
     void setMsgEvent(uint WM_message, av_event_t func);
