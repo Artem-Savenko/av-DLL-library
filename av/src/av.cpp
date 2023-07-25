@@ -1347,7 +1347,7 @@ std::wstring AvTooltip::getText() const
     TTTOOLINFOW infoCopy {tInfo};
     infoCopy.lpszText = buff;
 
-    SendMessage(tooltip, TTM_GETTEXTW, 0, LPARAM(&tInfo));
+    SendMessage(tooltip, TTM_GETTEXTW, 1'024, LPARAM(&infoCopy));
     return buff;
 }
 
