@@ -370,7 +370,6 @@ class EXPORT AvTitleBtn     // avTodo: fix drawing glitches (double buffering?)
     void redrawIfNeeded();
     void moveButton();
     void toggleTopmostStyle();
-    void hideToTray();          // for default ToTray button
     POINT getIconOffset();      
     av::BtnState getState();
 
@@ -430,20 +429,29 @@ private:
     void fillAttributesFromBytes(const byte *bytes, const wchar_t *langID);
 };
 
+// Manipulates a Notification Icon (sometimes called tray icon).
+// It is also capable of minimizing/restoring the assigned window to/from notification area.
 class EXPORT AvTrayIcon
 {
 public:
-    static const int DefaultMenu = ID_DEFAULT_TRAY_MENU;
+    static const int s_defaultMenu = ID_DEFAULT_TRAY_MENU;
 
     AvTrayIcon();
     ~AvTrayIcon();
 
-    void create(HWND owner, const wchar_t *tooltipText, HICON icon, 
-               uint contextMenuID, HINSTANCE moduleWithThisMenu);
+    void create(HWND ownerWnd, const wchar_t *tooltipText, HICON icon, 
+               uint contextMenuID, HINSTANCE moduleContainingTheMenu);
     void createDefault(HWND owner);
-    void hide(); // hide tray icon
-    void show(); // show tray icon
-    bool isVisible() const { return mVisible; } 
+
+    bool isIconVisible() const;
+    void hideTrayIcon();
+    void showTrayIcon();
+
+    // Minimizing/restoring functionality
+    void minimizeToTray();
+    void restoreFromTray();
+    const WINDOWPLACEMENT& getWndPlacement() const;
+    void setWndPlacement(const WINDOWPLACEMENT& wndPlacement);
 
 private:
     static const uint AM_TASKBARCREATED;
@@ -452,10 +460,12 @@ private:
     static std::vector<AvTrayIcon *> *trayIcons;
     static HHOOK hook;
 
-    NOTIFYICONDATAW mIconData;
-    uint mContextMenuID; 
-    HINSTANCE mInstance;
-    bool mVisible;
+    NOTIFYICONDATAW d_iconData{};
+    uint d_contextMenuID{};
+    HINSTANCE d_instance{};
+    bool d_visible{};
+    // Here we store wnd placement every time user clicks "minimize to tray"
+    WINDOWPLACEMENT d_wndPlacement{};
 
     // member functions
     static bool installHook();
@@ -464,7 +474,6 @@ private:
 
     void onTrayIconNotify(LPARAM lparam);// i.e. when user clicks tray icon
     void processDefaultContextMenu(int menuID); // i.e. tray popup
-    void restoreFromTray();
     int showPopup();  // returns menu ID that user selected, NULL otherwise
 };
 
@@ -540,9 +549,9 @@ public:
     // Set parameter milliseconds to -1, in order to reset to default value.
     // Maximum allowed value 32'767 (ask microsoft why)
     void setDelayTime(UINT TTDT_enum, int milliseconds);
-    void show(); // works only for AvTooltip that is "Manual"
+    void showTrayIcon(); // works only for AvTooltip that is "Manual"
     void showFor(int millisecondCount); // works only for AvTooltip that is "Manual"
-    void hide(); // works only for AvTooltip that is "Manual"
+    void hideTrayIcon(); // works only for AvTooltip that is "Manual"
 
 private:
     HWND tool;      // The window for which tooltip is created
@@ -746,7 +755,7 @@ public:
     HWND getHwnd();
     HWND getParent() const;
     void setParent(HWND parent);    // automatically adds/removes WS_CHILD and WS_POPUP style
-    bool isVisible() const;
+    bool isIconVisible() const;
     void setVisible(bool visible);
     int getWidth() const;
     void setWidth(uint width);
