@@ -2465,7 +2465,7 @@ void AvEditWrap::installTripleClick()
 int av::getIdealWidth(HWND wnd)
 {
     HDC dc { GetDC(wnd) };
-    SelectObject(dc, GetWindowFont(wnd));
+    SelectObject(dc, GetWindowFont(wnd) );
 
     std::wstring str {getWndText(wnd)};
     SIZE size{};
