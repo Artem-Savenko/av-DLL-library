@@ -2590,7 +2590,7 @@ AvEditWrap::AvEditWrap(HWND existingWnd)
      AvWndWrap(existingWnd)
 {
     installTripleClick();
-    enable_CtrlBackspaceShortcut();
+    //enable_CtrlBackspaceShortcut();
 }
 
 AvEdit::AvEdit(HWND existingEditWnd)
