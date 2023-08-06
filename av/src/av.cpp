@@ -1743,16 +1743,6 @@ void* AvWndLight::getUserData() const
     return (void*)GetWindowLongPtrW(m_wnd, GWLP_USERDATA);
 }
 
-void AvWndWrap::setUserData(void* data)
-{
-    userData = data;
-}
-
-void* AvWndWrap::getUserData() const
-{
-    return userData;
-}
-
 std::wstring AvWndWrap::getTooltipText() const
 {
     return m_tooltip->getText();

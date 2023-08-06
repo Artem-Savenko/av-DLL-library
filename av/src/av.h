@@ -802,7 +802,9 @@ public:
     bool getDblClicks() const; // returns "true" if double clicks are on
     void setDblClicks(bool enable);
 
+    // Stores the data inside Window's additional bytes
     void setUserData(void* data);
+    // Gets the data from Window's additional bytes
     void* getUserData() const;
 };
 
@@ -831,11 +833,6 @@ public:
     // this function is for users only
     void deleteMsgEvent(uint WM_message);
  
-    // simply stores "void*" value. If user uses some allocated memory,
-    // it's their responsibility to deallocate that memory
-    void setUserData(void* data);
-    void* getUserData() const;
-
     // AvTooltip is an optional feature of AvWndWrap.
     // If you want to use the tooltip, you have to create it by calling "setTooltipTxt()"
     // with the text that the tooltip will display.
