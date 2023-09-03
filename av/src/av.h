@@ -654,6 +654,11 @@ public:
         return r;
     }
 
+    operator RECT() const
+    {
+        return RECT{long(x), long(y), long(x +width), long(y +height)};
+    }
+
 // ============= member functions
     T getL() const 
     {
