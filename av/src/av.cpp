@@ -1320,6 +1320,25 @@ AvPoint AvWndLight::getClientSize() const
     return {rect.right -rect.left, rect.bottom -rect.top};
 }
 
+AvPoint AvWndLight::getPosWindow() const
+{
+    static RECT rectThis{0};
+    static RECT rectParent{0};
+    GetWindowRect(m_wnd, &rectThis);
+    GetWindowRect(getParent(), &rectParent);
+    return AvPoint(rectThis.left -rectParent.left, rectThis.top -rectParent.top);
+}
+
+int AvWndLight::getXWindow() const
+{
+    return getPosWindow().x;
+}
+
+int AvWndLight::getYWindow() const
+{
+    return getPosWindow().y;
+}
+
 void AvWndLight::moveX(int x) // move to the right x pixels
 {
     setX(getX() +x);

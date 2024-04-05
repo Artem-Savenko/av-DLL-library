@@ -788,6 +788,10 @@ public:
     AvRect getRect() const;
     AvPoint getClientSize() const;
 
+    AvPoint getPosWindow() const;   // gets Position relative to parent's WINDOW rectangle
+    int getXWindow() const; // gets x coordinate relative to parent's WINDOW rectangle
+    int getYWindow() const; // gets y coordinate relative to parent's WINDOW rectangle
+
     // styles
     void setStyle(uint WS_style);
     void setExStyle(uint WS_EX_style);
