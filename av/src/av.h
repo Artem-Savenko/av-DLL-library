@@ -773,7 +773,7 @@ public:
     // it depends on the following:
     //
     // If window is top-most - it returns in Screen coordinates
-    // If window is a child - it returns relative to parent
+    // If window is a child - it returns relative to parent (client coordinate system)
     //
     // THAT'S IT. If you wanna different behaviour, do it YOURSELF
     // edit: use AvPoint::relativeToParent(HWND parent)
@@ -845,6 +845,9 @@ public:
     AvTooltip& getTooltip();
     std::wstring getTooltipText() const;
     void setTooltipText(cwstr text);
+
+    HCURSOR getCursor();
+    void setCursor(LPWSTR IDC_value);
     
 protected:
     // What if user sets their own timer for this window??
@@ -852,10 +855,15 @@ protected:
     // That's why we assign a big random value to avoid possible collision
     // STUFF BELOW WEREN'T CHECKED.
     static constexpr uint TIMER_AVWNDWRAP_LMB_DOWN = 1'091'561;
+    static constexpr LPWSTR NO_CURSOR = 0;
     bool doubleClickHappened = false;
     bool tripleClickHappened = false;
+    LPWSTR cursorId = 0;  // if 0 then custom cursor is not set
     LRESULT retValue{}; // used only in newWndProc;
     void* userData = 0; // here user puts their data for any purposes
+    bool cursorMessageActivated = false;
+    LPWSTR prevCursorId = AvWndWrap::NO_CURSOR;
+    HCURSOR cursor {LoadCursor(0, IDC_ARROW)};
     std::unique_ptr<AvTooltip> m_tooltip{nullptr};
     
     // events set by user and AvWndWrap

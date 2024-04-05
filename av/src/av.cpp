@@ -1755,6 +1755,32 @@ void AvWndWrap::setTooltipText(cwstr text)
     m_tooltip->setText(text);
 }
 
+HCURSOR AvWndWrap::getCursor()
+{
+    if(cursorId != prevCursorId)
+    {
+        cursor = LoadCursor(0, cursorId);
+        prevCursorId = cursorId;
+    }
+    return cursor;
+}
+
+void AvWndWrap::setCursor(LPWSTR IDC_value)
+{
+    cursorId = IDC_value;
+
+    if(!cursorMessageActivated)
+    {
+        cursorMessageActivated = true;
+        setMsgEvent(WM_SETCURSOR, [](AvWndWrap* wnd, WPARAM, LPARAM, bool* useRetValue)
+            {
+                SetCursor(wnd->getCursor());
+                *useRetValue = true;
+                return LRESULT(TRUE);
+            });
+    }
+}
+
 AvTooltip& AvWndWrap::getTooltip()
 {
     return *m_tooltip;
