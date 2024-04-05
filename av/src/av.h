@@ -707,8 +707,6 @@ public:
     {
         x += X;
         y += Y;
-        width  += X;
-        height += Y;
         return *this;
     }
     AvRectT<T>& inflate(T X, T Y)  // pass negative values to shrink
