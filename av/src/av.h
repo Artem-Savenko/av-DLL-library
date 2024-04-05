@@ -719,6 +719,8 @@ public:
     }
     AvRectT<T>& normalize()    // makes LT point always at top left
     {
+        x = min(x, getR());
+        y = min(y, getB());
         width  = abs(width);
         height = abs(height);
         return *this;
