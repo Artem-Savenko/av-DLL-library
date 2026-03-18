@@ -1690,7 +1690,7 @@ void AvListViewWrap::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
     switch(msg)
     {
         case WM_LBUTTONDBLCLK:
-        case WM_LBUTTONDOWN:  onLMBdown(wParam, lParam);       break;
+        case WM_LBUTTONDOWN:  onNCLMBdown(wParam, lParam);       break;
 
         default:
         {
@@ -1705,7 +1705,7 @@ void AvWndWrap::generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam)
     switch (msg)
     {
         case WM_LBUTTONDBLCLK:  
-        case WM_LBUTTONDOWN:  onLMBdown(wParam, lParam);    break;
+        case WM_LBUTTONDOWN:  onNCLMBdown(wParam, lParam);    break;
 
         case WM_LBUTTONUP:    onLMBup(wParam, lParam);      break;
     }
@@ -1858,7 +1858,7 @@ void AvWndWrap::subclass()
     SetWindowSubclass(m_wnd, newWndProc, 0, DWORD_PTR(this));
 }
 
-void AvWndWrap::onLMBdown(WPARAM wParam, LPARAM lParam)
+void AvWndWrap::onNCLMBdown(WPARAM wParam, LPARAM lParam)
 {
     // timers' id is the hwnd!
     SetTimer(m_wnd, TIMER_AVWNDWRAP_LMB_DOWN, 30, onLMBdownTimer);
@@ -2254,7 +2254,7 @@ LRESULT AvListViewWrap::hideEdit(AvWndWrap* wnd, WPARAM, LPARAM, bool*)
     return 0;
 }
 
-void AvListViewWrap::onLMBdown(WPARAM wParam, LPARAM lParam)
+void AvListViewWrap::onNCLMBdown(WPARAM wParam, LPARAM lParam)
 {
     // remember selected item index before lmb down
     selItemBeforeLMBdown = getSelIndex();
@@ -2262,7 +2262,7 @@ void AvListViewWrap::onLMBdown(WPARAM wParam, LPARAM lParam)
         lmbWasPressedDurTimer = true;
     
     // do what all AvWndWraps do
-    AvWndWrap::onLMBdown(wParam, lParam);
+    AvWndWrap::onNCLMBdown(wParam, lParam);
 }
 
 // overloading because ListView needs a different logic!

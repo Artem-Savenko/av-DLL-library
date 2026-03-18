@@ -819,6 +819,7 @@ public:
 
 
 // A more advanced wrapper for WinAPI window.
+// It doesn't store anything in "UserData" block of the memory for this window
 // YOU MUST DESTROY AvWndWrap OBJECT BEFORE WinAPI window!
 // YOU CAN HAVE ONLY 1 AvWndWrap OBJECT PER WinAPI window!
 class EXPORT AvWndWrap: virtual public AvWndLight
@@ -890,7 +891,7 @@ protected:
     void installDestroyGuard();
     void subclass();
     void unsubclass();
-    void onLMBdown(WPARAM wParam, LPARAM lParam); // for all double-triple clicks, etc.
+    void onNCLMBdown(WPARAM wParam, LPARAM lParam); // for all double-triple clicks, etc.
     void onLMBup(WPARAM wParam, LPARAM lParam) const; // for all rename clicks
     bool isDoubleClick() const;
     bool isTripleClick() const;
@@ -1038,7 +1039,7 @@ public:
     static const int AvSubclassEditForLV_ID = 2;
     
     // overriden stuff
-    void onLMBdown(WPARAM wParam, LPARAM lParam);
+    void onNCLMBdown(WPARAM wParam, LPARAM lParam);
     void onLMBup(WPARAM wParam, LPARAM lParam);
     virtual void generateAVMmsgs(UINT msg, WPARAM wParam, LPARAM lParam);
     void initEdit();
