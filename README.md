@@ -1,4 +1,4 @@
-# ⚙️ av
+# ⚙️ av (DLL library)
 
 ### All-in-one personal C++ dynamic library for simplifying WinAPI GUI development
 
